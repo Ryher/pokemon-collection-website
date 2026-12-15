@@ -154,7 +154,7 @@ Icon-Farben: Rot `#E83048`, Pink `#F05888`, Orange `#F89820`, Lila `#A890F0`, Gr
 
 ### 3.3 Typografie & Formen
 
-- **Pixel-Schrift** (OFL-lizenziert, z. B. *Pixelify Sans* oder *Silkscreen* für Überschriften, *VT323* oder Ähnliches für Fließtext). Labels in Großbuchstaben, weiß, mit 2 px hartem Schatten unten rechts.
+- **Pixel-Schriften** (OFL-lizenziert): *Jersey 15* (schmal, fett) für Beschriftungen, Titel und Zahlen; *Pixelify Sans* für Fließtext. Labels in Großbuchstaben, weiß, mit 2 px hartem Schatten unten rechts.
 - **Kacheln:** abgeschrägte Reiter-Ecke oben links (wie ein Aktenreiter), 2 px Rahmen, keine Rundungen; nur der äußere „Bildschirm“ hat runde Ecken.
 - **Pixelgrafik:** `image-rendering: pixelated`, Icons auf 16er- oder 32er-Raster, ganzzahlig skaliert.
 - **Textboxen** für Dialoge: weiße Box mit dunklem Doppelrahmen, Text erscheint Zeichen für Zeichen (abschaltbar), ▼-Pfeil blinkt zum Weiterklicken.

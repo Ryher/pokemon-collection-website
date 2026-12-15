@@ -1,0 +1,28 @@
+/* The "screen": full size on phones, a framed DS-like screen on desktop (Spec 3.5) */
+.frame {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  padding-top: env(safe-area-inset-top);
+  background: var(--bar-black);
+  overflow: hidden;
+}
+
+.viewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+@media (min-width: 720px) and (min-height: 640px) {
+  .frame {
+    width: min(var(--screen-max), calc(100vw - 48px));
+    height: min(860px, calc(100dvh - 48px));
+    margin: 24px auto;
+    border: 10px solid var(--frame);
+    border-radius: 22px;
+    box-shadow:
+      0 0 0 2px var(--tile-edge),
+      0 24px 60px rgb(0 0 0 / 0.6);
+  }
+}

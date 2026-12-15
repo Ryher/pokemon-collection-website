@@ -1,0 +1,32 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* White grid like the B/W main menu */
+.menu {
+  background-color: var(--bg-grid);
+  background-image:
+    linear-gradient(var(--bg-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bg-grid-line) 1px, transparent 1px);
+  background-size: var(--grid-cell) var(--grid-cell);
+  background-position: -1px -1px;
+}
+
+/* Dark blue grid like the party screen */
+.party {
+  background-color: var(--party-bg);
+  background-image:
+    linear-gradient(var(--party-grid-line) 2px, transparent 2px),
+    linear-gradient(90deg, var(--party-grid-line) 2px, transparent 2px);
+  background-size: calc(var(--grid-cell) * 4) calc(var(--grid-cell) * 4);
+}

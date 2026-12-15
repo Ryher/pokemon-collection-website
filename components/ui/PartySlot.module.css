@@ -1,0 +1,175 @@
+/* Chamfered slot (top-left and bottom-right corners cut) like the party screen */
+.slot {
+  --cut: 12px;
+  --shape: polygon(
+    var(--cut) 0,
+    100% 0,
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    0 100%,
+    0 var(--cut)
+  );
+  position: relative;
+  min-width: 0;
+  filter: drop-shadow(0 3px 0 rgb(0 0 0 / 0.45));
+}
+
+.outline {
+  padding: 3px;
+  background: var(--party-border);
+  clip-path: var(--shape);
+}
+
+.inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-3);
+  clip-path: var(--shape);
+  background:
+    linear-gradient(125deg, transparent 0 58%, rgb(255 255 255 / 0.06) 58% 72%, transparent 72%),
+    linear-gradient(var(--party-slot-2), var(--party-slot));
+  color: var(--text);
+}
+
+.selected .outline {
+  background: var(--accent-yellow);
+}
+
+.thumb {
+  width: 44px;
+  height: 61px;
+  background: var(--party-bg);
+  border: var(--px) solid var(--tile-outline);
+  overflow: hidden;
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.noImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: repeating-linear-gradient(45deg, var(--party-slot) 0 4px, var(--party-bg) 4px 8px);
+}
+
+.body {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+
+.name {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-shadow: var(--text-shadow-hard);
+}
+
+.nameText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rarity {
+  flex: none;
+  color: var(--accent-yellow);
+  font-size: 16px;
+}
+
+.hpRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.hpLabel {
+  font-family: var(--font-display);
+  font-size: 15px;
+  color: var(--accent-yellow);
+  background: var(--tile-outline);
+  padding: 0 4px;
+  line-height: 14px;
+}
+
+.hpTrack {
+  flex: 1;
+  height: 12px;
+  padding: 2px;
+  background: var(--tile-outline);
+  border: var(--px) solid var(--text);
+}
+
+.hpFill {
+  display: block;
+  height: 100%;
+  transition: width 400ms var(--ease-snap);
+}
+
+.up {
+  background: var(--hp-green);
+}
+.flat {
+  background: var(--hp-yellow);
+}
+.down {
+  background: var(--hp-red);
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1;
+  text-shadow: var(--text-shadow-hard);
+  font-variant-numeric: tabular-nums;
+}
+
+.number {
+  display: inline-flex;
+  gap: 4px;
+  align-items: baseline;
+}
+
+.lv {
+  font-size: 16px;
+  color: var(--card-blue-light);
+}
+
+.value {
+  white-space: nowrap;
+}
+
+.addedBy {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 16px;
+  color: var(--text-dark);
+  background: var(--card-blue-light);
+  border: var(--px) solid var(--tile-outline);
+  text-transform: uppercase;
+}

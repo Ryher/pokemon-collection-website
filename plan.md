@@ -50,23 +50,25 @@
 
 ## Phase 1 – Design-System & Hauptmenü
 
-- [ ] Pixel-Schriften (OFL) lokal einbinden (`next/font/local`)
-- [ ] `styles/tokens.css` mit der Palette aus Spec 3.2
-- [ ] Hintergrund mit Kästchenraster (CSS `background-image` mit Linienverlauf)
-- [ ] Basiskomponenten in `components/ui/`:
-  - [ ] `PixelText` (Schatten, Großbuchstaben)
-  - [ ] `MenuTile` (Reiter-Ecke über `clip-path`, Auswahlzustand cyan, Icon-Slot)
-  - [ ] `StatusBar` (Uhr, 3 Status-Lämpchen, Batterie)
-  - [ ] `BottomBar` (Zurück-Button, Kontextaktionen)
-  - [ ] `TextBox` (Dialog, Schreibmaschinen-Effekt, ▼-Pfeil)
-  - [ ] `PartySlot` (Slot im Stil des Team-Bildschirms mit „HP“-Balken)
-  - [ ] `PixelButton`, `PixelInput`, `PixelSelect`
-- [ ] 6 Pixel-Icons als SVG (32×32-Raster): Scanner, Pokédex, Showroom, Trainer, Kasse, Optionen
-- [ ] Hauptmenü-Seite `/` mit 2×3-Raster
-- [ ] Tastatursteuerung (Pfeile/Enter/Escape) über den Hook `useGridNavigation`
-- [ ] Seitenübergang (Wischen), `prefers-reduced-motion` beachten
-- [ ] Platzhalter-Seiten für alle 6 Bereiche
-- [ ] Desktop-Rahmen (zentrierter „Bildschirm“, max. 960 px)
+- [x] Pixel-Schriften (OFL) über `next/font/google` (zur Build-Zeit selbst gehostet): **Jersey 15** für Beschriftungen/Zahlen, **Pixelify Sans** für Fließtext – nach Lesbarkeitsvergleich (Pixelify fett las „SCANNER“ wie „SOANNER“)
+- [x] `styles/tokens.css` mit der Palette aus Spec 3.2
+- [x] Hintergrund mit Kästchenraster (weiß für Menüs, dunkelblau für Team-Ansichten)
+- [x] Basiskomponenten in `components/ui/`:
+  - [x] `PixelText` (Schatten, Großbuchstaben)
+  - [x] `MenuTile` (Reiter-Ecke über `clip-path`, Auswahlzustand cyan, Icon-Slot, Schrift skaliert per Container Query)
+  - [x] `StatusBar` (Uhr, 3 Status-Lämpchen, Batterie) – Lämpchen/Batterie werden in späteren Phasen angebunden
+  - [x] `BottomBar` (Zurück-Button, Titel, Aktionen, Escape = zurück)
+  - [x] `TextBox` (Dialog, Schreibmaschinen-Effekt, ▼-Pfeil, Seiten)
+  - [x] `PartySlot` (Slot im Stil des Team-Bildschirms mit „HP“-Balken = 30-Tage-Trend)
+  - [x] `PixelButton`, `PixelInput`, `PixelSelect`
+  - [x] `Screen` (Seitenrahmen mit Wisch-Übergang) und `ComingSoon` (Platzhalter)
+- [x] 6 Pixel-Icons, selbst gezeichnet als 16×16-Pixelkarten (`components/icons/pixelIcons.ts`, mit Test)
+- [x] Hauptmenü-Seite `/` mit 2×3-Raster
+- [x] Tastatursteuerung (Pfeile/Home/End/Enter/Escape), Logik in `gridNavigation.ts` (getestet); letzte Auswahl wird gemerkt und nach der Rückkehr fokussiert
+- [x] Seitenübergang (Wischen per React `<ViewTransition>`), `prefers-reduced-motion` beachten
+- [x] Platzhalter-Seiten für alle 6 Bereiche
+- [x] Desktop-Rahmen (zentrierter „Bildschirm“, max. 960 px)
+- [x] Styleguide-Seite `/styleguide` mit allen Bausteinen; Screenshot-Skript `scripts/screenshots.ts` (Playwright)
 
 **Fertig, wenn:** Das Menü am Handy und am Desktop wie die Screenshots wirkt und jede Kachel zu ihrer Seite führt.
 

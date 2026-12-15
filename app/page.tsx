@@ -1,9 +1,11 @@
-// Placeholder until Phase 1 (design system & main menu).
+import { MainMenu } from "@/components/ui/MainMenu";
+import { Screen } from "@/components/ui/Screen";
+
 export default function Home() {
   return (
-    <main className="placeholder">
-      <p className="placeholder-title">POKÉSCAN</p>
-      <p>Im Aufbau …</p>
-    </main>
+    <Screen>
+      <h1 className="visually-hidden">PokéScan Hauptmenü</h1>
+      <MainMenu />
+    </Screen>
   );
 }

@@ -1,0 +1,45 @@
+.box {
+  position: relative;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  background: var(--box-bg);
+  border: 3px solid var(--box-border);
+  box-shadow:
+    inset 0 0 0 3px var(--box-bg),
+    inset 0 0 0 5px var(--box-border-inner),
+    0 4px 0 var(--tile-outline);
+  border-radius: 6px;
+  color: var(--text-dark);
+  cursor: pointer;
+  user-select: none;
+}
+
+.text {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.45;
+  min-height: 2.9em;
+  white-space: pre-line;
+}
+
+/* Keeps the box from growing while typing */
+.ghost {
+  visibility: hidden;
+}
+
+.arrow {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-2);
+  width: 12px;
+  height: 8px;
+  background: var(--hp-red);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  animation: bob 0.8s steps(2) infinite;
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(3px);
+  }
+}

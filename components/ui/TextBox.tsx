@@ -1,0 +1,97 @@
+"use client";
+
+import { useEffect, useState, useSyncExternalStore } from "react";
+import styles from "./TextBox.module.css";
+
+export type TextSpeed = "slow" | "normal" | "fast" | "instant";
+
+const MS_PER_CHAR: Record<TextSpeed, number> = { slow: 55, normal: 30, fast: 12, instant: 0 };
+
+interface TextBoxProps {
+  /** One string per page; the user advances with click, Enter or Space. */
+  pages: string | string[];
+  speed?: TextSpeed;
+  onDone?: () => void;
+  className?: string;
+}
+
+function subscribeReducedMotion(cb: () => void) {
+  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+}
+
+function useReducedMotion() {
+  return useSyncExternalStore(
+    subscribeReducedMotion,
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    () => false,
+  );
+}
+
+/** Dialog box of the B/W games: typewriter text, blinking ▼ to continue (Spec 3.3). */
+export function TextBox(props: TextBoxProps) {
+  const list = Array.isArray(props.pages) ? props.pages : [props.pages];
+  // Reset all typing state when the text changes.
+  return <TextBoxInner key={list.join("\u0000")} {...props} pages={list} />;
+}
+
+function TextBoxInner({
+  pages,
+  speed = "normal",
+  onDone,
+  className,
+}: TextBoxProps & { pages: string[] }) {
+  const reduced = useReducedMotion();
+  const [page, setPage] = useState(0);
+  const [shown, setShown] = useState(0);
+  const text = pages[page] ?? "";
+  const ms = reduced ? 0 : MS_PER_CHAR[speed];
+  const visible = ms === 0 ? text.length : shown;
+  const complete = visible >= text.length;
+  const last = page >= pages.length - 1;
+
+  useEffect(() => {
+    if (ms === 0 || complete) return;
+    const id = setInterval(() => setShown((n) => n + 1), ms);
+    return () => clearInterval(id);
+  }, [ms, complete, page]);
+
+  function advance() {
+    if (!complete) {
+      setShown(text.length);
+      return;
+    }
+    if (!last) {
+      setPage((p) => p + 1);
+      setShown(0);
+    } else {
+      onDone?.();
+    }
+  }
+
+  return (
+    <div
+      className={`${styles.box} ${className ?? ""}`}
+      role="button"
+      tabIndex={0}
+      aria-label={last && complete ? "Text" : "Weiter"}
+      onClick={advance}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          advance();
+        }
+      }}
+    >
+      <p className={styles.text} aria-hidden="true">
+        {text.slice(0, visible)}
+        <span className={styles.ghost}>{text.slice(visible)}</span>
+      </p>
+      <p className="visually-hidden" aria-live="polite">
+        {text}
+      </p>
+      {complete && (!last || onDone) && <span className={styles.arrow} aria-hidden="true" />}
+    </div>
+  );
+}

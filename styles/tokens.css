@@ -1,0 +1,97 @@
+/*
+ * Design tokens – Pokémon Black/White inspired palette (Spec 3.2).
+ * Components use ONLY these variables, never raw hex values.
+ */
+:root {
+  /* Menu screen */
+  --bg-grid: #f4f4f6;
+  --bg-grid-line: #d6d8de;
+  --bar-black: #141418;
+  --bar-black-2: #26262c;
+  --bar-text: #f4f4f6;
+  --bar-dim: #4a4a54;
+
+  /* Tiles */
+  --tile: #26262c;
+  --tile-2: #34343c;
+  --tile-edge: #3a3a44;
+  --tile-outline: #101014;
+  --select: #18b8d8;
+  --select-2: #0f8fb0;
+  --select-border: #48d0f8;
+
+  /* Party / Pokédex screen */
+  --party-bg: #0e1622;
+  --party-grid-line: #1a2738;
+  --party-slot: #183a5c;
+  --party-slot-2: #22507a;
+  --party-border: #38c8f0;
+
+  /* Trend ("HP") bar */
+  --hp-green: #58d058;
+  --hp-yellow: #f8c830;
+  --hp-red: #f04838;
+  --hp-track: #0b2a1a;
+
+  /* Team pass */
+  --card-blue: #8ccaf0;
+  --card-blue-light: #bee2f8;
+  --card-blue-dark: #3a7cb8;
+
+  /* Accents & text */
+  --accent-yellow: #f8d030;
+  --text: #ffffff;
+  --text-shadow: #202028;
+  --text-dark: #202028;
+  --text-muted: #8a8a96;
+
+  /* Text box (dialogs) */
+  --box-bg: #fbfbfb;
+  --box-border: #303038;
+  --box-border-inner: #9aa0ac;
+
+  /* Icon colors (pixel icons) */
+  --icon-outline: #181820;
+  --icon-red: #e83048;
+  --icon-red-dark: #a8182c;
+  --icon-pink: #f05888;
+  --icon-orange: #f89820;
+  --icon-orange-dark: #c06808;
+  --icon-purple: #a890f0;
+  --icon-green: #48d068;
+  --icon-green-dark: #208840;
+  --icon-gold: #f8c030;
+  --icon-gold-dark: #c08810;
+  --icon-gold-light: #fff0a0;
+  --icon-blue: #3890f8;
+  --icon-blue-light: #a8d8ff;
+  --icon-white: #f8f8f8;
+  --icon-screen: #a8f0b8;
+  --icon-brown: #885830;
+
+  /* Desktop backdrop */
+  --backdrop: #0b0b10;
+  --frame: #1c1c22;
+
+  /* Spacing & sizes */
+  --px: 2px; /* one "pixel" of the pixel-art grid */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --statusbar-h: 30px;
+  --bottombar-h: 56px;
+  --screen-max: 960px;
+  --grid-cell: 16px;
+
+  /* Type */
+  --font-pixel: var(--font-pixelify), "Courier New", monospace;
+  /* Condensed bold pixel font for labels, titles and numbers (closest to the B/W menus) */
+  --font-display: var(--font-jersey), var(--font-pixel);
+  --text-shadow-hard: 2px 2px 0 var(--text-shadow);
+
+  /* Motion */
+  --ease-snap: cubic-bezier(0.2, 0.9, 0.3, 1);
+}
