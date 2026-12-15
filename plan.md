@@ -39,9 +39,9 @@
 - [x] **Spike OCR** (`scripts/spike-ocr.ts`) mit den Galerie-Screenshots: 4/6 sicher, 0 falsch; Full-Arts scheitern → KI-Fallback
   - [ ] **Später:** 15–20 echte Handyfotos (DE alt/neu, Holo, EN, JA) – Pflicht vor Abschluss von Phase 3
 - [x] **Spike Vision-Fallback** (`scripts/spike-vision.ts`): `claude-haiku-5-5` 6/6 sicher, ≈ 0,02 Cent pro Scan
-- [ ] **Spike Tricount** (`scripts/spike-tricount.ts`):
+- [x] **Spike Tricount** (`scripts/spike-tricount.ts`):
   - [x] Installation registrieren, Tricount über den Teilen-Link lesen, Mitglieder und Einträge auflisten
-  - [ ] Testausgabe (0,01 €) anlegen und wieder löschen *(wartet auf Freigabe)*
+  - [x] Testausgabe (0,01 €) anlegen und wieder löschen – Schreiben braucht vorher einen Beitritt (`registry-synchronization`)
 - [x] Ergebnisse in [docs/decisions/001-spikes.md](docs/decisions/001-spikes.md) festhalten
 
 **Fertig, wenn:** Die Seite über die Vercel-URL erreichbar ist, alle vier Spikes ein dokumentiertes Ergebnis haben und Tricount lesend und schreibend funktioniert.
@@ -176,7 +176,7 @@
 
 ## Phase 8 – Kasse / Tricount
 
-- [ ] `lib/tricount/client.ts` nach Spec 4.4: Header, Registrierung, Neu-Registrierung bei 401, verständliche Fehler (z. B. 422 „Please update your app“)
+- [ ] `lib/tricount/client.ts` ausbauen (Grundgerüst aus Phase 0 steht): Header, Registrierung, Beitritt vor dem Schreiben, Neu-Registrierung bei 401, verständliche Fehler (z. B. 422 „Please update your app“)
 - [ ] Tabelle `tricount_connection`; Einrichtungs-Skript `scripts/tricount-setup.ts` (Schlüsselpaar erzeugen, registrieren, Tricount verbinden)
 - [ ] Optionen: Teilen-Link eintragen (nur serverseitig gespeichert), App-Nutzer:innen ↔ Tricount-Mitglieder zuordnen
 - [ ] Kasse-Seite: letzte Ausgaben aus dem Tricount, Salden je Person (aus Einträgen berechnet, mit Tests)

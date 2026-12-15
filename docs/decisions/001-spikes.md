@@ -1,6 +1,6 @@
 # 001 – Phase 0 spikes
 
-Date: 2026-12-15 · Status: TCGdex, OCR and Vision done; Tricount open (needs share link)
+Date: 2026-12-15 · Status: done (real phone photos for OCR still to come before Phase 3 ends)
 
 ## TCGdex (`npm run spike:tcgdex`)
 
@@ -49,5 +49,10 @@ No real phone photos yet; that test is required before Phase 3 is done.
 - Response shapes match the reverse-engineered docs (`RegistryMembershipNonUser`, `RegistryEntry`,
   `allocations`). No balance endpoint → compute from entries (Phase 8).
 - Default User-Agent `…:14.10.1:…` was accepted.
-- Write test (create + delete one 0.01 € entry): pending user consent.
+- **Write access works** (run with user consent on 2026-12-15): creating an entry first failed with
+  404 "Registry … not found" – writing requires joining via `registry-synchronization` (reading
+  does not). After joining (member count unchanged: 3), a 0.01 € test entry was created, was
+  visible, and was deleted again. Afterwards: 63 entries, same total, same last entry as before.
+- Decision: the production installation joins once during setup (Phase 8). Never use "leave"
+  (`all_registry_deleted`); its effect on the shared tricount is unverified.
 - Names of members are personal data → never written to the repo.

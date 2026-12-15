@@ -83,6 +83,11 @@ async function main() {
   }
 
   // --- WRITE TEST: one 0.01 € expense paid by and allocated to the first member, then delete ---
+  await client.joinByShareToken(shareTokenFromLink(link));
+  const joined = await client.getRegistryByShareToken(shareTokenFromLink(link));
+  console.log(
+    `\nBeigetreten:          ok (Mitglieder danach: ${membersOf(joined).length}, Registry-ID ${joined.id === registry.id ? "gleich" : "anders"})`,
+  );
   const payer = members[0];
   if (!payer) throw new Error("No members found");
   const description = "PokéScan Test – wird sofort gelöscht";

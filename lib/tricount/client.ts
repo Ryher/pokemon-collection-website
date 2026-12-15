@@ -167,6 +167,19 @@ export class TricountClient {
     return this.session.userId;
   }
 
+  /**
+   * Links this installation to the tricount (needed before writing; reading works without).
+   * Adds no member: the installation is linked to an existing membership. Idempotent.
+   * Never "leave" via all_registry_deleted – its effect on the shared tricount is unverified.
+   */
+  async joinByShareToken(shareToken: string): Promise<void> {
+    await this.request("POST", `/v1/user/${this.userId}/registry-synchronization`, {
+      all_registry_active: [{ public_identifier_token: shareToken }],
+      all_registry_archived: [],
+      all_registry_deleted: [],
+    });
+  }
+
   /** Read-only: loads a tricount by its share token. */
   async getRegistryByShareToken(shareToken: string): Promise<TricountRegistry> {
     const res = await this.request<{ Response: ResponseItem[] }>(
