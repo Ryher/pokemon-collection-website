@@ -15,7 +15,9 @@
     "spike:tcgdex": "tsx scripts/spike-tcgdex.ts",
     "spike:ocr": "tsx scripts/spike-ocr.ts",
     "spike:vision": "tsx --env-file=.env.local scripts/spike-vision.ts",
-    "prepare": "husky"
+    "prepare": "husky",
+    "spike:tricount": "tsx --env-file=.env.local scripts/spike-tricount.ts",
+    "check:supabase": "tsx --env-file=.env.local scripts/check-supabase.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.21.0",

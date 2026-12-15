@@ -30,8 +30,8 @@
 - [ ] Im GitHub-Repo Secret Scanning + Push Protection aktivieren *(manuell: GitHub → Settings → Code security)*
 - [x] Ordnerstruktur nach [CLAUDE.md](CLAUDE.md) anlegen
 - [x] GitHub Actions: Lint, Typecheck, Tests, Build und gitleaks bei Push/PR
-- [ ] Vercel-Projekt mit dem GitHub-Repo verbinden → Auto-Deploy von `main`, Vorschau für PRs *(manuell: Vercel → Add New → Project → Repo importieren)*
-- [ ] Supabase-Projekt anlegen, Verbindung testen *(Projekt steht; Werte fehlen noch in `.env.local`)*
+- [x] Vercel-Projekt mit dem GitHub-Repo verbinden → Auto-Deploy von `main`, Vorschau für PRs
+- [x] Supabase-Projekt anlegen, Verbindung testen (`npm run check:supabase`: Registrierung aus ✓; `DATABASE_URL` folgt in Phase 2)
 - [x] **Spike TCGdex** (`scripts/spike-tcgdex.ts`):
   - [x] Set-Index (Kürzel + Gesamtzahl) aus allen DE-Sets bauen (`abbreviation.official`)
   - [x] Abfrage per Set + Nummer (DE, EN, JA) und per Name (TCG-Pocket-Sets herausfiltern)
@@ -39,7 +39,9 @@
 - [x] **Spike OCR** (`scripts/spike-ocr.ts`) mit den Galerie-Screenshots: 4/6 sicher, 0 falsch; Full-Arts scheitern → KI-Fallback
   - [ ] **Später:** 15–20 echte Handyfotos (DE alt/neu, Holo, EN, JA) – Pflicht vor Abschluss von Phase 3
 - [x] **Spike Vision-Fallback** (`scripts/spike-vision.ts`): `claude-haiku-5-5` 6/6 sicher, ≈ 0,02 Cent pro Scan
-- [ ] **Spike Tricount** (`scripts/spike-tricount.ts`): Installation registrieren, euren Tricount über den Teilen-Link lesen, Mitglieder auflisten, Testausgabe anlegen und wieder löschen *(wartet auf Teilen-Link)*
+- [ ] **Spike Tricount** (`scripts/spike-tricount.ts`):
+  - [x] Installation registrieren, Tricount über den Teilen-Link lesen, Mitglieder und Einträge auflisten
+  - [ ] Testausgabe (0,01 €) anlegen und wieder löschen *(wartet auf Freigabe)*
 - [x] Ergebnisse in [docs/decisions/001-spikes.md](docs/decisions/001-spikes.md) festhalten
 
 **Fertig, wenn:** Die Seite über die Vercel-URL erreichbar ist, alle vier Spikes ein dokumentiertes Ergebnis haben und Tricount lesend und schreibend funktioniert.

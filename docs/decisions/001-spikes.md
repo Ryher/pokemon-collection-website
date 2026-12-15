@@ -35,7 +35,19 @@ No real phone photos yet; that test is required before Phase 3 is done.
 - Decision: keep the staged pipeline (OCR first, Haiku fallback). Given the tiny cost, Phase 3 may
   also offer "always use AI" as an option if real photos show OCR is often unreliable.
 
-## Tricount
+## Supabase (`npm run check:supabase`)
 
-Open: needs the share link in `.env.local` (`TRICOUNT_SHARE_LINK`). The spike will register an
-installation, read the tricount, and create + delete one test entry – only after the user agrees.
+- Connection ok with the new key format (publishable + secret key).
+- Sign-up is disabled, email login enabled, 0 users so far.
+- Data API root answers 401 with the public key → nothing readable without login (as intended).
+- `DATABASE_URL` not set yet; needed for Drizzle migrations in Phase 2.
+
+## Tricount (`npm run spike:tricount`)
+
+- **Read access works**: new installation registered (~1.3 s), our tricount loaded by share
+  token (~0.3 s), status `READ_WRITE`, 3 active members, 63 expenses with 3 allocations each.
+- Response shapes match the reverse-engineered docs (`RegistryMembershipNonUser`, `RegistryEntry`,
+  `allocations`). No balance endpoint → compute from entries (Phase 8).
+- Default User-Agent `…:14.10.1:…` was accepted.
+- Write test (create + delete one 0.01 € entry): pending user consent.
+- Names of members are personal data → never written to the repo.
