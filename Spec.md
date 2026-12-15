@@ -48,7 +48,7 @@ Bedienung: Touch/Klick sowie Pfeiltasten + Enter/Escape. Die ausgewählte Kachel
 4. **Abgleich** mit TCGdex → bis zu 3 Treffer mit Bild zur Auswahl.
 5. **Bestätigungsdialog** im B/W-Textbox-Stil („Wildes GLURAK-ex erscheint! Zur Sammlung hinzufügen?“) mit:
    - Kartenbild, Name, Set, Nummer, Seltenheit, Typ, KP
-   - **Preise:** Cardmarket Trend, 30-Tage-Schnitt, Tiefstpreis (EUR), passend zur gewählten Variante (normal oder holo/reverse)
+   - **Preise:** Cardmarket Trend, 30-Tage-Schnitt, Tiefstpreis (EUR), passend zur gewählten Variante (Standarddruck oder Reverse Holo)
    - editierbar: Anzahl, Zustand (NM/EX/GD/LP/PL), Variante (Normal/Holo/Reverse), Sprache, Kaufpreis, Notiz
    - optional: „Gehört zu Ausgabe …“ (Verknüpfung mit einer Tricount-Ausgabe, siehe 2.5)
 6. „Hinzufügen“ → kurze Fang-Animation (Ball wackelt 3×, *klick*) → Karte ist in der Sammlung.
@@ -230,7 +230,7 @@ Icon-Farben: Rot `#E83048`, Pink `#F05888`, Orange `#F89820`, Lila `#A890F0`, Gr
 ### 4.3 Preise
 
 - Quelle: TCGdex `pricing.cardmarket` (`trend`, `avg1/7/30`, `low`, jeweils auch als `-holo`-Variante) und, falls vorhanden, `pricing.tcgplayer`.
-- Preis je Exemplar: Normal → `trend`, Holo/Reverse → `trend-holo` (Fallback `avg30` bzw. `avg30-holo`).
+- Preis je Exemplar: Normal und Holo → `trend` (Fallback `avg30`); **Reverse Holo** → `trend-holo` (Fallback `avg30-holo`). Laut Spike gilt der Basispreis für den Standarddruck der Karte, egal ob holo; die `-holo`-Felder sind der Reverse-Druck (Beispiel: Glutexo `sv04.5-110`, nur holo, Preis in `trend`).
 - **Täglicher Snapshot** (Vercel Cron) aller Karten der Sammlung → Tabelle `price_snapshots` → Grundlage für Verlauf, Trend-Balken, Showroom-Ranking und Statistik.
 - Fehlt ein Preis (`null`), erscheint „—“, und die Karte zählt nicht zum Ranking.
 
@@ -284,7 +284,7 @@ tricount_connection  id, app_id, private_key, public_key, token, user_id, regist
 ### 4.7 Zugriffsschutz der Website
 
 - **Login mit E-Mail + Passwort** (Supabase Auth). **Registrierung ist abgeschaltet**; die 3 Konten werden einmalig im Supabase-Dashboard angelegt. „Passwort vergessen“ läuft per E-Mail-Link.
-- **Alles hinter dem Login:** Eine Next.js-Middleware leitet jede Seite und jede API-Route ohne gültige Sitzung auf `/login` um (Ausnahmen: `/login`, statische Assets und die Cron-Route mit eigenem Secret). Ohne Login sieht man nur die Login-Seite.
+- **Alles hinter dem Login:** Ein Next.js-Proxy (`proxy.ts`, früher „Middleware“) leitet jede Seite und jede API-Route ohne gültige Sitzung auf `/login` um (Ausnahmen: `/login`, statische Assets und die Cron-Route mit eigenem Secret). Ohne Login sieht man nur die Login-Seite.
 - **Row Level Security in Supabase** auf jeder Tabelle: Lesen und Schreiben nur für eingeloggte Nutzer:innen, die in `members` stehen. Der öffentliche Supabase-Schlüssel (`anon key`) im Browser ist damit wertlos ohne Login.
 - **Zweite Absicherung:** Server-Routen prüfen zusätzlich, ob die Sitzung zu einem Eintrag in `members` gehört.
 - **Brute-Force-Schutz:** Supabase-Rate-Limits für Logins; Passwörter mit mindestens 12 Zeichen.

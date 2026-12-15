@@ -24,23 +24,23 @@
 
 **Ziel:** Projekt online bringen und die größten Unsicherheiten klären, bevor UI gebaut wird.
 
-- [ ] Next.js (App Router, TypeScript, ESLint, Prettier) im Projektordner anlegen
-- [ ] **Repo-Schutz zuerst** (Spec 4.8): `.gitignore` (`.env*` außer `.env.example`, `fixtures/private/`, `exports/`, `*.dump`), `.env.example` nur mit Platzhaltern, gitleaks als Pre-Commit-Hook
-- [ ] `git init`, Remote `https://github.com/Ryher/pokemon-collection-website.git`, erster Push auf `main`
-- [ ] Im GitHub-Repo Secret Scanning + Push Protection aktivieren
-- [ ] Ordnerstruktur nach [CLAUDE.md](CLAUDE.md) anlegen
-- [ ] GitHub Actions: Lint, Typecheck, Tests und gitleaks bei Push/PR
-- [ ] Vercel-Projekt mit dem GitHub-Repo verbinden → Auto-Deploy von `main`, Vorschau für PRs
-- [ ] Supabase-Projekt anlegen, Verbindung testen
-- [ ] **Spike TCGdex** (`scripts/spike-tcgdex.ts`):
-  - [ ] Tabelle Set-Kürzel → Set-ID aus allen DE-Sets bauen (`abbreviation.official`)
-  - [ ] Abfrage per Set + Nummer (DE, EN, JA) und per Name (TCG-Pocket-Sets herausfiltern)
-  - [ ] Preisfelder normal und holo prüfen
-- [ ] **Spike OCR** (`scripts/spike-ocr.ts` bzw. Testseite): Tesseract.js an 20 echten Kartenfotos (liegen in `fixtures/private/`, nicht im Repo) (DE alt/neu, Holo, EN, JA)
-  - Quote richtig erkannter Set-Kürzel + Nummer messen; Zuschnitt und Vorverarbeitung justieren
-- [ ] **Spike Vision-Fallback** (`scripts/spike-vision.ts`): dieselben Fotos mit `claude-haiku-5-5`; Genauigkeit und Kosten notieren, bei Bedarf mit `claude-sonnet-5-5` vergleichen
-- [ ] **Spike Tricount** (`scripts/spike-tricount.ts`): Installation registrieren, euren Tricount über den Teilen-Link lesen, Mitglieder auflisten, Testausgabe anlegen und wieder löschen
-- [ ] Ergebnisse in `docs/decisions/001-spikes.md` festhalten
+- [x] Next.js (App Router, TypeScript, ESLint, Prettier) im Projektordner anlegen (Next 16.5, Node 26)
+- [x] **Repo-Schutz zuerst** (Spec 4.8): `.gitignore`, `.env.example` nur mit Platzhaltern, Pre-Commit-Hook (husky + lint-staged + secretlint; gitleaks läuft in CI)
+- [x] `git init`, Remote `https://github.com/Ryher/pokemon-collection-website.git`, erster Push auf `main`
+- [ ] Im GitHub-Repo Secret Scanning + Push Protection aktivieren *(manuell: GitHub → Settings → Code security)*
+- [x] Ordnerstruktur nach [CLAUDE.md](CLAUDE.md) anlegen
+- [x] GitHub Actions: Lint, Typecheck, Tests, Build und gitleaks bei Push/PR
+- [ ] Vercel-Projekt mit dem GitHub-Repo verbinden → Auto-Deploy von `main`, Vorschau für PRs *(manuell: Vercel → Add New → Project → Repo importieren)*
+- [ ] Supabase-Projekt anlegen, Verbindung testen *(Projekt steht; Werte fehlen noch in `.env.local`)*
+- [x] **Spike TCGdex** (`scripts/spike-tcgdex.ts`):
+  - [x] Set-Index (Kürzel + Gesamtzahl) aus allen DE-Sets bauen (`abbreviation.official`)
+  - [x] Abfrage per Set + Nummer (DE, EN, JA) und per Name (TCG-Pocket-Sets herausfiltern)
+  - [x] Preisfelder normal und holo prüfen → Befund: `-holo` = Reverse Holo
+- [x] **Spike OCR** (`scripts/spike-ocr.ts`) mit den Galerie-Screenshots: 4/6 sicher, 0 falsch; Full-Arts scheitern → KI-Fallback
+  - [ ] **Später:** 15–20 echte Handyfotos (DE alt/neu, Holo, EN, JA) – Pflicht vor Abschluss von Phase 3
+- [x] **Spike Vision-Fallback** (`scripts/spike-vision.ts`): `claude-haiku-5-5` 6/6 sicher, ≈ 0,02 Cent pro Scan
+- [ ] **Spike Tricount** (`scripts/spike-tricount.ts`): Installation registrieren, euren Tricount über den Teilen-Link lesen, Mitglieder auflisten, Testausgabe anlegen und wieder löschen *(wartet auf Teilen-Link)*
+- [x] Ergebnisse in [docs/decisions/001-spikes.md](docs/decisions/001-spikes.md) festhalten
 
 **Fertig, wenn:** Die Seite über die Vercel-URL erreichbar ist, alle vier Spikes ein dokumentiertes Ergebnis haben und Tricount lesend und schreibend funktioniert.
 
@@ -77,7 +77,7 @@
 - [ ] Test: Mit dem öffentlichen `anon key` ohne Login lässt sich keine Tabelle lesen oder schreiben
 - [ ] Supabase Auth: E-Mail + Passwort, **Registrierung abschalten**, 3 Konten im Dashboard anlegen, `members` befüllen
 - [ ] Login-Seite im B/W-Stil, „Passwort vergessen“, Passwort ändern
-- [ ] Middleware: jede Seite und API-Route ohne Sitzung → `/login` (Ausnahmen: `/login`, Assets, Cron mit Secret); Server-Routen prüfen zusätzlich `members`
+- [ ] `proxy.ts` (Next 16, früher Middleware): jede Seite und API-Route ohne Sitzung → `/login` (Ausnahmen: `/login`, Assets, Cron mit Secret); Server-Routen prüfen zusätzlich `members`
 - [ ] `robots.txt` + `noindex`
 - [ ] Beim ersten Login Anzeigename und Avatar wählen
 - [ ] `lib/tcgdex/`: `getCard`, `getSet`, `searchByName`, `findBySetCodeAndNumber`; Mapping auf eigene Typen; TCG-Pocket-Filter
@@ -134,7 +134,7 @@
 
 - [ ] Cron-Route `/api/cron/prices` (Vercel Cron, täglich), mit `CRON_SECRET` abgesichert
 - [ ] Snapshots aller Karten der Sammlung in `price_snapshots` schreiben (in Batches, TCGdex-freundlich)
-- [ ] Preis je Exemplar nach Variante (normal → `trend`, holo/reverse → `trend-holo`, Fallback `avg30`)
+- [ ] Preis je Exemplar nach Variante über `cardmarketValue` (normal/holo → `trend`, reverse → `trend-holo`, Fallback `avg30`)
 - [ ] Trendberechnung (30 Tage) → Farbe des „HP-Balkens“
 - [ ] Preisverlaufs-Diagramm auf der Detailseite
 - [ ] Gesamtwert je Sammlung pro Tag (View oder Tabelle)

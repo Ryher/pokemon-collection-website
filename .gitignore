@@ -1,8 +1,11 @@
 # Secrets – never commit (see Spec 4.8)
 .env*
 !.env.example
+*.pem
+*.key
 
 # Private data
+data/
 fixtures/private/
 exports/
 *.dump
@@ -11,8 +14,11 @@ tricount_credentials.json
 
 # Dependencies / build
 node_modules/
+.pnp
+.pnp.*
 .next/
 out/
+build/
 dist/
 coverage/
 playwright-report/
@@ -20,9 +26,13 @@ test-results/
 *.tsbuildinfo
 next-env.d.ts
 
+# Spike output (may contain card data from private photos)
+scripts/out/
+
 # Tooling
 .vercel/
 .claude/settings.local.json
 .DS_Store
 Thumbs.db
 *.log
+npm-debug.log*

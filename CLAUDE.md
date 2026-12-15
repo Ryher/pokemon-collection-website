@@ -17,22 +17,30 @@ Cards are ~99 % German, some Japanese and English.
 
 ## Stack
 
-Next.js (App Router) + TypeScript · CSS Modules + CSS variables · Supabase (Postgres, magic-link auth) · Drizzle ORM · TCGdex API (card data + Cardmarket prices) · Tesseract.js (in-browser OCR) with Claude Vision as fallback · unofficial Tricount HTTP API · GitHub (repo + Actions CI) → Vercel (hosting + cron) · Vitest + Playwright.
+Next.js 16 (App Router) + TypeScript · CSS Modules + CSS variables · Supabase (Postgres, email + password auth) · Drizzle ORM · TCGdex API (card data + Cardmarket prices) · Tesseract.js (in-browser OCR) with Claude Vision as fallback · unofficial Tricount HTTP API · GitHub (repo + Actions CI) → Vercel (hosting + cron) · Vitest + Playwright.
 
 Out of scope for now (Spec 2.8): price alerts, trade list, booster stats, PWA/offline, sounds, graded cards, own recognition model. Do not build these unless the user asks.
 
+**Next.js 16 differs from older versions** (e.g. middleware is now `proxy.ts`). Read [AGENTS.md](AGENTS.md) and the bundled docs in `node_modules/next/dist/docs/` before writing Next code.
+
 ## Commands
 
-> Fill these in once Phase 0 is done.
+Node.js ≥ 24 (installed: 26). On this Windows machine Node may be missing from the Bash PATH: prefix with `export PATH="/c/Program Files/nodejs:$PATH";`.
 
 ```
-npm run dev        # local dev server
-npm run build      # production build
-npm run lint       # eslint
-npm run test       # vitest
-npm run test:e2e   # playwright
-npm run db:migrate # drizzle migrations
+npm run dev            # local dev server
+npm run build          # production build
+npm run lint           # eslint
+npm run typecheck      # next typegen + tsc
+npm test               # vitest (unit tests next to the code: *.test.ts)
+npm run format         # prettier
+npm run secrets:check  # secretlint over the repo
+npm run spike:tcgdex   # Phase 0 spike, writes scripts/out/sets-de.json
+npm run spike:ocr      # OCR on images in data/ (needs sets-de.json)
+npm run spike:vision   # Claude Vision on data/ (costs money, needs ANTHROPIC_API_KEY)
 ```
+
+Pre-commit hook (husky + lint-staged) runs secretlint and prettier on staged files. CI (GitHub Actions) runs gitleaks, lint, typecheck, tests and build.
 
 Camera access needs HTTPS (or `localhost`). To test on a phone, use `next dev --experimental-https` or the Vercel preview deployment.
 
@@ -50,8 +58,9 @@ lib/db/                 drizzle schema, queries
 lib/achievements.ts     badge rules
 styles/tokens.css       color palette and spacing tokens
 public/icons/           self-made pixel icons (SVG)
-scripts/                spikes and one-off scripts
-docs/decisions/         short decision records
+scripts/                spikes and one-off scripts (output in scripts/out/, gitignored)
+docs/decisions/         short decision records (001-spikes.md: recognition + pricing findings)
+data/                   private test images (gitignored)
 ```
 
 ## Design rules (important)
@@ -66,7 +75,7 @@ docs/decisions/         short decision records
 
 ## External APIs
 
-- **TCGdex:** no key needed. `/v2/de/...`, `/v2/en/...`, `/v2/ja/...`. A card is identified by `{setId}-{localId}` (e.g. `sv02-001`). Printed set codes (e.g. `PAL`) map to set ids via `abbreviation.official` on the full set object (the `/sets` list does not include it, so build and cache the mapping). Japanese set ids equal the printed code (e.g. `S9`). Name search also returns TCG Pocket cards (serie `tcgp`, sets like `A1`): always filter them out. Prices are in `card.pricing.cardmarket` (`trend`, `avg30`, … and `trend-holo`, `avg30-holo`, …) and may be `null`; render `null` as "—" and leave it out of rankings.
+- **TCGdex:** no key needed. `/v2/de/...`, `/v2/en/...`, `/v2/ja/...`. A card is identified by `{setId}-{localId}` (e.g. `sv02-001`). Printed set codes (e.g. `PAL`) map to set ids via `abbreviation.official` on the full set object (the `/sets` list does not include it, so build and cache the mapping). Japanese set ids equal the printed code (e.g. `S9`). Name search also returns TCG Pocket cards (serie `tcgp`, sets like `A1`): always filter them out. Prices are in `card.pricing.cardmarket` and may be `null`. `trend`/`avg30` price the card's standard print (also holo-only rares); `trend-holo`/`avg30-holo` are the REVERSE holo print. Always use `cardmarketValue()` from `lib/tcgdex`; render `null` as "—" and leave it out of rankings.
 - **Recognition:** OCR (Tesseract.js, `deu+eng`) first, Claude Vision only as fallback (and directly for Japanese cards). Vision runs server-side only (`ANTHROPIC_API_KEY`), model from `VISION_MODEL` (default `claude-haiku-5-5`). Validate model output with Zod. The user confirms every match.
 - **Tricount:** there is **no official API**. We use the unofficial, reverse-engineered HTTP API (`https://api.tricount.bunq.com`, documented by the MIT project `elrandar/tricount-api`), implemented as our own TS client in `lib/tricount/`. The share token gives write access to the real shared tricount: keep it and all credentials server-side only. Never create test entries in the real tricount without deleting them again, and never edit or delete entries the app did not create. If the API breaks, show a clear error, queue expenses, and keep the rest of the app working. The User-Agent version is configurable via `TRICOUNT_USER_AGENT`.
 
@@ -76,7 +85,7 @@ The website is public on the internet and the repo may be public. Treat both acc
 
 - **Never commit** secrets (`.env*` except `.env.example`, API keys, Supabase service key, `CRON_SECRET`, Tricount credentials or share link), personal data (emails, real names), collection data, exports, DB dumps, scan photos or Tricount data. Real test photos go in the gitignored `fixtures/private/`. `.env.example` holds placeholders only. Production secrets live in Vercel env vars.
 - Before every commit, check the staged diff for the above; gitleaks runs as pre-commit hook and in CI. If a secret was ever committed, tell the user to rotate it immediately.
-- **Everything behind login:** Supabase Auth with email + password, sign-up disabled, the 3 accounts exist only in Supabase. Middleware redirects every page and API route without a session to `/login` (exceptions: `/login`, static assets, cron route with `CRON_SECRET`). Server routes additionally check that the user is in `members`.
+- **Everything behind login:** Supabase Auth with email + password, sign-up disabled, the 3 accounts exist only in Supabase. `proxy.ts` (Next 16 name for middleware) redirects every page and API route without a session to `/login` (exceptions: `/login`, static assets, cron route with `CRON_SECRET`). Server routes additionally check that the user is in `members`.
 - Supabase RLS on every table: read/write only for authenticated users listed in `members`; nothing for `anon`. `tricount_connection` is service-role only. Use the service role only in cron jobs and Tricount routes.
 - Personal config (team name, members) lives in the database, not in code.
 - Commit/push only when the user asks; work on a branch for larger changes (Vercel builds a preview per PR).

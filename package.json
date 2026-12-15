@@ -1,0 +1,56 @@
+{
+  "name": "pokescan",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "format": "prettier --write .",
+    "secrets:check": "secretlint \"**/*\"",
+    "spike:tcgdex": "tsx scripts/spike-tcgdex.ts",
+    "spike:ocr": "tsx scripts/spike-ocr.ts",
+    "spike:vision": "tsx --env-file=.env.local scripts/spike-vision.ts",
+    "prepare": "husky"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0",
+    "next": "16.5.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tesseract.js": "^7.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@secretlint/secretlint-rule-preset-recommend": "^13.1.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.2",
+    "eslint-config-prettier": "^10.2.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.3",
+    "secretlint": "^14.1.0",
+    "sharp": "^0.35.6",
+    "tsx": "^4.23.16",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "tesseract.js": false
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "lint-staged": {
+    "*": "secretlint",
+    "*.{ts,tsx,js,mjs,css,json}": "prettier --write"
+  }
+}
