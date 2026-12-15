@@ -1,0 +1,340 @@
+# Spec: PokéScan – Pokémon-Karten-Scanner & Sammlungs-Website
+
+> Status: Entwurf v2 · Stand: 2026-12-15
+> Quelle der Wahrheit für *was* gebaut wird. Das *wie/wann* steht in [plan.md](plan.md).
+
+---
+
+## 1. Ziel
+
+Eine Web-App (mobil zuerst, läuft auch am Desktop), mit der **drei Freunde** ihre **gemeinsame** Pokémon-Sammlung pflegen: Karten mit der Handykamera scannen, in die Sammlung übernehmen und mit aktuellen Marktpreisen verfolgen. Gemeinsame Käufe landen in eurem bestehenden **Tricount**. Die Oberfläche ist an die Menüs aus **Pokémon Schwarz/Weiß** angelehnt: Pixel-Optik, dunkle Kacheln mit Reiter-Ecke, cyanfarbene Auswahl, Kästchenraster im Hintergrund.
+
+- **Nutzer:innen:** genau 3 Personen (du und zwei Freunde) mit **einer gemeinsamen Sammlung**. Jede:r hat einen eigenen Login; gespeichert wird, wer eine Karte hinzugefügt hat.
+- **Zugang:** Die Website ist öffentlich erreichbar, aber alle Inhalte und Daten sind nur nach Login sichtbar (siehe 4.7).
+- **Code und Deployment:** GitHub-Repo `Ryher/pokemon-collection-website`, online über Vercel (siehe 4.6). Das Repo darf öffentlich sein; es enthält keine Geheimnisse und keine Sammlungsdaten.
+- **Kartensprachen:** ca. 99 % Deutsch, einzelne japanische und englische Karten.
+- **Nicht-Ziel:** Kein Marktplatz, kein Handel in der App, keine kommerzielle Nutzung.
+
+---
+
+## 2. Funktionsumfang
+
+### 2.1 Hauptmenü (Startbildschirm)
+
+Wie Screenshot 1: 2×3 Kacheln auf weißem Kästchenraster, darüber eine schwarze Statusleiste.
+
+| Kachel | Icon (eigenes Pixel-Icon) | Ziel |
+|---|---|---|
+| **SCANNER** | Pokéball-ähnlicher Kreis mit Kamera-Linse | Kamera öffnen, Karte scannen |
+| **POKÉDEX** | rotes Handheld-Gerät | Die gemeinsame Sammlung |
+| **SHOWROOM** | goldener Pokal | Ruhmeshalle der Top 10 |
+| **TRAINER** | orangefarbener Ausweis | Team-Pass, Orden, Statistik |
+| **KASSE** | grüne Geldbörse | Tricount: Ausgaben und Salden |
+| **OPTIONEN** | grünes Gerät mit Schiebern | Einstellungen |
+
+**Statusleiste** (oben, schwarz): Uhrzeit links; in der Mitte drei Lämpchen `■ TCG  ■ SYNC  ■ TRICOUNT`, die leuchten, wenn der jeweilige Dienst erreichbar ist (wie `IR / ONLINE / WIRELESS`); rechts ein Batterie-Icon, das den Set-Fortschritt des zuletzt bearbeiteten Sets als Füllstand zeigt.
+
+Bedienung: Touch/Klick sowie Pfeiltasten + Enter/Escape. Die ausgewählte Kachel ist cyan mit hellblauem Rahmen.
+
+### 2.2 Scanner – Karte scannen & importieren
+
+**Ablauf:**
+1. Kamera öffnen (Rückkamera, `getUserMedia`). Ein Rahmen-Overlay im Kartenformat 63×88 mm hilft beim Ausrichten. Alternativ: Bild aus der Galerie hochladen.
+2. Auslösen → Bild wird auf den Rahmen zugeschnitten.
+3. **Erkennung in Stufen** (Details in 4.2):
+   1. **OCR im Browser (kostenlos):** liest die Zeile unten links (Set-Kürzel, Sprache, Nummer, z. B. `PAL DE 123/193`) und den Kartennamen oben.
+   2. **KI-Fallback (Claude Vision):** nur wenn die OCR nichts Eindeutiges liefert.
+   3. **Manuelle Suche:** Name, Set oder Nummer eintippen.
+4. **Abgleich** mit TCGdex → bis zu 3 Treffer mit Bild zur Auswahl.
+5. **Bestätigungsdialog** im B/W-Textbox-Stil („Wildes GLURAK-ex erscheint! Zur Sammlung hinzufügen?“) mit:
+   - Kartenbild, Name, Set, Nummer, Seltenheit, Typ, KP
+   - **Preise:** Cardmarket Trend, 30-Tage-Schnitt, Tiefstpreis (EUR), passend zur gewählten Variante (normal oder holo/reverse)
+   - editierbar: Anzahl, Zustand (NM/EX/GD/LP/PL), Variante (Normal/Holo/Reverse), Sprache, Kaufpreis, Notiz
+   - optional: „Gehört zu Ausgabe …“ (Verknüpfung mit einer Tricount-Ausgabe, siehe 2.5)
+6. „Hinzufügen“ → kurze Fang-Animation (Ball wackelt 3×, *klick*) → Karte ist in der Sammlung.
+
+**Serien-Scan:** Schalter im Scanner, z. B. für ein frisch geöffnetes Booster-Pack.
+- Die Kamera bleibt offen. Nach jedem Auslösen landet die Karte in einer Warteschlange (Miniatur-Leiste unten mit Zähler); die Erkennung läuft im Hintergrund weiter, während schon die nächste Karte gescannt wird.
+- „Fertig“ öffnet eine Sammelliste: je Karte der beste Treffer mit Bild und Preis, Status-Markierung (sicher / unsicher / nicht erkannt). Unsichere Treffer lassen sich per Tipp korrigieren (Kandidatenauswahl oder manuelle Suche), einzelne Karten entfernen.
+- Gemeinsame Felder einmal für alle setzen: Zustand, Sprache, Ausgabe-Verknüpfung (Kaufpreis wird anteilig verteilt).
+- „Alle hinzufügen“ übernimmt alles auf einmal (Duplikate erhöhen die Anzahl), danach eine Zusammenfassung: Anzahl Karten und Gesamtwert des Packs.
+- Die Warteschlange übersteht ein Neuladen der Seite (im Browser zwischengespeichert, nur Treffer-Daten, keine Fotos).
+
+**Duplikate:** Ist dieselbe Karte in derselben Variante, Sprache und demselben Zustand schon vorhanden, wird gefragt, ob die Anzahl erhöht werden soll.
+
+### 2.3 Pokédex – die Sammlung
+
+- Eine **gemeinsame Sammlung**; alle drei können Karten hinzufügen, bearbeiten und löschen. Jede Karte zeigt, wer sie hinzugefügt hat (kleiner Avatar).
+- Standardansicht im Stil des **Team-Bildschirms** (Screenshot 2):
+  - Slot mit cyanfarbenem Rahmen auf dunkelblauem Raster
+  - Kartenminiatur statt Sprite
+  - Name + Seltenheitssymbol (statt Geschlechtssymbol)
+  - „HP-Balken“ = **Preistrend der letzten 30 Tage** (grün: steigt, gelb: stabil, rot: fällt)
+  - `Lv.` → Kartennummer, `152/152` → aktueller Wert, z. B. `€ 42,50`
+- Alternative Rasteransicht (nur Kartenbilder).
+- **Suche** und **Filter**: Set, Typ, Seltenheit, Preisspanne, Sprache, Variante, Duplikate, hinzugefügt von.
+- **Sortierung:** Wert, Name, Nummer, zuletzt hinzugefügt, Preisänderung.
+- **Detailseite** je Karte: großes Bild mit Holo-Effekt, Metadaten, Preisverlauf als Diagramm, Kaufpreis vs. aktueller Wert (Gewinn/Verlust), Exemplare mit Zustand, Bearbeiten/Löschen.
+- **Gesehen / Gefangen:** *Gefangen* = in der Sammlung, *Gesehen* = auf der Wunschliste (Karte merken, ohne sie zu besitzen). Pro Set eine Fortschrittsanzeige („Gefangen 87 / 193“) und eine Lückenansicht („Dir fehlen noch 11 Karten“).
+
+### 2.4 Showroom – die Ruhmeshalle
+
+Inszenierung wie die **Ruhmeshalle nach dem Sieg über die Top Vier und den Champ**:
+
+- Dunkle Bühne mit Lichtkegel; die **10 wertvollsten Karten** (nach aktuellem Marktwert) werden einzeln präsentiert.
+- **Reihenfolge:** Platz 10 → Platz 1. Jede Karte fährt in den Lichtkegel, dreht sich mit Holo-Glanz und zeigt eine Textbox mit Name, Set und Wert.
+- **Platz 1 = „CHAMP“:** eigener Auftritt mit Konfetti/Funkeln und goldenem Rahmen.
+- Zum Schluss das **Gruppenbild**: alle 10 Karten nebeneinander, darunter Datum und Gesamtwert („Ruhmeshallen-Eintrag Nr. X“).
+- **Steuerung:** automatisch durchlaufen (4 s je Karte), manuell mit Pfeilen/Wischen, Pause. Am Handy reagiert der Holo-Effekt auf die Neigung (Gyroskop, mit Fallback auf Maus/Touch).
+- **Historie:** Jedes Mal, wenn sich die Top 10 der Sammlung ändern, entsteht ein neuer Ruhmeshallen-Eintrag. Ältere Einträge lassen sich ansehen.
+
+### 2.5 Kasse – Tricount-Anbindung
+
+Ihr habt schon einen gemeinsamen Tricount; die App wird **mit ihm verbunden**. Dazu nutzt sie den **inoffiziellen, aus der Android-App nachgebauten Tricount-Zugang** (Details in 4.4).
+
+**Funktionen:**
+- **Verbinden:** In den Optionen einmalig den Teilen-Link des Tricounts (`tricount.com/tXXXX`) eintragen. Danach wird jede:r der drei App-Nutzer:innen einem Tricount-Mitglied zugeordnet.
+- **Übersicht:** die letzten Ausgaben aus dem Tricount und die **Salden je Person** (werden aus den Einträgen berechnet).
+- **Ausgabe anlegen:** Titel (z. B. „Display Prismatische Entwicklungen“), Betrag, wer bezahlt hat, Aufteilung (gleich oder individuell) → wird direkt im Tricount angelegt.
+- **Ausgabe ↔ Karten:** Beim Scannen lässt sich eine Ausgabe auswählen; deren Betrag wird als Kaufpreis anteilig auf die so markierten Karten verteilt.
+
+**Robustheit:**
+- Der Zugang ist inoffiziell und kann bei App-Updates von Tricount brechen (z. B. Fehler „Please update your app“ → User-Agent-Version anheben). Die App zeigt dann eine verständliche Meldung, das Lämpchen „TRICOUNT“ geht aus, und alle anderen Funktionen laufen normal weiter.
+- Ausgaben, die nicht gesendet werden konnten, werden lokal zwischengespeichert und später erneut gesendet.
+- Der Teilen-Link gibt **Schreibzugriff** auf euren Tricount; er wird nur serverseitig gespeichert und nie an den Browser gegeben.
+
+### 2.6 Trainer – Team-Pass, Orden & Statistik
+
+Wie Screenshot 3 als hellblauer Pass, aber für euer **Team**:
+- Teamname, die drei Avatare (eigene Pixel-Avatare, jede:r wählt einen), „Sammler seit“
+- **GELD** = Gesamtwert der Sammlung in €, **POKÉDEX** = Anzahl einzigartiger Karten
+- Pro Person eine kleine Zeile: hinzugefügte Karten und „bester Zug“ (wertvollste Karte, die diese Person hinzugefügt hat)
+- Zeile „Meine Stimmung ist …“ → Wertentwicklung der Sammlung in den letzten 7 Tagen (z. B. „HAPPY! +12,4 %“)
+- Umdrehen (↔-Button) → Rückseite mit **Orden** (Erfolge), z. B.: erste Karte, 100 Karten, erstes komplettes Set, Karte über 100 €, 10 Illustration Rares, 50 Scans an einem Tag
+- **Statistikseite:** Sammlungswert über Zeit (Liniendiagramm), Verteilung nach Typ/Set/Seltenheit, Gewinner/Verlierer der Woche.
+
+### 2.7 Optionen
+
+Tricount-Verbindung (Teilen-Link, Zuordnung der Mitglieder), Teamname, eigener Anzeigename und Avatar, Passwort ändern, Textgeschwindigkeit der Textboxen, Animationen reduzieren, JSON-Export der Sammlung (als Backup), Abmelden.
+
+### 2.8 Bewusst nicht im Umfang (vorerst)
+
+Preisalarme, Tauschliste, Booster-Bilanz, PWA/Offline-Modus, Soundeffekte, gegradete Karten, eigenes Bilderkennungs-Modell. Kann später ergänzt werden.
+
+---
+
+## 3. Design
+
+### 3.1 Leitbild
+
+Eigene Oberfläche **im Stil von** Pokémon Schwarz/Weiß, also keine Kopie. Alle Icons und Avatare werden selbst erstellt. Sprites, Schriften und Musik aus den Spielen werden nicht übernommen. Kartenbilder kommen über die TCGdex-API.
+
+### 3.2 Farbpalette (aus den Screenshots abgeleitet)
+
+| Token | Hex | Verwendung |
+|---|---|---|
+| `--bg-grid` | `#F4F4F6` | Menü-Hintergrund |
+| `--bg-grid-line` | `#D6D8DE` | Kästchenraster |
+| `--bar-black` | `#141418` | Statusleiste, Fußleiste |
+| `--tile` | `#26262C` | Menükachel |
+| `--tile-edge` | `#3A3A44` | Kachelkante / Reiter |
+| `--select` | `#18B8D8` | Ausgewählte Kachel |
+| `--select-border` | `#48D0F8` | Auswahlrahmen |
+| `--party-bg` | `#0E1622` | Team-/Pokédex-Hintergrund |
+| `--party-slot` | `#183A5C` → `#22507A` | Slot-Verlauf |
+| `--party-border` | `#38C8F0` | Slot-Rahmen |
+| `--hp-green` | `#58D058` | Trend steigt |
+| `--hp-yellow` | `#F8C830` | Trend stabil |
+| `--hp-red` | `#F04838` | Trend fällt |
+| `--card-blue` | `#8CCAF0` / `#BEE2F8` | Team-Pass |
+| `--accent-yellow` | `#F8D030` | Hervorhebungen |
+| `--text` | `#FFFFFF` + Schatten `#202028` | Pixeltext |
+
+Icon-Farben: Rot `#E83048`, Pink `#F05888`, Orange `#F89820`, Lila `#A890F0`, Grün `#48D068`, Gold `#F8C030`.
+
+### 3.3 Typografie & Formen
+
+- **Pixel-Schrift** (OFL-lizenziert, z. B. *Pixelify Sans* oder *Silkscreen* für Überschriften, *VT323* oder Ähnliches für Fließtext). Labels in Großbuchstaben, weiß, mit 2 px hartem Schatten unten rechts.
+- **Kacheln:** abgeschrägte Reiter-Ecke oben links (wie ein Aktenreiter), 2 px Rahmen, keine Rundungen; nur der äußere „Bildschirm“ hat runde Ecken.
+- **Pixelgrafik:** `image-rendering: pixelated`, Icons auf 16er- oder 32er-Raster, ganzzahlig skaliert.
+- **Textboxen** für Dialoge: weiße Box mit dunklem Doppelrahmen, Text erscheint Zeichen für Zeichen (abschaltbar), ▼-Pfeil blinkt zum Weiterklicken.
+
+### 3.4 Animation
+
+- Menü: Auswahlrahmen pulsiert leicht; Seitenwechsel mit horizontalem Wisch-Übergang.
+- Scan-Erfolg: Fang-Animation (Ball wackelt 3×).
+- Showroom: Lichtkegel, Holo-Glanz (CSS-Verlauf + `mix-blend-mode`), Konfetti beim Champ.
+- `prefers-reduced-motion` und die Option „Animationen reduzieren“ werden respektiert (dann nur Überblendungen).
+
+### 3.5 Responsiveness
+
+- **Mobil (Hochformat):** Menü 2×3, Statusleiste oben, Fußleiste mit Zurück-Button unten (wie der Touchscreen des DS).
+- **Desktop:** zentrierter „Bildschirm“ mit max. 960 px Breite.
+
+---
+
+## 4. Technik
+
+### 4.1 Stack
+
+| Bereich | Wahl | Begründung |
+|---|---|---|
+| Frontend + Backend | **Next.js (App Router) + TypeScript** | Ein Projekt; Server-Routen halten Schlüssel und den Tricount-Zugang geheim |
+| Styling | CSS Modules + CSS-Variablen | Volle Kontrolle für die Pixel-Optik |
+| Datenbank/Auth | **Supabase** (Postgres, Login mit E-Mail + Passwort) | Gemeinsame Daten für 3 Personen, kostenloser Tarif reicht |
+| ORM | Drizzle ORM | Typsicher, leichtgewichtig |
+| Kartendaten & Preise | **TCGdex API** | Kostenlos, kein Schlüssel nötig, DE/EN/JA, Cardmarket-Preise in EUR (täglich aktualisiert) |
+| OCR | **Tesseract.js** (im Browser, Web Worker) | Kostenlos, keine Serverlast |
+| KI-Fallback | **Claude Vision API**, Modell per `VISION_MODEL` einstellbar, Standard `claude-haiku-5-5` | Nur, wenn die OCR nicht reicht; ca. 0,03 Cent pro Scan |
+| Tricount | eigener TS-Client nach der inoffiziellen HTTP-Doku (4.4) | Läuft serverseitig in Next.js |
+| Diagramme | Recharts oder uPlot | Preisverlauf |
+| Hosting | **GitHub → Vercel** (Auto-Deploy bei jedem Push) | HTTPS für die Kamera, Server-Routen, Cron |
+| CI | GitHub Actions (Lint, Typecheck, Tests) | Läuft bei jedem Push/PR |
+| Tests | Vitest + Playwright | Unit- und E2E-Tests |
+
+### 4.2 Kartenerkennung
+
+**Was TCGdex zur eindeutigen Identifikation braucht:** die Karten-ID `{setId}-{localId}`, z. B. `sv02-001` → `GET /v2/de/cards/sv02-001`. Es reichen also **Set** und **Nummer im Set**. Die Variante (normal/holo/reverse) gehört nicht zur ID, sondern ist eine Eigenschaft des eigenen Exemplars und bestimmt, welcher Preis gilt.
+
+**Was auf der Karte steht und wie es zugeordnet wird:**
+
+| Kartenära | Aufdruck unten links | Zuordnung |
+|---|---|---|
+| Karmesin & Purpur (ab 2023) | `PAL DE 001/193` | Kürzel `PAL` → Set über `abbreviation.official` (Tabelle aus allen Sets, einmalig geladen und gecacht) + Nummer `001` → eindeutig |
+| Ältere Karten (Schwert & Schild und früher) | Set-Symbol + `001/202` | Name + Nummer + Gesamtzahl (`cardCount.official`) → meist 1 Treffer, sonst Auswahl aus wenigen Kandidaten |
+| Japanische Karten | Set-Code, z. B. `SV2a 001/165` | Code entspricht direkt der TCGdex-Set-ID unter `/v2/ja/` (z. B. `S9`) |
+| Secret Rares | `201/193` (Nummer > Gesamtzahl) | wie oben, Nummer ist trotzdem gültig |
+
+**Pipeline:**
+1. **Client:** Bild auf den Rahmen zuschneiden, zwei Ausschnitte bilden (Namenszeile oben, Infozeile unten links), vergrößern und kontrastverstärken.
+2. **Stufe 1 – OCR (Tesseract.js, `deu+eng`):** Infozeile mit Regex parsen, z. B. `([A-Z0-9]{2,5})\s*(DE|EN|JP)?\s*(\d{1,3})\s*/\s*(\d{1,3})`, Name grob lesen.
+   - Set-Kürzel + Nummer gefunden und der Name passt unscharf zum TCGdex-Treffer → **Treffer**.
+   - Sonst: Name + Nummer + Gesamtzahl → Kandidatenliste.
+3. **Stufe 2 – KI-Fallback** (`POST /api/scan`), wenn Stufe 1 keinen sicheren Treffer liefert: Bild an Claude Vision, Antwort als strukturiertes JSON `{ name, setCode?, number, total?, language, variant, confidence }`, mit Zod validiert → gleicher Abgleich wie in Stufe 1.
+4. **Stufe 3 – manuelle Suche**, wenn alles scheitert.
+5. Die Nutzerin bzw. der Nutzer bestätigt **immer** den Treffer. Gespeichert wird, welche Stufe getroffen hat (für Statistik und Feinjustierung).
+
+**Hinweise:**
+- Die Namenssuche bei TCGdex liefert auch Karten aus dem digitalen *TCG Pocket* (Serie `tcgp`, Sets wie `A1`). Diese werden herausgefiltert.
+- Japanische Karten: OCR für Japanisch ist schwach. Für `JA` springt die App direkt zum KI-Fallback.
+- **Kosten des KI-Fallbacks** (Preise pro 1 Mio. Tokens; ein Kartenbild hat ca. 1 000–1 500 Tokens):
+
+  | Modell | Input / Output | ca. pro Scan | 1 000 Scans |
+  |---|---|---|---|
+  | `claude-haiku-5-5` (Standard) | $0,10 / $0,50 | ~0,03 Cent | ~0,30 $ |
+  | `claude-sonnet-5-5` | $2 / $10 | ~0,6 Cent | ~6 $ |
+  | `claude-opus-5-5` | $4 / $20 | ~1 Cent | ~10 $ |
+
+  Weil nur ein Teil der Scans den Fallback braucht, liegen die realen Kosten darunter. Ein API-Konto mit aufgeladenem Guthaben ist trotzdem nötig. Rate-Limit: 100 KI-Scans pro Person und Tag.
+
+### 4.3 Preise
+
+- Quelle: TCGdex `pricing.cardmarket` (`trend`, `avg1/7/30`, `low`, jeweils auch als `-holo`-Variante) und, falls vorhanden, `pricing.tcgplayer`.
+- Preis je Exemplar: Normal → `trend`, Holo/Reverse → `trend-holo` (Fallback `avg30` bzw. `avg30-holo`).
+- **Täglicher Snapshot** (Vercel Cron) aller Karten der Sammlung → Tabelle `price_snapshots` → Grundlage für Verlauf, Trend-Balken, Showroom-Ranking und Statistik.
+- Fehlt ein Preis (`null`), erscheint „—“, und die Karte zählt nicht zum Ranking.
+
+### 4.4 Tricount (inoffizieller Zugang)
+
+Grundlage: die reverse-engineerte HTTP-Doku des Projekts `elrandar/tricount-api` (MIT-Lizenz). Wir bauen einen kleinen eigenen TypeScript-Client danach.
+
+- **Basis-URL:** `https://api.tricount.bunq.com`
+- **Header bei jedem Request:** `User-Agent` (Android-App-Kennung, z. B. `com.bunq.tricount.android:RELEASE:<version>:…`, in `TRICOUNT_USER_AGENT` konfigurierbar), `app-id` (UUID der Installation), `X-Bunq-Client-Request-Id` (neue UUID je Request), `X-Bunq-Client-Authentication` (Token).
+- **Einmalige Einrichtung:** App-ID (UUID) und RSA-2048-Schlüsselpaar (PEM, PKCS1) erzeugen → `POST /v1/session-registry-installation` → Token und User-ID speichern. Bei 401 neu registrieren.
+- **Tricount verbinden:** `POST /v1/user/{userId}/registry-synchronization` mit dem Token aus dem Teilen-Link → Registry-ID; lesen über `GET /v1/user/{userId}/registry?public_identifier_token=…`.
+- **Mitglieder:** aus `memberships` der Registry (UUID + Anzeigename) → Zuordnung zu den 3 App-Nutzer:innen.
+- **Ausgabe anlegen:** `POST /v1/user/{userId}/registry/{registryId}/registry-entry` mit `amount` (negativ als Dezimal-String, EUR), `membership_uuid_owner` (Zahler:in), `allocations` (Typ `AMOUNT` oder `RATIO`), `type_transaction: "NORMAL"`, `date` im Format `YYYY-MM-DD HH:MM:SS.ffffff`. Kein Feld `type` mitsenden.
+- **Salden:** gibt es nicht als Endpoint; sie werden aus `all_registry_entry` und den `allocations` berechnet.
+- **Speicherung:** Installation (App-ID, Schlüssel, Token, User-ID) und Teilen-Token in einer Server-Tabelle `tricount_connection`, nur mit Service-Rolle lesbar.
+
+### 4.5 Datenmodell (Kern)
+
+Es gibt **eine** Sammlung. `user_id`-Felder bedeuten nur „wer hat das gemacht“, nicht „wem gehört das“.
+
+```
+members           user_id PK (Supabase Auth), display_name, avatar, tricount_member_uuid?,
+                  created_at                     -- genau 3 Einträge = wer Zugriff hat
+team              id PK (eine Zeile), name, created_at
+cards             id (tcgdex_id) PK, lang, name, set_id, set_name, set_code?, number,
+                  set_total, rarity, types[], hp, image_url, updated_at   -- Cache aus TCGdex
+sets              id PK, lang, name, abbreviation?, total_official, serie_id, updated_at
+collection_items  id, card_id → cards, quantity, condition, variant, language,
+                  purchase_price_eur?, expense_id?, notes, scan_stage, added_by → members,
+                  created_at, updated_by?, updated_at
+wishlist_items    id, card_id, added_by, created_at
+price_snapshots   card_id, date, trend, trend_holo, avg30, avg30_holo, low
+                  (PK: card_id + date)
+hall_of_fame      id, created_at, total_value, entries jsonb (10 × card_id + wert)
+expenses          id, created_by, title, amount_eur, paid_by_member_uuid, split jsonb,
+                  tricount_entry_id?, sync_status (pending|synced|failed), created_at
+achievements      key PK, unlocked_at, unlocked_by?
+tricount_connection  id, app_id, private_key, public_key, token, user_id, registry_id,
+                  share_token, updated_at          -- nur serverseitig
+```
+
+### 4.6 Deployment über GitHub
+
+- **Repo:** `https://github.com/Ryher/pokemon-collection-website` (Branch `main` = Produktion).
+- **Vercel** ist mit dem Repo verbunden: Jeder Push auf `main` wird automatisch live geschaltet; Pull Requests bekommen eine Vorschau-URL.
+- **Warum nicht nur GitHub Pages?** Pages liefert nur statische Dateien aus. Die App braucht aber Server-Code für den geheimen Tricount-Zugang, den API-Schlüssel und den täglichen Preis-Cron.
+- **Öffentlich oder privat?** Für Vercel muss das Repo **nicht** öffentlich sein; ein privates Repo eines persönlichen GitHub-Kontos lässt sich genauso verbinden. Die Website ist in beiden Fällen öffentlich erreichbar. Die Regeln in 4.8 gelten trotzdem, damit das Repo jederzeit öffentlich sein könnte.
+- **GitHub Actions:** Lint, Typecheck, Tests und Secret-Scan (gitleaks) bei jedem Push/PR.
+- **Secrets:** in den Vercel-Umgebungsvariablen, nie im Repo.
+
+### 4.7 Zugriffsschutz der Website
+
+- **Login mit E-Mail + Passwort** (Supabase Auth). **Registrierung ist abgeschaltet**; die 3 Konten werden einmalig im Supabase-Dashboard angelegt. „Passwort vergessen“ läuft per E-Mail-Link.
+- **Alles hinter dem Login:** Eine Next.js-Middleware leitet jede Seite und jede API-Route ohne gültige Sitzung auf `/login` um (Ausnahmen: `/login`, statische Assets und die Cron-Route mit eigenem Secret). Ohne Login sieht man nur die Login-Seite.
+- **Row Level Security in Supabase** auf jeder Tabelle: Lesen und Schreiben nur für eingeloggte Nutzer:innen, die in `members` stehen. Der öffentliche Supabase-Schlüssel (`anon key`) im Browser ist damit wertlos ohne Login.
+- **Zweite Absicherung:** Server-Routen prüfen zusätzlich, ob die Sitzung zu einem Eintrag in `members` gehört.
+- **Brute-Force-Schutz:** Supabase-Rate-Limits für Logins; Passwörter mit mindestens 12 Zeichen.
+- `noindex` für Suchmaschinen (`robots.txt` + Meta-Tag).
+- API-Schlüssel, Tricount-Zugangsdaten und Teilen-Token nur serverseitig.
+- Scan-Bilder werden nach der Erkennung verworfen.
+- Cron-Routen sind mit `CRON_SECRET` geschützt.
+
+### 4.8 Regeln für das (öffentliche) Repo
+
+Was **nie** ins Repo darf:
+- `.env`-Dateien, API-Schlüssel, Supabase-Service-Key, `CRON_SECRET`, Tricount-Zugangsdaten und Teilen-Link
+- E-Mail-Adressen, Namen oder sonstige persönliche Daten von euch dreien
+- Sammlungsdaten (Exporte, Datenbank-Dumps), Scan-Fotos, Tricount-Daten
+- Test-Fixtures mit echten Daten (Fotos für OCR-Tests liegen in einem gitignorten Ordner `fixtures/private/`)
+
+Wie das sichergestellt wird:
+- `.gitignore` für `.env*` (außer `.env.example`), `fixtures/private/`, `exports/`, `*.dump`
+- `.env.example` nur mit Platzhaltern
+- **gitleaks** als Pre-Commit-Hook und in GitHub Actions
+- GitHub **Secret Scanning + Push Protection** im Repo aktivieren
+- Konfiguration, die personenbezogen ist (z. B. Teamname, Mitglieder), liegt in der Datenbank, nicht im Code
+- Falls doch einmal ein Geheimnis committet wurde: sofort den Schlüssel austauschen (Löschen aus der Historie reicht nicht)
+
+---
+
+## 5. Nicht-funktionale Anforderungen
+
+- **Performance:** Scan bis Ergebnis < 3 s mit OCR, < 5 s mit KI-Fallback (Median); Pokédex mit 2 000 Karten scrollt flüssig (Virtualisierung).
+- **Kompatibilität:** aktuelle Chrome- und Safari-Versionen auf Android und iOS; Desktop Chrome/Firefox/Edge.
+- **Barrierefreiheit:** Tastaturbedienung überall, Kontraste mindestens WCAG AA, Alt-Texte für Kartenbilder.
+- **Sprache:** Oberfläche auf Deutsch; Kartendaten in der Sprache der Karte (meist DE).
+- **Kosten:** Vercel Hobby + Supabase Free = 0 €; dazu nur der KI-Fallback (Cent-Beträge). Hinweis: Supabase pausiert inaktive Free-Projekte; der tägliche Preis-Cron hält es aktiv.
+
+---
+
+## 6. Rechtliches
+
+Privates, nicht-kommerzielles Fanprojekt. „Pokémon“ ist eine Marke von Nintendo/Creatures/GAME FREAK/The Pokémon Company. Keine Spiel-Assets übernehmen, alles selbst gestalten. Im Footer steht ein Hinweis, dass keine Verbindung zu den Rechteinhabern besteht. Der Tricount-Zugang ist inoffiziell und nicht von Tricount/bunq unterstützt; ihr nutzt ihn auf eigenes Risiko und nur für euren eigenen Tricount.
+
+---
+
+## 7. Entscheidungen
+
+| # | Entscheidung | Stand |
+|---|---|---|
+| D1 | 3 Nutzer:innen mit eigenem Login, **eine gemeinsame Sammlung** | entschieden |
+| D7 | Alles hinter Login (E-Mail + Passwort, keine Registrierung), Repo enthält keine Geheimnisse/Daten | entschieden |
+| D2 | Tricount über inoffiziellen Zugang, bestehender Tricount wird verbunden | entschieden |
+| D3 | Erkennung: OCR zuerst (kostenlos), Claude Vision nur als Fallback, Standardmodell `claude-haiku-5-5` | Vorschlag, Modell jederzeit per Env-Variable änderbar |
+| D4 | Hosting: Code auf GitHub, Auto-Deploy auf Vercel | Vorschlag |
+| D5 | Kartensprachen DE (Standard), EN und JA unterstützt | entschieden |
+| D6 | Extras aus 2.8 zurückgestellt; Serien-Scan ist im Umfang | entschieden |

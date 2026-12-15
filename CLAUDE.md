@@ -1,0 +1,90 @@
+# CLAUDE.md – PokéScan
+
+Pokémon card scanner and collection website with a UI styled after the Pokémon Black/White menus.
+Used by exactly 3 friends who share ONE collection (each has their own login; `added_by` records who added a card).
+Cards are ~99 % German, some Japanese and English.
+- **What** to build: [Spec.md](Spec.md) (source of truth)
+- **Order of work:** [plan.md](plan.md) (phases with checkboxes)
+- **Repo:** https://github.com/Ryher/pokemon-collection-website (`main` = production, auto-deployed by Vercel)
+
+## Working rules
+
+- Before starting a task, find the matching phase and checkbox in `plan.md`. Tick it off only when the task is implemented **and** verified (tests, or seen in the browser).
+- Do not start a later phase while an earlier phase has open "Fertig, wenn" criteria, unless the user asks.
+- Changes to scope or decisions go into `Spec.md` (or `docs/decisions/NNN-title.md` for technical decisions), never only in chat.
+- UI text is **German**. Code, identifiers, comments and commit messages are **English**.
+- Talk to the user in German.
+
+## Stack
+
+Next.js (App Router) + TypeScript · CSS Modules + CSS variables · Supabase (Postgres, magic-link auth) · Drizzle ORM · TCGdex API (card data + Cardmarket prices) · Tesseract.js (in-browser OCR) with Claude Vision as fallback · unofficial Tricount HTTP API · GitHub (repo + Actions CI) → Vercel (hosting + cron) · Vitest + Playwright.
+
+Out of scope for now (Spec 2.8): price alerts, trade list, booster stats, PWA/offline, sounds, graded cards, own recognition model. Do not build these unless the user asks.
+
+## Commands
+
+> Fill these in once Phase 0 is done.
+
+```
+npm run dev        # local dev server
+npm run build      # production build
+npm run lint       # eslint
+npm run test       # vitest
+npm run test:e2e   # playwright
+npm run db:migrate # drizzle migrations
+```
+
+Camera access needs HTTPS (or `localhost`). To test on a phone, use `next dev --experimental-https` or the Vercel preview deployment.
+
+## Project structure (target)
+
+```
+app/                    routes (/, /scanner, /pokedex, /showroom, /trainer, /kasse, /optionen)
+app/api/                server routes (scan, cards, collection, cron, expenses)
+components/ui/          design system: PixelText, MenuTile, StatusBar, TextBox, PartySlot, …
+components/<feature>/   feature components
+lib/tcgdex/             TCGdex client + mapping to our own types
+lib/scan/               OCR worker, info-line parser, match logic, vision fallback
+lib/tricount/           unofficial Tricount client, balance calculation
+lib/db/                 drizzle schema, queries
+lib/achievements.ts     badge rules
+styles/tokens.css       color palette and spacing tokens
+public/icons/           self-made pixel icons (SVG)
+scripts/                spikes and one-off scripts
+docs/decisions/         short decision records
+```
+
+## Design rules (important)
+
+- **Inspired by, never copied:** Do not use sprites, fonts, music or other assets from the Pokémon games. Draw all icons, avatars and sounds yourself (SVG pixel art on a 16 px or 32 px grid). Card images from the TCGdex API are fine.
+- Use only the tokens in `styles/tokens.css`. No hard-coded hex values in components.
+- Pixel look: `image-rendering: pixelated`, integer scaling, hard shadows (no blur), no rounded corners on tiles. Tiles get the folder-tab corner via `clip-path`.
+- Text: OFL pixel font, uppercase for labels, white with a 2 px hard shadow.
+- Every interactive screen must work with the keyboard (arrows / Enter / Escape) and touch.
+- Respect `prefers-reduced-motion` in every animation.
+- Mobile first. Check every screen at 375 px width and on desktop.
+
+## External APIs
+
+- **TCGdex:** no key needed. `/v2/de/...`, `/v2/en/...`, `/v2/ja/...`. A card is identified by `{setId}-{localId}` (e.g. `sv02-001`). Printed set codes (e.g. `PAL`) map to set ids via `abbreviation.official` on the full set object (the `/sets` list does not include it, so build and cache the mapping). Japanese set ids equal the printed code (e.g. `S9`). Name search also returns TCG Pocket cards (serie `tcgp`, sets like `A1`): always filter them out. Prices are in `card.pricing.cardmarket` (`trend`, `avg30`, … and `trend-holo`, `avg30-holo`, …) and may be `null`; render `null` as "—" and leave it out of rankings.
+- **Recognition:** OCR (Tesseract.js, `deu+eng`) first, Claude Vision only as fallback (and directly for Japanese cards). Vision runs server-side only (`ANTHROPIC_API_KEY`), model from `VISION_MODEL` (default `claude-haiku-5-5`). Validate model output with Zod. The user confirms every match.
+- **Tricount:** there is **no official API**. We use the unofficial, reverse-engineered HTTP API (`https://api.tricount.bunq.com`, documented by the MIT project `elrandar/tricount-api`), implemented as our own TS client in `lib/tricount/`. The share token gives write access to the real shared tricount: keep it and all credentials server-side only. Never create test entries in the real tricount without deleting them again, and never edit or delete entries the app did not create. If the API breaks, show a clear error, queue expenses, and keep the rest of the app working. The User-Agent version is configurable via `TRICOUNT_USER_AGENT`.
+
+## Security
+
+The website is public on the internet and the repo may be public. Treat both accordingly (Spec 4.7 / 4.8):
+
+- **Never commit** secrets (`.env*` except `.env.example`, API keys, Supabase service key, `CRON_SECRET`, Tricount credentials or share link), personal data (emails, real names), collection data, exports, DB dumps, scan photos or Tricount data. Real test photos go in the gitignored `fixtures/private/`. `.env.example` holds placeholders only. Production secrets live in Vercel env vars.
+- Before every commit, check the staged diff for the above; gitleaks runs as pre-commit hook and in CI. If a secret was ever committed, tell the user to rotate it immediately.
+- **Everything behind login:** Supabase Auth with email + password, sign-up disabled, the 3 accounts exist only in Supabase. Middleware redirects every page and API route without a session to `/login` (exceptions: `/login`, static assets, cron route with `CRON_SECRET`). Server routes additionally check that the user is in `members`.
+- Supabase RLS on every table: read/write only for authenticated users listed in `members`; nothing for `anon`. `tricount_connection` is service-role only. Use the service role only in cron jobs and Tricount routes.
+- Personal config (team name, members) lives in the database, not in code.
+- Commit/push only when the user asks; work on a branch for larger changes (Vercel builds a preview per PR).
+- Rate-limit `/api/scan`. Discard scan images after recognition unless the user chose to keep them.
+- Protect cron routes with `CRON_SECRET`.
+
+## Definition of done (per task)
+
+1. Types compile, lint passes, relevant tests pass.
+2. Seen working in the browser (for UI: mobile width + desktop).
+3. Checkbox in `plan.md` ticked; `Spec.md` updated if behaviour changed.

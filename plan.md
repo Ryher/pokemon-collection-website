@@ -1,0 +1,213 @@
+# Plan: PokéScan
+
+> Umsetzungsplan zu [Spec.md](Spec.md). Jede Phase endet mit einem lauffähigen Stand, der über GitHub → Vercel online geht.
+> Hake Aufgaben `[x]` ab, sobald sie erledigt **und** geprüft sind.
+
+## Übersicht
+
+| Phase | Inhalt | Ergebnis |
+|---|---|---|
+| 0 | Setup, GitHub, Deployment & Spikes | Risiken geklärt, Projekt ist online |
+| 1 | Design-System & Hauptmenü | B/W-Look steht, Navigation funktioniert |
+| 2 | Datenbank, Login & Kartensuche | Karten manuell suchen und hinzufügen |
+| 3 | Scanner | Karte per Kamera erkennen und importieren |
+| 4 | Pokédex | Sammlung durchsuchen, filtern, Details, Gesehen/Gefangen |
+| 5 | Preise & Verlauf | Tägliche Snapshots, Trends, Diagramme |
+| 6 | Showroom | Ruhmeshalle der Top 10 |
+| 7 | Team-Pass & Orden | Team, Statistik, Erfolge |
+| 8 | Kasse / Tricount | Verbundener Tricount, Ausgaben, Salden |
+| 9 | Optionen & Feinschliff | Einstellungen, Tests, Qualität |
+
+---
+
+## Phase 0 – Setup, GitHub, Deployment & Spikes
+
+**Ziel:** Projekt online bringen und die größten Unsicherheiten klären, bevor UI gebaut wird.
+
+- [ ] Next.js (App Router, TypeScript, ESLint, Prettier) im Projektordner anlegen
+- [ ] **Repo-Schutz zuerst** (Spec 4.8): `.gitignore` (`.env*` außer `.env.example`, `fixtures/private/`, `exports/`, `*.dump`), `.env.example` nur mit Platzhaltern, gitleaks als Pre-Commit-Hook
+- [ ] `git init`, Remote `https://github.com/Ryher/pokemon-collection-website.git`, erster Push auf `main`
+- [ ] Im GitHub-Repo Secret Scanning + Push Protection aktivieren
+- [ ] Ordnerstruktur nach [CLAUDE.md](CLAUDE.md) anlegen
+- [ ] GitHub Actions: Lint, Typecheck, Tests und gitleaks bei Push/PR
+- [ ] Vercel-Projekt mit dem GitHub-Repo verbinden → Auto-Deploy von `main`, Vorschau für PRs
+- [ ] Supabase-Projekt anlegen, Verbindung testen
+- [ ] **Spike TCGdex** (`scripts/spike-tcgdex.ts`):
+  - [ ] Tabelle Set-Kürzel → Set-ID aus allen DE-Sets bauen (`abbreviation.official`)
+  - [ ] Abfrage per Set + Nummer (DE, EN, JA) und per Name (TCG-Pocket-Sets herausfiltern)
+  - [ ] Preisfelder normal und holo prüfen
+- [ ] **Spike OCR** (`scripts/spike-ocr.ts` bzw. Testseite): Tesseract.js an 20 echten Kartenfotos (liegen in `fixtures/private/`, nicht im Repo) (DE alt/neu, Holo, EN, JA)
+  - Quote richtig erkannter Set-Kürzel + Nummer messen; Zuschnitt und Vorverarbeitung justieren
+- [ ] **Spike Vision-Fallback** (`scripts/spike-vision.ts`): dieselben Fotos mit `claude-haiku-5-5`; Genauigkeit und Kosten notieren, bei Bedarf mit `claude-sonnet-5-5` vergleichen
+- [ ] **Spike Tricount** (`scripts/spike-tricount.ts`): Installation registrieren, euren Tricount über den Teilen-Link lesen, Mitglieder auflisten, Testausgabe anlegen und wieder löschen
+- [ ] Ergebnisse in `docs/decisions/001-spikes.md` festhalten
+
+**Fertig, wenn:** Die Seite über die Vercel-URL erreichbar ist, alle vier Spikes ein dokumentiertes Ergebnis haben und Tricount lesend und schreibend funktioniert.
+
+---
+
+## Phase 1 – Design-System & Hauptmenü
+
+- [ ] Pixel-Schriften (OFL) lokal einbinden (`next/font/local`)
+- [ ] `styles/tokens.css` mit der Palette aus Spec 3.2
+- [ ] Hintergrund mit Kästchenraster (CSS `background-image` mit Linienverlauf)
+- [ ] Basiskomponenten in `components/ui/`:
+  - [ ] `PixelText` (Schatten, Großbuchstaben)
+  - [ ] `MenuTile` (Reiter-Ecke über `clip-path`, Auswahlzustand cyan, Icon-Slot)
+  - [ ] `StatusBar` (Uhr, 3 Status-Lämpchen, Batterie)
+  - [ ] `BottomBar` (Zurück-Button, Kontextaktionen)
+  - [ ] `TextBox` (Dialog, Schreibmaschinen-Effekt, ▼-Pfeil)
+  - [ ] `PartySlot` (Slot im Stil des Team-Bildschirms mit „HP“-Balken)
+  - [ ] `PixelButton`, `PixelInput`, `PixelSelect`
+- [ ] 6 Pixel-Icons als SVG (32×32-Raster): Scanner, Pokédex, Showroom, Trainer, Kasse, Optionen
+- [ ] Hauptmenü-Seite `/` mit 2×3-Raster
+- [ ] Tastatursteuerung (Pfeile/Enter/Escape) über den Hook `useGridNavigation`
+- [ ] Seitenübergang (Wischen), `prefers-reduced-motion` beachten
+- [ ] Platzhalter-Seiten für alle 6 Bereiche
+- [ ] Desktop-Rahmen (zentrierter „Bildschirm“, max. 960 px)
+
+**Fertig, wenn:** Das Menü am Handy und am Desktop wie die Screenshots wirkt und jede Kachel zu ihrer Seite führt.
+
+---
+
+## Phase 2 – Datenbank, Login & Kartensuche
+
+- [ ] Drizzle-Schema nach Spec 4.5 und erste Migration
+- [ ] Row Level Security auf allen Tabellen: Lesen/Schreiben nur für eingeloggte Nutzer:innen in `members`; `tricount_connection` nur mit Service-Rolle
+- [ ] Test: Mit dem öffentlichen `anon key` ohne Login lässt sich keine Tabelle lesen oder schreiben
+- [ ] Supabase Auth: E-Mail + Passwort, **Registrierung abschalten**, 3 Konten im Dashboard anlegen, `members` befüllen
+- [ ] Login-Seite im B/W-Stil, „Passwort vergessen“, Passwort ändern
+- [ ] Middleware: jede Seite und API-Route ohne Sitzung → `/login` (Ausnahmen: `/login`, Assets, Cron mit Secret); Server-Routen prüfen zusätzlich `members`
+- [ ] `robots.txt` + `noindex`
+- [ ] Beim ersten Login Anzeigename und Avatar wählen
+- [ ] `lib/tcgdex/`: `getCard`, `getSet`, `searchByName`, `findBySetCodeAndNumber`; Mapping auf eigene Typen; TCG-Pocket-Filter
+- [ ] Caches: Tabellen `sets` (mit Kürzel) und `cards`, bei Bedarf befüllt
+- [ ] API-Routen: `GET /api/cards/search`, `POST /api/collection`, `PATCH/DELETE /api/collection/:id`
+- [ ] UI: manuelle Kartensuche → Bestätigungsdialog (Spec 2.2, Schritt 5) → hinzufügen
+- [ ] Duplikat-Prüfung (Anzahl erhöhen)
+- [ ] Unit-Tests: TCGdex-Mapping, Kürzel-Zuordnung, Collection-Service
+
+**Fertig, wenn:** Alle drei können sich einloggen, eine Karte suchen, mit Preis sehen, hinzufügen, bearbeiten und löschen, und ohne Login ist weder eine Seite noch eine API-Route noch die Datenbank erreichbar.
+
+---
+
+## Phase 3 – Scanner
+
+- [ ] Kamera-Komponente (`getUserMedia`, Rückkamera, Fehlerzustände: keine Berechtigung, keine Kamera)
+- [ ] Rahmen-Overlay 63:88, Auslöse-Button, Taschenlampe (wenn vom Gerät unterstützt)
+- [ ] Alternative: Bild-Upload aus der Galerie
+- [ ] Zuschnitt + Ausschnitte (Namenszeile, Infozeile) + Vorverarbeitung (Skalierung, Graustufen, Kontrast) per Canvas
+- [ ] **Stufe 1:** Tesseract.js im Web Worker (`deu+eng`, Sprachdaten erst beim ersten Scan laden); Parser `lib/scan/parseInfoLine.ts` mit Tests
+- [ ] Abgleich `lib/scan/match.ts`: Kürzel + Nummer → Karte; sonst Name + Nummer + Gesamtzahl → Kandidaten; unscharfer Namensvergleich als Plausibilitätscheck
+- [ ] **Stufe 2:** `POST /api/scan` mit Claude Vision (`VISION_MODEL`), strukturierte Ausgabe, Zod-Validierung, Rate-Limit 100/Person/Tag; für japanische Karten direkt Stufe 2
+- [ ] **Stufe 3:** Übergang zur manuellen Suche mit vorausgefüllten Feldern
+- [ ] Trefferauswahl (bis zu 3 Kandidaten) → Bestätigungsdialog aus Phase 2
+- [ ] `scan_stage` am Exemplar speichern
+- [ ] Fang-Animation nach dem Hinzufügen
+- [ ] **Serien-Scan** (Spec 2.2):
+  - [ ] Schalter im Scanner; Kamera bleibt offen, Warteschlange mit Miniatur-Leiste und Zähler
+  - [ ] Erkennung im Hintergrund (Queue mit begrenzter Parallelität für OCR/KI)
+  - [ ] Sammelliste mit Status (sicher / unsicher / nicht erkannt), Korrektur per Tipp, Entfernen
+  - [ ] Gemeinsame Felder (Zustand, Sprache, Ausgabe) für alle setzen; „Alle hinzufügen“ in einer Transaktion
+  - [ ] Zusammenfassung (Anzahl, Gesamtwert); Warteschlange in `localStorage`/IndexedDB (ohne Fotos)
+- [ ] Tests: Parser und Matching mit Fixtures aus den Spikes
+
+**Fertig, wenn:** 10 echte deutsche Karten hintereinander gescannt werden, mindestens 9 ohne manuelle Korrektur richtig erkannt sind und mindestens die Hälfte schon in Stufe 1 (OCR). Ein Pack mit 10 Karten lässt sich im Serien-Scan in unter 2 Minuten erfassen.
+
+---
+
+## Phase 4 – Pokédex
+
+- [ ] Seite `/pokedex`: Listenansicht mit `PartySlot`, virtualisiert
+- [ ] Avatar „hinzugefügt von“ am Slot
+- [ ] Rasteransicht umschaltbar
+- [ ] Suche, Filter (Set, Typ, Seltenheit, Preis, Sprache, Variante, Duplikate, hinzugefügt von), Sortierung; Zustand in der URL
+- [ ] Detailseite `/pokedex/[id]`: großes Bild mit Holo-Effekt, Metadaten, Exemplare, Kaufpreis vs. Wert
+- [ ] Wunschliste („Gesehen“): Karte merken und entfernen
+- [ ] Set-Übersicht „Gesehen/Gefangen“ mit Fortschrittsbalken und Lückenansicht
+
+**Fertig, wenn:** Eine Sammlung mit über 500 Testkarten flüssig scrollt, sich korrekt filtern und sortieren lässt.
+
+---
+
+## Phase 5 – Preise & Verlauf
+
+- [ ] Cron-Route `/api/cron/prices` (Vercel Cron, täglich), mit `CRON_SECRET` abgesichert
+- [ ] Snapshots aller Karten der Sammlung in `price_snapshots` schreiben (in Batches, TCGdex-freundlich)
+- [ ] Preis je Exemplar nach Variante (normal → `trend`, holo/reverse → `trend-holo`, Fallback `avg30`)
+- [ ] Trendberechnung (30 Tage) → Farbe des „HP-Balkens“
+- [ ] Preisverlaufs-Diagramm auf der Detailseite
+- [ ] Gesamtwert je Sammlung pro Tag (View oder Tabelle)
+- [ ] Umgang mit `null`-Preisen („—“, aus dem Ranking ausschließen)
+
+**Fertig, wenn:** Nach 3 Cron-Läufen Verlauf und Trend sichtbar sind.
+
+---
+
+## Phase 6 – Showroom (Ruhmeshalle)
+
+- [ ] Ranking-Abfrage: Top 10 der Sammlung nach aktuellem Wert
+- [ ] Bühne: dunkler Hintergrund, Lichtkegel (radialer Verlauf), Boden-Spiegelung
+- [ ] Sequenz Platz 10 → 1 mit Einfahren, Drehung, Holo-Glanz und Textbox
+- [ ] Champ-Auftritt mit Konfetti und goldenem Rahmen
+- [ ] Gruppenbild zum Schluss
+- [ ] Steuerung: Auto-Play (4 s), Pfeile/Wischen, Pause, Neustart
+- [ ] Gyroskop-Neigung für den Holo-Effekt (iOS-Berechtigung, Fallback Maus/Touch)
+- [ ] Ruhmeshallen-Einträge speichern, wenn sich die Top 10 ändern (im Preis-Cron und nach dem Hinzufügen), plus Historienansicht
+- [ ] Reduced-Motion-Variante
+
+**Fertig, wenn:** Die Sequenz am Handy ohne Ruckler durchläuft und Einträge in der Historie erscheinen.
+
+---
+
+## Phase 7 – Team-Pass & Orden
+
+- [ ] Team-Pass-Komponente (Vorder- und Rückseite, Umdrehen per ↔)
+- [ ] Werte: Teamname, 3 Avatare, Sammler seit, GELD (Gesamtwert), POKÉDEX (einzigartige Karten), Stimmung (7-Tage-Trend), pro Person hinzugefügte Karten und „bester Zug“
+- [ ] 4–6 eigene Pixel-Avatare zur Auswahl
+- [ ] Orden-System: Regeln in `lib/achievements.ts`, Prüfung nach Hinzufügen und Cron-Lauf, Hinweis beim Freischalten
+- [ ] Statistikseite: Wertverlauf, Verteilung nach Typ/Set/Seltenheit, Gewinner/Verlierer der Woche
+
+**Fertig, wenn:** Der Team-Pass echte Daten zeigt und mindestens 6 Orden freischaltbar sind.
+
+---
+
+## Phase 8 – Kasse / Tricount
+
+- [ ] `lib/tricount/client.ts` nach Spec 4.4: Header, Registrierung, Neu-Registrierung bei 401, verständliche Fehler (z. B. 422 „Please update your app“)
+- [ ] Tabelle `tricount_connection`; Einrichtungs-Skript `scripts/tricount-setup.ts` (Schlüsselpaar erzeugen, registrieren, Tricount verbinden)
+- [ ] Optionen: Teilen-Link eintragen (nur serverseitig gespeichert), App-Nutzer:innen ↔ Tricount-Mitglieder zuordnen
+- [ ] Kasse-Seite: letzte Ausgaben aus dem Tricount, Salden je Person (aus Einträgen berechnet, mit Tests)
+- [ ] Ausgabe anlegen: Titel, Betrag, Zahler:in, Aufteilung (gleich/individuell) → `registry-entry`
+- [ ] Warteschlange: fehlgeschlagene Ausgaben mit `sync_status = failed` später erneut senden
+- [ ] Verknüpfung Ausgabe ↔ Karten beim Scannen (Kaufpreis anteilig verteilen)
+- [ ] Status-Lämpchen „TRICOUNT“ an einen Health-Check anbinden
+
+**Fertig, wenn:** Eine in der App angelegte Ausgabe im echten Tricount erscheint, die Salden mit denen in der Tricount-App übereinstimmen und die Karten aus diesem Kauf den anteiligen Kaufpreis tragen.
+
+---
+
+## Phase 9 – Optionen & Feinschliff
+
+- [ ] Optionen-Seite: Teamname, Anzeigename/Avatar, Passwort ändern, Textgeschwindigkeit, Animationen reduzieren, Tricount-Verbindung, JSON-Export, Abmelden
+- [ ] Footer mit rechtlichem Hinweis (Spec 6)
+- [ ] E2E-Tests (Playwright): Login → Suche → Hinzufügen → Pokédex → Showroom
+- [ ] Lighthouse ≥ 90 (Performance, Barrierefreiheit), Kontrast-Check
+- [ ] Test auf echten Geräten: iPhone (Safari) und Android (Chrome)
+- [ ] Kurze Anleitung im README für die zwei Freunde (Login, Scannen)
+
+---
+
+## Risiken
+
+| Risiko | Auswirkung | Gegenmaßnahme |
+|---|---|---|
+| Tricount-Zugang bricht (App-Update, User-Agent veraltet) | Kasse fällt aus | User-Agent per Env-Variable, klare Fehlermeldung, Warteschlange für Ausgaben, Rest der App unabhängig |
+| Teilen-Link gelangt nach außen | Fremde könnten euren Tricount ändern | Token nur serverseitig, nie im Client oder Repo |
+| Geheimnis landet im öffentlichen Repo | Fremde erhalten Zugriff auf Daten/Dienste | gitleaks (Hook + CI), GitHub Push Protection; im Ernstfall Schlüssel sofort austauschen |
+| Fremde erreichen die öffentliche Website | Einblick in eure Daten | Alles hinter Login, Registrierung aus, RLS, `noindex` |
+| OCR liest kleine Schrift oder Holo-Karten schlecht | Mehr KI-Fallbacks | Vorverarbeitung justieren (Spike), Fallback kostet nur Cent-Bruchteile |
+| Ältere Karten ohne Set-Kürzel | Mehrdeutige Treffer | Name + Nummer + Gesamtzahl, Auswahl aus Kandidaten |
+| TCGdex-Preise fehlen | Lücken im Ranking | „—“-Anzeige, Fallback `avg30` |
+| Kamera auf iOS (Safari-Eigenheiten) | Scanner geht nicht | Früh auf echtem iPhone testen, Galerie-Upload als Fallback |
+| Supabase Free pausiert | App kurz nicht nutzbar | Täglicher Cron hält das Projekt aktiv |

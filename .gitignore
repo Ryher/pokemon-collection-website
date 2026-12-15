@@ -1,0 +1,28 @@
+# Secrets – never commit (see Spec 4.8)
+.env*
+!.env.example
+
+# Private data
+fixtures/private/
+exports/
+*.dump
+*.sql.gz
+tricount_credentials.json
+
+# Dependencies / build
+node_modules/
+.next/
+out/
+dist/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+next-env.d.ts
+
+# Tooling
+.vercel/
+.claude/settings.local.json
+.DS_Store
+Thumbs.db
+*.log
