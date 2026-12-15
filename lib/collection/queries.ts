@@ -1,0 +1,99 @@
+import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { largeUrl, thumbUrl, type CardRow } from "@/lib/cards/repository";
+import { printedNumber } from "@/lib/cards/types";
+import type { Condition, Variant } from "@/lib/domain";
+import { cardmarketValue, type CardFull } from "@/lib/tcgdex";
+import type { CollectionItemRow } from "./service";
+
+/** One collection entry with its card and who added it (view model for pages). */
+export interface CollectionEntry {
+  id: string;
+  quantity: number;
+  condition: Condition;
+  variant: Variant;
+  purchasePriceEur: number | null;
+  notes: string | null;
+  createdAt: string;
+  addedBy: { name: string | null; avatar: string | null } | null;
+  /** Market value of ONE copy in EUR (null: no price) */
+  valueEur: number | null;
+  card: {
+    lang: string;
+    id: string;
+    name: string;
+    setName: string;
+    number: string;
+    rarity: string | null;
+    hp: number | null;
+    thumbUrl: string | null;
+    imageUrl: string | null;
+    variants: CardRow["variants"];
+    pricing: CardRow["pricing"];
+  };
+}
+
+const SELECT = `*,
+  card:cards!collection_items_card_lang_card_id_cards_lang_id_fk(*),
+  adder:members!collection_items_added_by_members_user_id_fk(display_name, avatar)`;
+
+type Joined = CollectionItemRow & {
+  card: CardRow;
+  adder: { display_name: string | null; avatar: string | null } | null;
+};
+
+function toEntry(row: Joined): CollectionEntry {
+  const card = row.card;
+  return {
+    id: row.id,
+    quantity: row.quantity,
+    condition: row.condition,
+    variant: row.variant,
+    purchasePriceEur: row.purchase_price_eur === null ? null : Number(row.purchase_price_eur),
+    notes: row.notes,
+    createdAt: row.created_at,
+    addedBy: row.adder ? { name: row.adder.display_name, avatar: row.adder.avatar } : null,
+    valueEur: cardmarketValue({ pricing: { cardmarket: card.pricing } } as CardFull, row.variant),
+    card: {
+      lang: card.lang,
+      id: card.id,
+      name: card.name,
+      setName: card.set_name,
+      number: printedNumber(card.local_id, card.set_total),
+      rarity: card.rarity,
+      hp: card.hp,
+      thumbUrl: thumbUrl(card.image_url),
+      imageUrl: largeUrl(card.image_url),
+      variants: card.variants,
+      pricing: card.pricing,
+    },
+  };
+}
+
+/** Whole collection, most valuable first (Phase 4 adds filters/sorting). */
+export async function listCollection(supabase: SupabaseClient): Promise<CollectionEntry[]> {
+  const { data, error } = await supabase
+    .from("collection_items")
+    .select(SELECT)
+    .returns<Joined[]>();
+  if (error) throw error;
+  return (data ?? [])
+    .map(toEntry)
+    .sort(
+      (a, b) => (b.valueEur ?? -1) - (a.valueEur ?? -1) || a.card.name.localeCompare(b.card.name),
+    );
+}
+
+export async function getCollectionEntry(
+  supabase: SupabaseClient,
+  id: string,
+): Promise<CollectionEntry | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const { data, error } = await supabase
+    .from("collection_items")
+    .select(SELECT)
+    .eq("id", id)
+    .maybeSingle<Joined>();
+  if (error) throw error;
+  return data ? toEntry(data) : null;
+}

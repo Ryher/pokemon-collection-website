@@ -17,13 +17,22 @@
     "spike:vision": "tsx --env-file=.env.local scripts/spike-vision.ts",
     "prepare": "husky",
     "spike:tricount": "tsx --env-file=.env.local scripts/spike-tricount.ts",
-    "check:supabase": "tsx --env-file=.env.local scripts/check-supabase.ts"
+    "check:supabase": "tsx --env-file=.env.local scripts/check-supabase.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx --env-file=.env.local scripts/db-migrate.ts",
+    "setup:members": "tsx --env-file=.env.local scripts/setup-members.ts",
+    "check:rls": "tsx --env-file=.env.local scripts/check-rls.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.21.0",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.1",
+    "drizzle-orm": "^0.45.4",
     "next": "16.5.2",
+    "postgres": "^4.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
     "tesseract.js": "^7.0.0",
     "zod": "^4.6.7"
   },
@@ -33,6 +42,7 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^10",
     "eslint-config-next": "16.5.2",
     "eslint-config-prettier": "^10.2.0",
@@ -47,7 +57,9 @@
   },
   "allowScripts": {
     "esbuild@0.28.2": true,
-    "tesseract.js": false
+    "tesseract.js": false,
+    "esbuild@0.18.20": true,
+    "esbuild@0.25.12": true
   },
   "engines": {
     "node": ">=24"

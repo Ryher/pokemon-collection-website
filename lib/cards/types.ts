@@ -1,0 +1,44 @@
+import type { CardLang, Variant } from "@/lib/domain";
+
+/** Response shape of GET /api/cards/[lang]/[id] (client-safe). */
+export interface CardDetails {
+  lang: CardLang;
+  id: string;
+  name: string;
+  localId: string;
+  setId: string;
+  setName: string;
+  setTotal: number | null;
+  rarity: string | null;
+  category: string | null;
+  types: string[] | null;
+  hp: number | null;
+  imageUrl: string | null;
+  variants: Variant[];
+  prices: {
+    normal: number | null;
+    holo: number | null;
+    reverse: number | null;
+    avg30: number | null;
+    low: number | null;
+    updated: string | null;
+  };
+}
+
+/** One hit of GET /api/cards/search */
+export interface CardHit {
+  lang: CardLang;
+  id: string;
+  name: string;
+  localId: string;
+  setId: string;
+  setName: string;
+  setTotal: number | null;
+  releaseDate: string | null;
+  imageUrl: string | null;
+}
+
+/** "110/091" or just "110" when the total is unknown */
+export function printedNumber(localId: string, setTotal: number | null): string {
+  return setTotal ? `${localId}/${String(setTotal).padStart(3, "0")}` : localId;
+}

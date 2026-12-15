@@ -76,20 +76,24 @@
 
 ## Phase 2 – Datenbank, Login & Kartensuche
 
-- [ ] Drizzle-Schema nach Spec 4.5 und erste Migration
-- [ ] Row Level Security auf allen Tabellen: Lesen/Schreiben nur für eingeloggte Nutzer:innen in `members`; `tricount_connection` nur mit Service-Rolle
-- [ ] Test: Mit dem öffentlichen `anon key` ohne Login lässt sich keine Tabelle lesen oder schreiben
-- [ ] Supabase Auth: E-Mail + Passwort, **Registrierung abschalten**, 3 Konten im Dashboard anlegen, `members` befüllen
-- [ ] Login-Seite im B/W-Stil, „Passwort vergessen“, Passwort ändern
-- [ ] `proxy.ts` (Next 16, früher Middleware): jede Seite und API-Route ohne Sitzung → `/login` (Ausnahmen: `/login`, Assets, Cron mit Secret); Server-Routen prüfen zusätzlich `members`
-- [ ] `robots.txt` + `noindex`
-- [ ] Beim ersten Login Anzeigename und Avatar wählen
-- [ ] `lib/tcgdex/`: `getCard`, `getSet`, `searchByName`, `findBySetCodeAndNumber`; Mapping auf eigene Typen; TCG-Pocket-Filter
-- [ ] Caches: Tabellen `sets` (mit Kürzel) und `cards`, bei Bedarf befüllt
-- [ ] API-Routen: `GET /api/cards/search`, `POST /api/collection`, `PATCH/DELETE /api/collection/:id`
-- [ ] UI: manuelle Kartensuche → Bestätigungsdialog (Spec 2.2, Schritt 5) → hinzufügen
-- [ ] Duplikat-Prüfung (Anzahl erhöhen)
-- [ ] Unit-Tests: TCGdex-Mapping, Kürzel-Zuordnung, Collection-Service
+- [x] Drizzle-Schema nach Spec 4.5 (`lib/db/schema.ts`) und Migration `drizzle/0000_init.sql` erzeugt
+- [ ] Migration auf Supabase anwenden (`npm run db:migrate`) *(wartet auf gültige `DATABASE_URL`)*
+- [x] Row Level Security (`drizzle/0001_rls.sql`): alles nur für eingeloggte Mitglieder (`is_member()`), nichts für `anon`, `tricount_connection` nur Service-Rolle, Preis-Snapshots nur lesbar
+- [ ] Test: ohne Login keine Tabelle lesbar/schreibbar (`npm run check:rls`) *(Skript fertig, läuft nach der Migration)*
+- [x] Supabase Auth: E-Mail + Passwort, Registrierung abgeschaltet (geprüft)
+- [ ] 3 Konten im Dashboard anlegen, `members` befüllen (`npm run setup:members`) *(wartet auf Konten)*
+- [x] Login-Seite im B/W-Stil (E-Mail bleibt nach Fehlversuch stehen), „Passwort vergessen“ (Link per Mail, `/auth/callback`), Passwort ändern, Abmelden
+- [x] `proxy.ts`: jede Seite → `/login?next=…`, API → 401 (lokal geprüft); Server-Routen prüfen zusätzlich `members` (`requireMemberApi`), Nicht-Mitglieder → `/kein-zugriff`
+- [x] `robots.txt` + `noindex`
+- [x] Beim ersten Login Anzeigename und Farbe wählen (`/willkommen`; gezeichnete Avatare folgen in Phase 7)
+- [x] `lib/tcgdex/`: `getCard`, `getSet`, `searchByName` (exakt/Teiltreffer), `findInSet`, Set-Index; TCG-Pocket-Filter
+- [x] Caches: Tabellen `sets` (Kürzel, Gesamtzahl; 7 Tage) und `cards` (12 h), bei Bedarf befüllt (`lib/cards/repository.ts`)
+- [x] API-Routen: `GET /api/cards/search`, `GET /api/cards/[lang]/[id]`, `POST /api/collection`, `PATCH/DELETE /api/collection/[id]`
+- [x] UI: manuelle Kartensuche (`/scanner`: Name, „PAF 110“, „110/091“; DE/EN/JA) → Bestätigungsdialog mit Preisen → hinzufügen mit Fang-Animation; einfache Pokédex-Liste + Detailseite zum Bearbeiten/Löschen
+- [x] Duplikat-Prüfung (gleiche Karte + Variante + Zustand → Rückfrage „Anzahl erhöhen?“, eindeutiger DB-Index)
+- [x] Unit-Tests: Suchabfrage, Eingabe-Validierung, Varianten, Login-Pfade/Open-Redirect-Schutz
+- [ ] Ende-zu-Ende-Test mit echtem Konto: Login → suchen → hinzufügen → bearbeiten → löschen *(nach Migration + Konten)*
+- [ ] Vercel: Umgebungsvariablen setzen, Supabase-Auth-URLs (Site URL + Redirect URLs) eintragen, dann Branch `phase-2` nach `main` übernehmen
 
 **Fertig, wenn:** Alle drei können sich einloggen, eine Karte suchen, mit Preis sehen, hinzufügen, bearbeiten und löschen, und ohne Login ist weder eine Seite noch eine API-Route noch die Datenbank erreichbar.
 

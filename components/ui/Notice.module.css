@@ -1,0 +1,20 @@
+.notice {
+  padding: var(--space-2) var(--space-3);
+  background: var(--box-bg);
+  border: 3px solid var(--box-border);
+  border-left-width: 8px;
+  font-size: 17px;
+  color: var(--text-dark);
+}
+
+.info {
+  border-left-color: var(--select);
+}
+
+.error {
+  border-left-color: var(--hp-red);
+}
+
+.success {
+  border-left-color: var(--hp-green);
+}

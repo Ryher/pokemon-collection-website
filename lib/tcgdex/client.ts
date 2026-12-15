@@ -47,15 +47,20 @@ export function setIdOfCard(cardId: string): string {
   return cardId.slice(0, cardId.lastIndexOf("-"));
 }
 
-/** Exact name search, without TCG Pocket cards. */
+/**
+ * Name search without TCG Pocket cards. Exact by default; `exact: false` finds every card
+ * whose name contains the text (case-insensitive), e.g. "glurak" -> "Glurak-ex", "Dunkles Glurak".
+ */
 export async function searchByName(
   lang: TcgdexLang,
   name: string,
   pocketSetIds?: Set<string>,
+  { exact = true }: { exact?: boolean } = {},
 ): Promise<CardBrief[]> {
   const pocket = pocketSetIds ?? (await getPocketSetIds(lang));
+  const filter = exact ? `eq:${name}` : name;
   const hits =
-    (await fetchJson<CardBrief[]>(lang, `/cards?name=${encodeURIComponent(`eq:${name}`)}`)) ?? [];
+    (await fetchJson<CardBrief[]>(lang, `/cards?name=${encodeURIComponent(filter)}`)) ?? [];
   return hits.filter((c) => !pocket.has(setIdOfCard(c.id)));
 }
 
