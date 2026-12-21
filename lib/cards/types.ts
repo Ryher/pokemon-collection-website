@@ -23,6 +23,10 @@ export interface CardDetails {
     low: number | null;
     updated: string | null;
   };
+  /** Copies already in the collection (all variants) */
+  owned: number;
+  /** On the wishlist ("Gesehen") */
+  wishlisted: boolean;
 }
 
 /** One hit of GET /api/cards/search */

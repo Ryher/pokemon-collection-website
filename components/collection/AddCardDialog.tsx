@@ -43,6 +43,19 @@ export function AddCardDialog({
     notes: "",
   });
   const [formError, setFormError] = useState<string | null>(null);
+  const [wish, setWish] = useState<"idle" | "busy">("idle");
+
+  async function toggleWish() {
+    if (!card) return;
+    setWish("busy");
+    const res = await fetch("/api/wishlist", {
+      method: card.wishlisted ? "DELETE" : "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ cardLang: lang, cardId }),
+    });
+    if (res.ok) setCard({ ...card, wishlisted: !card.wishlisted });
+    setWish("idle");
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -168,6 +181,12 @@ export function AddCardDialog({
           <dd>{formatEur(card.prices.avg30)}</dd>
           <dt>Ab</dt>
           <dd>{formatEur(card.prices.low)}</dd>
+          {card.owned > 0 && (
+            <>
+              <dt>Schon da</dt>
+              <dd>{card.owned}×</dd>
+            </>
+          )}
         </dl>
       </div>
 
@@ -194,6 +213,13 @@ export function AddCardDialog({
             onClick={() => submit("ask")}
           >
             {phase.kind === "saving" ? "Wird gefangen …" : "Hinzufügen"}
+          </PixelButton>
+          <PixelButton
+            onClick={toggleWish}
+            disabled={wish === "busy"}
+            aria-pressed={card.wishlisted}
+          >
+            {card.wishlisted ? "Von Wunschliste nehmen" : "Auf Wunschliste (Gesehen)"}
           </PixelButton>
         </>
       )}

@@ -128,13 +128,14 @@
 
 ## Phase 4 – Pokédex
 
-- [ ] Seite `/pokedex`: Listenansicht mit `PartySlot`, virtualisiert
-- [ ] Avatar „hinzugefügt von“ am Slot
-- [ ] Rasteransicht umschaltbar
-- [ ] Suche, Filter (Set, Typ, Seltenheit, Preis, Sprache, Variante, Duplikate, hinzugefügt von), Sortierung; Zustand in der URL
-- [ ] Detailseite `/pokedex/[id]`: großes Bild mit Holo-Effekt, Metadaten, Exemplare, Kaufpreis vs. Wert
-- [ ] Wunschliste („Gesehen“): Karte merken und entfernen
-- [ ] Set-Übersicht „Gesehen/Gefangen“ mit Fortschrittsbalken und Lückenansicht
+- [x] Seite `/pokedex`: Listenansicht mit `PartySlot`; große Listen per `content-visibility: auto` (statt eigener Virtualisierung)
+- [x] Avatar „hinzugefügt von“ am Slot
+- [x] Rasteransicht umschaltbar
+- [x] Suche, Filter (Set, Typ, Seltenheit, Preis, Sprache, Variante, Duplikate, hinzugefügt von), Sortierung (Wert, Name, Nummer, neu, Preisänderung); Zustand in der URL ohne Server-Neuladen (`lib/collection/filter.ts`, getestet)
+- [x] Detailseite `/pokedex/[id]`: großes Bild mit Holo-Effekt (`HoloCard`), Metadaten, Exemplare, Kaufpreis vs. Wert
+- [x] Wunschliste („Gesehen“): im Kartendialog merken/entfernen (`/api/wishlist`), Hinweis „Schon da: n×“
+- [x] Set-Übersicht `/pokedex/sets` (Gefangen x / y, Gesehen) und Set-Detail mit Lückenansicht; Tippen auf eine Karte öffnet den Dialog zum Hinzufügen/Merken
+- [ ] Mit echten Daten prüfen *(braucht Datenbank; Darstellung mit Beispieldaten unter `/styleguide/pokedex` geprüft)*
 
 **Fertig, wenn:** Eine Sammlung mit über 500 Testkarten flüssig scrollt, sich korrekt filtern und sortieren lässt.
 

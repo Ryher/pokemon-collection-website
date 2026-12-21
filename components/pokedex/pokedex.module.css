@@ -1,0 +1,340 @@
+.page {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-3) var(--space-6);
+  color: var(--text);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.summary,
+.filtered {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  text-shadow: var(--text-shadow-hard);
+}
+
+.filtered {
+  font-size: 18px;
+  color: var(--card-blue-light);
+}
+
+.empty {
+  padding: var(--space-5) 0;
+  text-align: center;
+}
+
+.setsLink,
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  background: linear-gradient(var(--tile-2), var(--tile));
+  border: var(--px) solid var(--tile-outline);
+  box-shadow: 0 3px 0 var(--tile-outline);
+  font-family: var(--font-display);
+  font-size: 20px;
+  text-transform: uppercase;
+  color: var(--text);
+  text-shadow: var(--text-shadow-hard);
+  cursor: pointer;
+}
+
+.setsLink:hover,
+.toggle:hover,
+.toggleOn {
+  background: linear-gradient(var(--select), var(--select-2));
+}
+
+/* ---------- Filters (light panel on the dark party screen) ---------- */
+.filters {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--bg-grid);
+  border: 3px solid var(--tile-outline);
+  color: var(--text-dark);
+}
+
+.filterRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(140px, 220px);
+  gap: var(--space-3);
+  align-items: end;
+}
+
+.filterActions {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.viewSwitch {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.filterGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: var(--space-3);
+  align-items: end;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  font-family: var(--font-display);
+  font-size: 19px;
+  text-transform: uppercase;
+}
+
+.check input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--select);
+}
+
+/* ---------- List (party slots) ---------- */
+.slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Large collections: let the browser skip off-screen rows (Spec 5: 2 000 cards scroll smoothly) */
+.slotItem,
+.gridItem {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 96px;
+}
+
+.gridItem {
+  contain-intrinsic-size: auto 230px;
+}
+
+.slotLink {
+  display: block;
+  min-width: 0;
+}
+
+.slotLink:hover article,
+.slotLink:focus-visible article {
+  filter: brightness(1.12);
+}
+
+/* ---------- Grid (card images) ---------- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gridLink {
+  position: relative;
+  display: block;
+  border: 3px solid var(--party-border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--party-slot);
+  box-shadow: 0 3px 0 rgb(0 0 0 / 0.5);
+}
+
+.gridLink:hover,
+.gridLink:focus-visible {
+  border-color: var(--accent-yellow);
+}
+
+.gridLink img,
+.noImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 63 / 88;
+  object-fit: cover;
+}
+
+.noImage {
+  display: grid;
+  place-items: center;
+  padding: var(--space-2);
+  text-align: center;
+}
+
+.qty,
+.gridValue {
+  position: absolute;
+  padding: 0 6px;
+  background: var(--tile-outline);
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--text);
+}
+
+.qty {
+  top: 4px;
+  right: 4px;
+  color: var(--accent-yellow);
+}
+
+.gridValue {
+  left: 4px;
+  bottom: 4px;
+}
+
+/* ---------- Sets ---------- */
+.setList {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.setLink {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: linear-gradient(var(--party-slot-2), var(--party-slot));
+  border: 3px solid var(--party-border);
+}
+
+.setLink:hover,
+.setLink:focus-visible {
+  border-color: var(--accent-yellow);
+}
+
+.setName {
+  font-family: var(--font-display);
+  font-size: 24px;
+  text-shadow: var(--text-shadow-hard);
+}
+
+.setMeta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: 15px;
+  color: var(--card-blue-light);
+}
+
+.progress {
+  height: 14px;
+  padding: 2px;
+  background: var(--tile-outline);
+  border: var(--px) solid var(--text);
+}
+
+.progressFill {
+  display: block;
+  height: 100%;
+  background: var(--hp-green);
+}
+
+.setCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.setCard {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 3px solid transparent;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--party-slot);
+  cursor: pointer;
+}
+
+.setCard img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 63 / 88;
+  object-fit: cover;
+}
+
+.caught {
+  border-color: var(--hp-green);
+}
+
+.seen img {
+  opacity: 0.75;
+}
+
+.seen {
+  border-color: var(--hp-yellow);
+}
+
+.missing img {
+  filter: grayscale(1) brightness(0.45);
+}
+
+.setCardLabel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 1px 4px;
+  background: rgb(0 0 0 / 0.7);
+  font-family: var(--font-display);
+  font-size: 15px;
+  color: var(--text);
+  text-align: left;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+  font-size: 15px;
+}
+
+.legend span::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+
+.legendCaught::before {
+  background: var(--hp-green);
+}
+.legendSeen::before {
+  background: var(--hp-yellow);
+}
+.legendMissing::before {
+  background: var(--bar-dim);
+}
+
+@media (max-width: 480px) {
+  .filterRow {
+    grid-template-columns: 1fr;
+  }
+}

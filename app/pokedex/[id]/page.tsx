@@ -1,8 +1,8 @@
-/* eslint-disable @next/next/no-img-element -- TCGdex card images */
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { EditItemForm } from "@/components/collection/EditItemForm";
+import { HoloCard } from "@/components/ui/HoloCard";
 import { MemberBadge } from "@/components/ui/MemberBadge";
 import { PixelText } from "@/components/ui/PixelText";
 import { Screen } from "@/components/ui/Screen";
@@ -28,13 +28,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
   return (
     <div className={styles.detail}>
       {entry.card.imageUrl && (
-        <img
-          src={entry.card.imageUrl}
-          alt={entry.card.name}
-          className={styles.detailImage}
-          width={300}
-          height={418}
-        />
+        <HoloCard src={entry.card.imageUrl} alt={entry.card.name} className={styles.detailImage} />
       )}
       <div className={styles.detailBody}>
         <PixelText as="h1" size="xl" upper={false}>

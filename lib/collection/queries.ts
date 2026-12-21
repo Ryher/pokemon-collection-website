@@ -18,6 +18,8 @@ export interface CollectionEntry {
   addedBy: { name: string | null; avatar: string | null } | null;
   /** Market value of ONE copy in EUR (null: no price) */
   valueEur: number | null;
+  /** 30-day price change in percent (Phase 5; null until snapshots exist) */
+  trendPct: number | null;
   card: {
     lang: string;
     id: string;
@@ -25,6 +27,9 @@ export interface CollectionEntry {
     setName: string;
     number: string;
     rarity: string | null;
+    types: string[] | null;
+    setId: string;
+    localId: string;
     hp: number | null;
     thumbUrl: string | null;
     imageUrl: string | null;
@@ -54,6 +59,7 @@ function toEntry(row: Joined): CollectionEntry {
     createdAt: row.created_at,
     addedBy: row.adder ? { name: row.adder.display_name, avatar: row.adder.avatar } : null,
     valueEur: cardmarketValue({ pricing: { cardmarket: card.pricing } } as CardFull, row.variant),
+    trendPct: null,
     card: {
       lang: card.lang,
       id: card.id,
@@ -61,6 +67,9 @@ function toEntry(row: Joined): CollectionEntry {
       setName: card.set_name,
       number: printedNumber(card.local_id, card.set_total),
       rarity: card.rarity,
+      types: card.types,
+      setId: card.set_id,
+      localId: card.local_id,
       hp: card.hp,
       thumbUrl: thumbUrl(card.image_url),
       imageUrl: largeUrl(card.image_url),

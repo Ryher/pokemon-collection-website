@@ -16,6 +16,18 @@ export async function GET(_request: NextRequest, ctx: RouteContext<"/api/cards/[
   try {
     const card = await getCardCached(member.supabase, lang as CardLang, decodeURIComponent(id));
     if (!card) return jsonError(404, "Karte nicht gefunden");
+    const [owned, wished] = await Promise.all([
+      member.supabase
+        .from("collection_items")
+        .select("quantity")
+        .eq("card_lang", card.lang)
+        .eq("card_id", card.id),
+      member.supabase
+        .from("wishlist_items")
+        .select("id", { count: "exact", head: true })
+        .eq("card_lang", card.lang)
+        .eq("card_id", card.id),
+    ]);
     return NextResponse.json({
       card: {
         lang: card.lang,
@@ -32,6 +44,8 @@ export async function GET(_request: NextRequest, ctx: RouteContext<"/api/cards/[
         imageUrl: largeUrl(card.image_url),
         variants: variantOptions(card.variants),
         prices: pricesFor(card),
+        owned: (owned.data ?? []).reduce((n, r) => n + (r.quantity as number), 0),
+        wishlisted: (wished.count ?? 0) > 0,
       },
     });
   } catch (error) {
