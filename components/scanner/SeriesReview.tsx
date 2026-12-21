@@ -37,7 +37,7 @@ export function SeriesReview({
   const [state, setState] = useState<
     | { kind: "edit"; error?: string }
     | { kind: "saving" }
-    | { kind: "done"; added: number; value: number }
+    | { kind: "done"; added: number; value: number; badges: { key: string; title: string }[] }
   >({ kind: "edit" });
 
   const ready = items.filter((i) => i.chosenIndex !== null && i.result?.candidates[i.chosenIndex]);
@@ -64,7 +64,12 @@ export function SeriesReview({
     const body = await res.json().catch(() => ({}));
     if (!res.ok)
       return setState({ kind: "edit", error: body.error ?? "Hinzufügen hat nicht geklappt." });
-    setState({ kind: "done", added: body.added, value: body.totalValueEur ?? 0 });
+    setState({
+      kind: "done",
+      added: body.added,
+      value: body.totalValueEur ?? 0,
+      badges: body.badges ?? [],
+    });
   }
 
   if (state.kind === "done") {
@@ -73,6 +78,11 @@ export function SeriesReview({
         <TextBox
           pages={`${state.added} Karten gefangen! Gesamtwert des Packs: ${formatEur(state.value)}.`}
         />
+        {state.badges.map((b) => (
+          <Notice key={b.key} tone="success">
+            Neuer Orden: {b.title}!
+          </Notice>
+        ))}
         <PixelButton variant="primary" onClick={onDone}>
           Fertig
         </PixelButton>

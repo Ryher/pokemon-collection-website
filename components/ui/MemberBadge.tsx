@@ -1,7 +1,9 @@
-import { avatarColor } from "@/lib/avatars";
+import { PixelAvatar } from "@/components/icons/PixelAvatar";
 import styles from "./MemberBadge.module.css";
 
-/** Square pixel badge with the member's initial (who added a card, team pass). */
+const PX = { s: 22, m: 36, l: 64 } as const;
+
+/** Member's pixel avatar (who added a card, team pass). Name as tooltip/label. */
 export function MemberBadge({
   name,
   avatar,
@@ -13,14 +15,8 @@ export function MemberBadge({
 }) {
   const label = name?.trim() || "?";
   return (
-    <span
-      className={`${styles.badge} ${styles[size]}`}
-      style={{ background: avatarColor(avatar) }}
-      title={label}
-      aria-label={label}
-      role="img"
-    >
-      {label.slice(0, 1)}
+    <span className={`${styles.badge} ${styles[size]}`} title={label} aria-label={label} role="img">
+      <PixelAvatar color={avatar} size={PX[size] - 4} />
     </span>
   );
 }

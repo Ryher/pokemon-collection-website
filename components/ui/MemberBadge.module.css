@@ -2,12 +2,8 @@
   display: inline-grid;
   place-items: center;
   flex: none;
-  font-family: var(--font-display);
-  text-transform: uppercase;
-  color: var(--text);
-  text-shadow: var(--text-shadow-hard);
+  background: var(--card-blue-light);
   border: var(--px) solid var(--tile-outline);
-  box-shadow: inset -3px -3px 0 rgb(0 0 0 / 0.2);
 }
 
 .s {

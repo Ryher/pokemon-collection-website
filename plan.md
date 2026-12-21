@@ -176,11 +176,12 @@
 
 ## Phase 7 – Team-Pass & Orden
 
-- [ ] Team-Pass-Komponente (Vorder- und Rückseite, Umdrehen per ↔)
-- [ ] Werte: Teamname, 3 Avatare, Sammler seit, GELD (Gesamtwert), POKÉDEX (einzigartige Karten), Stimmung (7-Tage-Trend), pro Person hinzugefügte Karten und „bester Zug“
-- [ ] 4–6 eigene Pixel-Avatare zur Auswahl
-- [ ] Orden-System: Regeln in `lib/achievements.ts`, Prüfung nach Hinzufügen und Cron-Lauf, Hinweis beim Freischalten
-- [ ] Statistikseite: Wertverlauf, Verteilung nach Typ/Set/Seltenheit, Gewinner/Verlierer der Woche
+- [x] Team-Pass-Komponente (Vorder- und Rückseite, Umdrehen per ↔ mit 3D-Drehung)
+- [x] Werte: Teamname, 3 Avatare, Sammler seit, GELD (Gesamtwert), POKÉDEX (einzigartige Karten), Stimmung (7-Tage-Trend), pro Person hinzugefügte Karten und „bester Zug“
+- [x] Selbst gezeichneter Pixel-Avatar (Trainer mit Kappe) in 6 Farben; ersetzt die Initialen-Abzeichen
+- [x] Orden-System: 9 Orden in `lib/trainer/stats.ts` (getestet), Prüfung nach dem Hinzufügen (Einzel und Serie) und im Cron, Hinweis „Neuer Orden“
+- [x] Statistikseite: Wertverlauf (90 Tage), Verteilung nach Typ/Set/Seltenheit, Gewinner/Verlierer der Woche
+- [ ] Mit echten Daten prüfen *(Vorschau unter `/styleguide/trainer` geprüft)*
 
 **Fertig, wenn:** Der Team-Pass echte Daten zeigt und mindestens 6 Orden freischaltbar sind.
 

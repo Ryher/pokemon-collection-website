@@ -19,7 +19,7 @@ type Phase =
   | { kind: "form" }
   | { kind: "saving" }
   | { kind: "duplicate"; quantity: number }
-  | { kind: "done"; incremented: boolean };
+  | { kind: "done"; incremented: boolean; badges: { key: string; title: string }[] };
 
 /** Confirm dialog of Spec 2.2 step 5/6: card, prices, copy fields, duplicate check, catch animation. */
 export function AddCardDialog({
@@ -106,7 +106,11 @@ export function AddCardDialog({
     if (res.status === 409) {
       setPhase({ kind: "duplicate", quantity: body.existing?.quantity ?? 1 });
     } else if (res.ok) {
-      setPhase({ kind: "done", incremented: body.status === "incremented" });
+      setPhase({
+        kind: "done",
+        incremented: body.status === "incremented",
+        badges: body.badges ?? [],
+      });
       onAdded?.();
     } else {
       setPhase({ kind: "form" });
@@ -134,6 +138,11 @@ export function AddCardDialog({
               : `Toll! ${card.name.toUpperCase()} wurde zur Sammlung hinzugefügt!`
           }
         />
+        {phase.badges.map((b) => (
+          <Notice key={b.key} tone="success">
+            Neuer Orden: {b.title}!
+          </Notice>
+        ))}
         <Link href="/pokedex" className={styles.textLink}>
           Zum Pokédex
         </Link>

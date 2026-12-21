@@ -1,0 +1,45 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { StatsView } from "@/components/trainer/StatsView";
+import { Screen } from "@/components/ui/Screen";
+import { getMemberContext } from "@/lib/auth/member";
+import { movers } from "@/lib/trainer/movers";
+import { loadTeam } from "@/lib/trainer/server";
+import { distribution } from "@/lib/trainer/stats";
+
+export const metadata: Metadata = { title: "Statistik · PokéScan" };
+
+async function Stats() {
+  const ctx = await getMemberContext();
+  if (!ctx) return null;
+  const [team, trends] = await Promise.all([
+    loadTeam(ctx.supabase),
+    ctx.supabase.rpc("price_trends", { days: 7 }),
+  ]);
+  const names = new Map(team.entries.map((e) => [e.id, e.card.name]));
+  const week = movers(
+    (trends.data ?? []) as { item_id: string; change_pct: string | null }[],
+    names,
+  );
+  return (
+    <StatsView
+      data={{
+        history: team.history,
+        byType: distribution(team.entries, (e) => e.card.types ?? []),
+        bySet: distribution(team.entries, (e) => [e.card.setName]),
+        byRarity: distribution(team.entries, (e) => (e.card.rarity ? [e.card.rarity] : [])),
+        ...week,
+      }}
+    />
+  );
+}
+
+export default function StatisticsPage() {
+  return (
+    <Screen title="Statistik" backHref="/trainer" variant="party">
+      <Suspense fallback={<p style={{ padding: 24, color: "white" }}>Statistik wird geladen …</p>}>
+        <Stats />
+      </Suspense>
+    </Screen>
+  );
+}

@@ -5,6 +5,7 @@ import { requireMemberApi } from "@/lib/auth/member";
 import { getCardCached, pricesFor } from "@/lib/cards/repository";
 import { CARD_LANGS, CONDITIONS, SCAN_STAGES, VARIANTS } from "@/lib/domain";
 import { recordHallOfFame } from "@/lib/showroom/hallOfFame";
+import { checkBadges } from "@/lib/trainer/server";
 
 const Body = z.object({
   items: z
@@ -61,6 +62,10 @@ export async function POST(request: Request) {
     });
     if (error) throw error;
     await recordHallOfFame(ctx.supabase);
+    const badges = (await checkBadges(ctx.supabase, ctx.userId)).map(({ key, title }) => ({
+      key,
+      title,
+    }));
 
     // Market value of everything added (summary "Gesamtwert des Packs")
     const byKey = new Map(unique.map((i, idx) => [`${i.cardLang}:${i.cardId}`, cards[idx]!]));
@@ -74,6 +79,7 @@ export async function POST(request: Request) {
         added: copies,
         rows: (data ?? []).length,
         totalValueEur: Math.round(totalValueEur * 100) / 100,
+        badges,
       },
       { status: 201 },
     );
