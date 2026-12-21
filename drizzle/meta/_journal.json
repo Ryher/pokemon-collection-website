@@ -15,6 +15,20 @@
       "when": 1797375350099,
       "tag": "0001_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797881640749,
+      "tag": "0002_scan_log",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797881643590,
+      "tag": "0003_scan_rls_batch",
+      "breakpoints": true
     }
   ]
 }

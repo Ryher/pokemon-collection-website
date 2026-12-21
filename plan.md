@@ -101,24 +101,26 @@
 
 ## Phase 3 – Scanner
 
-- [ ] Kamera-Komponente (`getUserMedia`, Rückkamera, Fehlerzustände: keine Berechtigung, keine Kamera)
-- [ ] Rahmen-Overlay 63:88, Auslöse-Button, Taschenlampe (wenn vom Gerät unterstützt)
-- [ ] Alternative: Bild-Upload aus der Galerie
-- [ ] Zuschnitt + Ausschnitte (Namenszeile, Infozeile) + Vorverarbeitung (Skalierung, Graustufen, Kontrast) per Canvas
-- [ ] **Stufe 1:** Tesseract.js im Web Worker (`deu+eng`, Sprachdaten erst beim ersten Scan laden); Parser `lib/scan/parseInfoLine.ts` mit Tests
-- [ ] Abgleich `lib/scan/match.ts`: Kürzel + Nummer → Karte; sonst Name + Nummer + Gesamtzahl → Kandidaten; unscharfer Namensvergleich als Plausibilitätscheck
-- [ ] **Stufe 2:** `POST /api/scan` mit Claude Vision (`VISION_MODEL`), strukturierte Ausgabe, Zod-Validierung, Rate-Limit 100/Person/Tag; für japanische Karten direkt Stufe 2
-- [ ] **Stufe 3:** Übergang zur manuellen Suche mit vorausgefüllten Feldern
-- [ ] Trefferauswahl (bis zu 3 Kandidaten) → Bestätigungsdialog aus Phase 2
-- [ ] `scan_stage` am Exemplar speichern
-- [ ] Fang-Animation nach dem Hinzufügen
-- [ ] **Serien-Scan** (Spec 2.2):
-  - [ ] Schalter im Scanner; Kamera bleibt offen, Warteschlange mit Miniatur-Leiste und Zähler
-  - [ ] Erkennung im Hintergrund (Queue mit begrenzter Parallelität für OCR/KI)
-  - [ ] Sammelliste mit Status (sicher / unsicher / nicht erkannt), Korrektur per Tipp, Entfernen
-  - [ ] Gemeinsame Felder (Zustand, Sprache, Ausgabe) für alle setzen; „Alle hinzufügen“ in einer Transaktion
-  - [ ] Zusammenfassung (Anzahl, Gesamtwert); Warteschlange in `localStorage`/IndexedDB (ohne Fotos)
-- [ ] Tests: Parser und Matching mit Fixtures aus den Spikes
+- [x] Kamera-Komponente (`getUserMedia`, Rückkamera, Fehlerzustände: keine Berechtigung, keine Kamera) – mit Chromes Test-Kamera geprüft
+- [x] Rahmen-Overlay 63:88, Auslöse-Button (auch Leertaste), Taschenlampe (wenn vom Gerät unterstützt)
+- [x] Alternative: Bild-Upload aus der Galerie
+- [x] Zuschnitt + Ausschnitte (Namenszeile, Infozeile) + Vorverarbeitung (Skalierung, Graustufen, Kontrast, Invertieren) per Canvas (`lib/scan/browser.ts`)
+- [x] **Stufe 1:** Tesseract.js im Web Worker (Sprachdaten beim Öffnen des Scanners vorgeladen); im Browser an den Screenshots geprüft: 300–450 ms pro Karte, Kürzel teils gelesen
+- [x] Abgleich (`lib/scan/resolve.ts` + `match.ts`): Kürzel + Nummer, sonst Gesamtzahl + Name; Kandidaten ohne Namensähnlichkeit (< 0,35) werden verworfen → KI-Fallback
+- [x] **Stufe 2:** `POST /api/scan/vision` mit Claude Vision, strukturierte Ausgabe, Zod, Rate-Limit 100/Person/Tag (Tabelle `scan_log`), Bild wird nicht gespeichert; japanische Karten direkt Stufe 2
+- [x] **Stufe 3:** „Manuell suchen“ jederzeit im Scanner (Suchdialog)
+- [x] Trefferauswahl (bis zu 3 Kandidaten) → Bestätigungsdialog aus Phase 2; „KI fragen“ bei unsicheren OCR-Treffern
+- [x] `scan_stage` am Exemplar speichern
+- [x] Fang-Animation nach dem Hinzufügen
+- [x] **Serien-Scan** (Spec 2.2):
+  - [x] Schalter im Scanner; Kamera bleibt offen, Miniatur-Leiste mit Statusfarben und Zähler
+  - [x] Erkennung im Hintergrund (max. 2 parallel, genau einmal pro Aufnahme)
+  - [x] Sammelliste mit Status (sicher / unsicher / nicht erkannt), Kandidat wählen, Variante, Entfernen
+  - [x] Gemeinsame Felder (Zustand, Kaufpreis gesamt → pro Karte aufgeteilt); „Alle hinzufügen“ in einer Transaktion (DB-Funktion `add_collection_items`, Duplikate werden addiert – PGlite-Test)
+  - [x] Zusammenfassung (Anzahl, Gesamtwert); Warteschlange in `localStorage` (ohne Fotos)
+  - [ ] Ausgabe-Verknüpfung im Serien-Scan *(kommt mit Phase 8)*
+- [x] Tests: Parser, Matching, Auflösung, Warteschlange (Fixtures aus den Spikes)
+- [ ] **Echtfoto-Test** mit 15–20 Handyfotos und Ende-zu-Ende mit Login *(braucht euch + Datenbank)*
 
 **Fertig, wenn:** 10 echte deutsche Karten hintereinander gescannt werden, mindestens 9 ohne manuelle Korrektur richtig erkannt sind und mindestens die Hälfte schon in Stufe 1 (OCR). Ein Pack mit 10 Karten lässt sich im Serien-Scan in unter 2 Minuten erfassen.
 

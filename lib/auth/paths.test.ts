@@ -11,6 +11,11 @@ describe("isPublicPath", () => {
     expect(isPublicPath("/api/collection")).toBe(false);
     expect(isPublicPath("/loginx")).toBe(false);
   });
+
+  it("opens the styleguide only in development", () => {
+    expect(isPublicPath("/styleguide", false)).toBe(false);
+    expect(isPublicPath("/styleguide", true)).toBe(true);
+  });
 });
 
 describe("safeNextPath", () => {

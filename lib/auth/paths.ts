@@ -1,8 +1,15 @@
 /** Paths reachable without login (Spec 4.7). Everything else redirects to /login. */
 export const PUBLIC_PATHS = ["/login", "/passwort-vergessen", "/auth/callback", "/api/cron"];
 
-export function isPublicPath(pathname: string): boolean {
-  return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+/** Local development only (`next dev`): the styleguide with fixture data, for visual checks. */
+const DEV_ONLY_PUBLIC_PATHS = ["/styleguide"];
+
+export function isPublicPath(
+  pathname: string,
+  dev = process.env.NODE_ENV === "development",
+): boolean {
+  const paths = dev ? [...PUBLIC_PATHS, ...DEV_ONLY_PUBLIC_PATHS] : PUBLIC_PATHS;
+  return paths.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
 
 /** Only allow same-site relative targets after login (no open redirects). */

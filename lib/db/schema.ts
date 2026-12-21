@@ -195,3 +195,17 @@ export const tricountConnection = pgTable(
   },
   (t) => [check("tricount_connection_single_row", sql`${t.id} = 1`)],
 );
+
+/** One row per recognition attempt: rate limit for the paid vision fallback (Spec 4.2). */
+export const scanLog = pgTable(
+  "scan_log",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => members.userId),
+    stage: text("stage", { enum: SCAN_STAGES }).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("scan_log_user_day_idx").on(t.userId, t.createdAt)],
+);
