@@ -159,15 +159,16 @@
 
 ## Phase 6 – Showroom (Ruhmeshalle)
 
-- [ ] Ranking-Abfrage: Top 10 der Sammlung nach aktuellem Wert
-- [ ] Bühne: dunkler Hintergrund, Lichtkegel (radialer Verlauf), Boden-Spiegelung
-- [ ] Sequenz Platz 10 → 1 mit Einfahren, Drehung, Holo-Glanz und Textbox
-- [ ] Champ-Auftritt mit Konfetti und goldenem Rahmen
-- [ ] Gruppenbild zum Schluss
-- [ ] Steuerung: Auto-Play (4 s), Pfeile/Wischen, Pause, Neustart
-- [ ] Gyroskop-Neigung für den Holo-Effekt (iOS-Berechtigung, Fallback Maus/Touch)
-- [ ] Ruhmeshallen-Einträge speichern, wenn sich die Top 10 ändern (im Preis-Cron und nach dem Hinzufügen), plus Historienansicht
-- [ ] Reduced-Motion-Variante
+- [x] Ranking-Abfrage: Top 10 der Sammlung nach aktuellem Wert, ohne Karten ohne Preis (`lib/showroom/ranking.ts`, getestet)
+- [x] Bühne: dunkler Hintergrund, Lichtkegel, Boden-Spiegelung
+- [x] Sequenz Platz 10 → 1 mit Einfahren, Drehung, Holo-Glanz und Textbox
+- [x] Champ-Auftritt mit Konfetti und goldenem Rahmen
+- [x] Gruppenbild zum Schluss (Eintrag Nr., Datum, Gesamtwert)
+- [x] Steuerung: Auto-Play (4 s, Champ 6,5 s), Pfeiltasten/Wischen, Pause (Leertaste), Neustart
+- [x] Gyroskop-Neigung für den Holo-Effekt (nur Touch-Geräte; iOS-Erlaubnis per Knopf „Neigen“), sonst Maus
+- [x] Ruhmeshallen-Einträge speichern, wenn sich die Top 10 ändern (nach dem Hinzufügen und im Preis-Cron), Historie unter `/showroom/historie`
+- [x] Reduced-Motion-Variante (globale Regel: Animationen aus)
+- [ ] Am Handy mit echten Daten prüfen *(Vorschau mit Beispieldaten unter `/styleguide/showroom` geprüft)*
 
 **Fertig, wenn:** Die Sequenz am Handy ohne Ruckler durchläuft und Einträge in der Historie erscheinen.
 

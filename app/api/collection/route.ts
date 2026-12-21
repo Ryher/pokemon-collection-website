@@ -3,6 +3,7 @@ import { jsonError, readJson, serverError } from "@/lib/api";
 import { requireMemberApi } from "@/lib/auth/member";
 import { AddItemSchema } from "@/lib/collection/schema";
 import { addToCollection } from "@/lib/collection/service";
+import { recordHallOfFame } from "@/lib/showroom/hallOfFame";
 
 /**
  * POST /api/collection – add a copy (Spec 2.2, step 6).
@@ -16,6 +17,9 @@ export async function POST(request: Request) {
 
   try {
     const result = await addToCollection(ctx.supabase, input);
+    if (result.status === "created" || result.status === "incremented") {
+      await recordHallOfFame(ctx.supabase);
+    }
     switch (result.status) {
       case "created":
         return NextResponse.json(result, { status: 201 });

@@ -1,0 +1,85 @@
+import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { listCollection } from "@/lib/collection/queries";
+import { topTen, topTenChanged, totalValue, type FameEntry } from "./ranking";
+
+export interface HallOfFameRecord {
+  id: string;
+  created_at: string;
+  total_value: string;
+  entries: FameEntry[];
+}
+
+export async function latestHallOfFame(supabase: SupabaseClient): Promise<HallOfFameRecord | null> {
+  const { data, error } = await supabase
+    .from("hall_of_fame")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle<HallOfFameRecord>();
+  if (error) throw error;
+  return data;
+}
+
+export async function hallOfFameCount(supabase: SupabaseClient): Promise<number> {
+  const { count, error } = await supabase
+    .from("hall_of_fame")
+    .select("id", { count: "exact", head: true });
+  if (error) throw error;
+  return count ?? 0;
+}
+
+/** Current top 10 from the live collection. */
+export async function currentTopTen(supabase: SupabaseClient): Promise<FameEntry[]> {
+  return topTen(await listCollection(supabase));
+}
+
+/**
+ * Writes a new hall-of-fame entry when the top 10 changed (Spec 2.4). Called after adding cards
+ * (member session) and by the daily cron (service role). Never throws: the hall of fame must not
+ * break adding cards.
+ */
+export async function recordHallOfFame(supabase: SupabaseClient): Promise<boolean> {
+  try {
+    const [current, latest] = await Promise.all([
+      currentTopTen(supabase),
+      latestHallOfFame(supabase),
+    ]);
+    if (!topTenChanged(latest?.entries, current)) return false;
+    const { error } = await supabase
+      .from("hall_of_fame")
+      .insert({ entries: current, total_value: totalValue(current) });
+    if (error) throw error;
+    return true;
+  } catch (e) {
+    console.error("hall of fame update failed", e);
+    return false;
+  }
+}
+
+export async function listHallOfFame(supabase: SupabaseClient): Promise<HallOfFameRecord[]> {
+  const { data, error } = await supabase
+    .from("hall_of_fame")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(100);
+  if (error) throw error;
+  return (data ?? []) as HallOfFameRecord[];
+}
+
+export async function getHallOfFame(supabase: SupabaseClient, id: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const { data, error } = await supabase
+    .from("hall_of_fame")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle<HallOfFameRecord>();
+  if (error) throw error;
+  if (!data) return null;
+  // entry number = how many entries existed up to this one
+  const { count } = await supabase
+    .from("hall_of_fame")
+    .select("id", { count: "exact", head: true })
+    .lte("created_at", data.created_at);
+  return { ...data, number: count ?? 1 };
+}
