@@ -73,6 +73,7 @@ export async function addToCollection(
       purchase_price_eur: input.purchasePriceEur ?? null,
       notes: input.notes?.trim() || null,
       scan_stage: input.scanStage,
+      expense_id: input.expenseId ?? null,
       // added_by defaults to auth.uid() in the database (and RLS checks it)
     })
     .select("*")

@@ -1,7 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- local thumbnails and TCGdex images */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PixelButton, PixelInput, PixelSelect } from "@/components/ui/forms";
 import { Notice } from "@/components/ui/Notice";
 import { TextBox } from "@/components/ui/TextBox";
@@ -34,6 +34,15 @@ export function SeriesReview({
 }) {
   const [condition, setCondition] = useState<Condition>("NM");
   const [price, setPrice] = useState("");
+  const [expenseId, setExpenseId] = useState("");
+  const [expenses, setExpenses] = useState<{ id: string; title: string; amount_eur: string }[]>([]);
+
+  useEffect(() => {
+    fetch("/api/kasse/expenses")
+      .then((r) => (r.ok ? r.json() : { expenses: [] }))
+      .then((b) => setExpenses(b.expenses ?? []))
+      .catch(() => {});
+  }, []);
   const [state, setState] = useState<
     | { kind: "edit"; error?: string }
     | { kind: "saving" }
@@ -55,6 +64,7 @@ export function SeriesReview({
         condition,
         scanStage: ready.some((i) => i.result?.stage === "vision") ? "vision" : "ocr",
         totalPriceEur: total,
+        expenseId: expenseId || null,
         items: ready.map((i) => {
           const c = i.result!.candidates[i.chosenIndex!];
           return { cardLang: c.lang, cardId: c.id, variant: i.variant, quantity: 1 };
@@ -175,6 +185,24 @@ export function SeriesReview({
             </option>
           ))}
         </PixelSelect>
+        {expenses.length > 0 && (
+          <PixelSelect
+            label="Gehört zu Ausgabe"
+            value={expenseId}
+            onChange={(e) => {
+              setExpenseId(e.target.value);
+              const ex = expenses.find((x) => x.id === e.target.value);
+              if (ex) setPrice(String(Number(ex.amount_eur)).replace(".", ","));
+            }}
+          >
+            <option value="">– keine –</option>
+            {expenses.map((x) => (
+              <option key={x.id} value={x.id}>
+                {x.title} ({formatEur(Number(x.amount_eur))})
+              </option>
+            ))}
+          </PixelSelect>
+        )}
         <PixelInput
           label="Kaufpreis gesamt (€)"
           inputMode="decimal"

@@ -189,14 +189,15 @@
 
 ## Phase 8 – Kasse / Tricount
 
-- [ ] `lib/tricount/client.ts` ausbauen (Grundgerüst aus Phase 0 steht): Header, Registrierung, Beitritt vor dem Schreiben, Neu-Registrierung bei 401, verständliche Fehler (z. B. 422 „Please update your app“)
-- [ ] Tabelle `tricount_connection`; Einrichtungs-Skript `scripts/tricount-setup.ts` (Schlüsselpaar erzeugen, registrieren, Tricount verbinden)
-- [ ] Optionen: Teilen-Link eintragen (nur serverseitig gespeichert), App-Nutzer:innen ↔ Tricount-Mitglieder zuordnen
-- [ ] Kasse-Seite: letzte Ausgaben aus dem Tricount, Salden je Person (aus Einträgen berechnet, mit Tests)
-- [ ] Ausgabe anlegen: Titel, Betrag, Zahler:in, Aufteilung (gleich/individuell) → `registry-entry`
-- [ ] Warteschlange: fehlgeschlagene Ausgaben mit `sync_status = failed` später erneut senden
-- [ ] Verknüpfung Ausgabe ↔ Karten beim Scannen (Kaufpreis anteilig verteilen)
-- [ ] Status-Lämpchen „TRICOUNT“ an einen Health-Check anbinden
+- [x] Tricount-Client ausgebaut: Beitritt vor dem Schreiben, **Sitzung wird gespeichert und wiederverwendet** (eine beigetretene Installation lässt sich nicht erneut registrieren – Befund), bei 401 neue Installation + erneuter Beitritt, verständliche Fehler (z. B. „Please update your app“)
+- [x] Verbindung in `tricount_connection` (nur Service-Rolle); Teilen-Link aus `TRICOUNT_SHARE_LINK` (Änderung in den Optionen: Phase 9)
+- [x] „Ich bin in Tricount …“: App-Nutzer ↔ Tricount-Mitglied (`/api/kasse/mapping`)
+- [x] Kasse-Seite: Salden je Person (aus Einträgen berechnet, in Cent, getestet; an euren echten Daten geprüft: Summe exakt 0), letzte Ausgaben
+- [x] Ausgabe anlegen: Titel, Betrag, Zahler:in, Aufteilung gleich (Cent-genau) oder individuell (Summe wird geprüft) → zuerst in `expenses`, dann `registry-entry`
+- [x] Warteschlange: nicht gesendete Ausgaben (`failed`) erneut senden
+- [x] Verknüpfung Ausgabe ↔ Karten im Serien-Scan (Kaufpreis der Ausgabe wird auf die Karten verteilt, `expense_id` am Exemplar)
+- [x] Status-Lämpchen (TCG, SYNC, TRICOUNT) und Batterie (Set-Fortschritt der zuletzt geänderten Karte) über `/api/status`
+- [ ] Ende-zu-Ende mit echter Datenbank: Ausgabe aus der App erscheint im Tricount *(braucht Datenbank)*
 
 **Fertig, wenn:** Eine in der App angelegte Ausgabe im echten Tricount erscheint, die Salden mit denen in der Tricount-App übereinstimmen und die Karten aus diesem Kauf den anteiligen Kaufpreis tragen.
 

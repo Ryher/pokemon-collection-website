@@ -1,5 +1,13 @@
-import { ComingSoon } from "@/components/ui/ComingSoon";
+import type { Metadata } from "next";
+import { KasseView } from "@/components/kasse/KasseView";
+import { Screen } from "@/components/ui/Screen";
 
-export default function Page() {
-  return <ComingSoon area="kasse" />;
+export const metadata: Metadata = { title: "Kasse · PokéScan" };
+
+export default function KassePage() {
+  return (
+    <Screen title="Kasse" backHref="/">
+      <KasseView />
+    </Screen>
+  );
 }

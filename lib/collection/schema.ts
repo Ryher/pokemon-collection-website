@@ -17,6 +17,8 @@ export const AddItemSchema = z.object({
   purchasePriceEur: price.nullable().optional(),
   notes: z.string().max(500).nullable().optional(),
   scanStage: z.enum(SCAN_STAGES).default("manual"),
+  /** Purchase this copy belongs to (Kasse, Spec 2.5) */
+  expenseId: z.uuid().nullable().optional(),
   /** What to do if the same card/variant/condition already exists */
   onDuplicate: z.enum(["ask", "increment"]).default("ask"),
 });

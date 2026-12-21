@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import styles from "./StatusBar.module.css";
 
 export type LampState = "on" | "off" | "error";
@@ -8,8 +8,8 @@ export type LampState = "on" | "off" | "error";
 interface StatusBarProps {
   /** Service lamps (Spec 2.1): wired to real health checks in later phases. */
   lamps?: { tcg: LampState; sync: LampState; tricount: LampState };
-  /** 0..1 set progress for the battery icon; undefined = empty outline */
-  battery?: number;
+  /** 0..1 set progress for the battery icon; undefined/null = empty outline */
+  battery?: number | null;
 }
 
 function subscribeMinute(callback: () => void) {
@@ -28,12 +28,26 @@ function useClock() {
 
 const LAMP_LABELS = { tcg: "TCG", sync: "SYNC", tricount: "TRICOUNT" } as const;
 
-export function StatusBar({
-  lamps = { tcg: "off", sync: "off", tricount: "off" },
-  battery,
-}: StatusBarProps) {
+export function StatusBar(props: StatusBarProps) {
+  const [live, setLive] = useState<StatusBarProps>({});
+  useEffect(() => {
+    if (props.lamps) return;
+    let stop = false;
+    async function poll() {
+      const res = await fetch("/api/status").catch(() => null);
+      if (!stop && res?.ok) setLive(await res.json());
+    }
+    void poll();
+    const id = setInterval(poll, 5 * 60_000);
+    return () => {
+      stop = true;
+      clearInterval(id);
+    };
+  }, [props.lamps]);
+  const lamps = props.lamps ?? live.lamps ?? { tcg: "off", sync: "off", tricount: "off" };
+  const battery = props.battery ?? live.battery ?? undefined;
   const time = useClock();
-  const level = battery === undefined ? 0 : Math.max(0, Math.min(1, battery));
+  const level = battery == null ? 0 : Math.max(0, Math.min(1, battery));
   const bars = Math.round(level * 3);
 
   return (
@@ -63,7 +77,7 @@ export function StatusBar({
         className={styles.battery}
         role="img"
         aria-label={
-          battery === undefined
+          battery == null
             ? "Set-Fortschritt unbekannt"
             : `Set-Fortschritt ${Math.round(level * 100)} %`
         }
