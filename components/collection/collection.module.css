@@ -28,7 +28,7 @@
 
 .textLink {
   justify-self: center;
-  color: var(--select-2);
+  color: var(--text-link);
   text-decoration: underline;
   text-underline-offset: 3px;
 }

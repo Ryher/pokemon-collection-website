@@ -2,11 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { signOut } from "@/app/auth-actions";
+import {
+  DeviceSettingsForm,
+  TeamNameForm,
+  TricountLinkForm,
+} from "@/components/options/OptionsForms";
 import { PixelButton } from "@/components/ui/forms";
+import { LegalNote } from "@/components/ui/LegalNote";
 import { MemberBadge } from "@/components/ui/MemberBadge";
 import { PixelText } from "@/components/ui/PixelText";
 import { Screen } from "@/components/ui/Screen";
-import { TextBox } from "@/components/ui/TextBox";
 import { getMemberContext } from "@/lib/auth/member";
 import styles from "./optionen.module.css";
 
@@ -23,6 +28,13 @@ async function Account() {
       </PixelText>
     </div>
   );
+}
+
+async function Team() {
+  const ctx = await getMemberContext();
+  if (!ctx) return null;
+  const { data } = await ctx.supabase.from("team").select("name").eq("id", 1).maybeSingle();
+  return <TeamNameForm initial={(data?.name as string | undefined) ?? "Team PokéScan"} />;
 }
 
 export default function OptionsPage() {
@@ -42,7 +54,7 @@ export default function OptionsPage() {
               transitionTypes={["nav-forward"]}
               className={styles.linkButton}
             >
-              Name & Farbe
+              Name & Avatar
             </Link>
             <Link
               href="/konto/passwort"
@@ -58,7 +70,41 @@ export default function OptionsPage() {
             </form>
           </div>
         </section>
-        <TextBox pages="Weitere Einstellungen (Tricount, Textgeschwindigkeit, Export) folgen in den nächsten Phasen." />
+
+        <section className={styles.section}>
+          <PixelText as="h2" size="l" tone="dark">
+            Dieses Gerät
+          </PixelText>
+          <DeviceSettingsForm />
+        </section>
+
+        <section className={styles.section}>
+          <PixelText as="h2" size="l" tone="dark">
+            Team
+          </PixelText>
+          <Suspense>
+            <Team />
+          </Suspense>
+        </section>
+
+        <section className={styles.section}>
+          <PixelText as="h2" size="l" tone="dark">
+            Tricount
+          </PixelText>
+          <TricountLinkForm />
+        </section>
+
+        <section className={styles.section}>
+          <PixelText as="h2" size="l" tone="dark">
+            Daten
+          </PixelText>
+          <p className={styles.text}>Lade die ganze Sammlung als JSON-Datei herunter (Backup).</p>
+          <a href="/api/export" className={styles.linkButton} download>
+            JSON-Export
+          </a>
+        </section>
+
+        <LegalNote />
       </div>
     </Screen>
   );

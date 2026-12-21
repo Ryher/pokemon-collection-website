@@ -59,11 +59,11 @@
 }
 
 .plus {
-  color: var(--icon-green-dark);
+  color: var(--text-good);
 }
 
 .minus {
-  color: var(--icon-red-dark);
+  color: var(--text-bad);
 }
 
 .entries li {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { useSettings } from "@/lib/settings";
 import styles from "./TextBox.module.css";
 
 export type TextSpeed = "slow" | "normal" | "fast" | "instant";
@@ -38,11 +39,14 @@ export function TextBox(props: TextBoxProps) {
 
 function TextBoxInner({
   pages,
-  speed = "normal",
+  speed: speedProp,
   onDone,
   className,
 }: TextBoxProps & { pages: string[] }) {
-  const reduced = useReducedMotion();
+  const settings = useSettings();
+  const reduced = useReducedMotion() || settings.reduceMotion;
+  // explicit speed wins (e.g. "instant" status texts), otherwise the device setting
+  const speed = speedProp ?? settings.textSpeed;
   const [page, setPage] = useState(0);
   const [shown, setShown] = useState(0);
   const text = pages[page] ?? "";

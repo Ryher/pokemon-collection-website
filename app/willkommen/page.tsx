@@ -26,7 +26,7 @@ export default function WelcomePage(props: PageProps<"/willkommen">) {
     <AuthScreen
       title="Wer bist du?"
       icon="trainer"
-      intro="Wähle einen Namen und eine Farbe. So sehen die anderen, wer welche Karte hinzugefügt hat."
+      intro="Wähle einen Namen und deinen Avatar. So sehen die anderen, wer welche Karte hinzugefügt hat."
     >
       <Suspense>
         <Profile searchParams={props.searchParams as Promise<{ next?: string }>} />

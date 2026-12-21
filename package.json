@@ -21,7 +21,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file=.env.local scripts/db-migrate.ts",
     "setup:members": "tsx --env-file=.env.local scripts/setup-members.ts",
-    "check:rls": "tsx --env-file=.env.local scripts/check-rls.ts"
+    "check:rls": "tsx --env-file=.env.local scripts/check-rls.ts",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.21.0",
@@ -37,6 +38,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@electric-sql/pglite": "^0.6.4",
     "@playwright/test": "^1.66.0",
     "@secretlint/secretlint-rule-preset-recommend": "^13.1.0",

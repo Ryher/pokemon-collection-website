@@ -38,7 +38,19 @@ npm run secrets:check  # secretlint over the repo
 npm run spike:tcgdex   # Phase 0 spike, writes scripts/out/sets-de.json
 npm run spike:ocr      # OCR on images in data/ (needs sets-de.json)
 npm run spike:vision   # Claude Vision on data/ (costs money, needs ANTHROPIC_API_KEY)
+npm run spike:tricount # read-only tricount check (--write-test only with user consent)
+npm run db:generate    # drizzle-kit generate (custom SQL: --custom), migrations in drizzle/
+npm run db:migrate     # apply migrations (needs DATABASE_URL = postgresql://…)
+npm run setup:members  # every Supabase auth user becomes a member
+npm run check:rls      # live check: nothing readable without login
+npm run test:e2e       # Playwright against `next dev` (port 3300)
 ```
+
+Database tests: `lib/db/migrations.test.ts` applies every migration from the drizzle journal to PGlite with a Supabase stub (roles, `auth.uid()`) and checks the RLS rules. Add a test there for every new table, policy or SQL function.
+
+UI without a database: dev-only previews with invented data live under `/styleguide/*` (public only under `next dev`, see `lib/auth/paths.ts`; fixtures in `lib/fixtures.ts`). Keep page components thin (data loading) and render presentational components there.
+
+Supabase returns at most 1 000 rows per request: use `fetchAll` (`lib/supabase/fetchAll.ts`) for lists that can grow.
 
 Pre-commit hook (husky + lint-staged) runs secretlint and prettier on staged files. CI (GitHub Actions) runs gitleaks, lint, typecheck, tests and build.
 

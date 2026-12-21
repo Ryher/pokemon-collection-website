@@ -333,6 +333,9 @@ Privates, nicht-kommerzielles Fanprojekt. „Pokémon“ ist eine Marke von Nint
 |---|---|---|
 | D1 | 3 Nutzer:innen mit eigenem Login, **eine gemeinsame Sammlung** | entschieden |
 | D7 | Alles hinter Login (E-Mail + Passwort, keine Registrierung), Repo enthält keine Geheimnisse/Daten | entschieden |
+| D8 | Textgeschwindigkeit und „Animationen reduzieren“ werden pro Gerät gespeichert (localStorage), nicht in der Datenbank | entschieden |
+| D9 | Tricount: Sitzung wird gespeichert und wiederverwendet; eine beigetretene Installation kann sich nicht neu registrieren, bei Ablauf entsteht eine neue Installation | entschieden (Befund Phase 8) |
+| D10 | Wertverlauf der Sammlung rechnet mit den heutigen Stückzahlen (keine Historie der Stückzahlen) | entschieden |
 | D2 | Tricount über inoffiziellen Zugang, bestehender Tricount wird verbunden | entschieden |
 | D3 | Erkennung: OCR zuerst (kostenlos), Claude Vision nur als Fallback, Standardmodell `claude-haiku-5-5` | Vorschlag, Modell jederzeit per Env-Variable änderbar |
 | D4 | Hosting: Code auf GitHub, Auto-Deploy auf Vercel | Vorschlag |

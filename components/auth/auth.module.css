@@ -33,7 +33,7 @@
 .link {
   justify-self: center;
   font-size: 16px;
-  color: var(--select-2);
+  color: var(--text-link);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -73,11 +73,12 @@
 }
 
 .swatch {
-  display: block;
-  width: 44px;
-  height: 44px;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  background: var(--card-blue-light);
   border: 3px solid var(--tile-outline);
-  box-shadow: inset -4px -4px 0 rgb(0 0 0 / 0.2);
 }
 
 .colorOption input:checked + .swatch {

@@ -182,3 +182,8 @@ export function sharesFromSplit(
     ? splitEvenly(amountCents, split.members)
     : new Map(Object.entries(split.shares));
 }
+
+/** Switches to another tricount (Optionen): joins it now with a fresh installation. */
+export async function setShareToken(admin: SupabaseClient, shareToken: string): Promise<void> {
+  await freshConnection(admin, shareToken);
+}

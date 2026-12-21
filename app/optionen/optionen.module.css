@@ -48,3 +48,7 @@
 .linkButton:hover {
   background: linear-gradient(var(--select), var(--select-2));
 }
+
+.text {
+  margin: 0;
+}

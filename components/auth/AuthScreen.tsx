@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { PixelIcon } from "@/components/icons/PixelIcon";
 import type { PixelIconName } from "@/components/icons/pixelIcons";
+import { LegalNote } from "@/components/ui/LegalNote";
 import { PixelText } from "@/components/ui/PixelText";
 import { Screen } from "@/components/ui/Screen";
 import styles from "./auth.module.css";
@@ -32,6 +33,7 @@ export function AuthScreen({
           {intro && <p style={{ margin: 0 }}>{intro}</p>}
           {children}
         </div>
+        <LegalNote />
       </div>
     </Screen>
   );

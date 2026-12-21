@@ -11,6 +11,7 @@ import {
   type FormState,
 } from "@/app/auth-actions";
 import { PixelButton, PixelInput } from "@/components/ui/forms";
+import { PixelAvatar } from "@/components/icons/PixelAvatar";
 import { MemberBadge } from "@/components/ui/MemberBadge";
 import { Notice } from "@/components/ui/Notice";
 import { AVATARS } from "@/lib/avatars";
@@ -127,7 +128,7 @@ export function ProfileForm({
         required
       />
       <fieldset className={styles.colors}>
-        <legend className={styles.legend}>Farbe</legend>
+        <legend className={styles.legend}>Avatar</legend>
         {AVATARS.map((a) => (
           <label key={a.key} className={styles.colorOption} title={a.label}>
             <input
@@ -137,7 +138,9 @@ export function ProfileForm({
               checked={avatar === a.key}
               onChange={() => setAvatar(a.key)}
             />
-            <span className={styles.swatch} style={{ background: a.color }} />
+            <span className={styles.swatch}>
+              <PixelAvatar color={a.key} size={40} />
+            </span>
             <span className="visually-hidden">{a.label}</span>
           </label>
         ))}

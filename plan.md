@@ -205,12 +205,13 @@
 
 ## Phase 9 – Optionen & Feinschliff
 
-- [ ] Optionen-Seite: Teamname, Anzeigename/Avatar, Passwort ändern, Textgeschwindigkeit, Animationen reduzieren, Tricount-Verbindung, JSON-Export, Abmelden
-- [ ] Footer mit rechtlichem Hinweis (Spec 6)
-- [ ] E2E-Tests (Playwright): Login → Suche → Hinzufügen → Pokédex → Showroom
-- [ ] Lighthouse ≥ 90 (Performance, Barrierefreiheit), Kontrast-Check
+- [x] Optionen-Seite: Name/Avatar, Passwort ändern, Abmelden, Textgeschwindigkeit + Animationen reduzieren (pro Gerät), Teamname, Tricount-Link ändern, JSON-Export
+- [x] Rechtlicher Hinweis (Spec 6) auf Login- und Optionen-Seite
+- [x] E2E-Tests (Playwright, Handy + Desktop): Login-Schutz, 401 der API, Cron-Secret, Vorschauen aller Bereiche, Filter-URL, Showroom per Tastatur, Team-Pass; voller Ablauf Login → Suche → Hinzufügen → Bearbeiten → Löschen → Showroom (läuft mit `E2E_EMAIL`/`E2E_PASSWORD`)
+- [x] Barrierefreiheit mit axe (WCAG 2 A/AA): keine schweren Verstöße; Kontrast-Fixes (`--text-link`, `--text-good`, `--text-bad`, dunkleres `--text-muted`)
+- [ ] Lighthouse ≥ 90 auf der Live-Seite *(nach Freischaltung messen)*
 - [ ] Test auf echten Geräten: iPhone (Safari) und Android (Chrome)
-- [ ] Kurze Anleitung im README für die zwei Freunde (Login, Scannen)
+- [x] Anleitung im README für die zwei Freunde
 
 ---
 

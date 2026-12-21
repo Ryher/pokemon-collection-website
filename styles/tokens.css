@@ -43,7 +43,11 @@
   --text: #ffffff;
   --text-shadow: #202028;
   --text-dark: #202028;
-  --text-muted: #8a8a96;
+  --text-muted: #5f5f6b;
+  /* Text colors on light ground with ≥ 4.5:1 contrast (WCAG AA) */
+  --text-link: #1c58b0;
+  --text-good: #17692f;
+  --text-bad: #a8182c;
 
   /* Text box (dialogs) */
   --box-bg: #fbfbfb;

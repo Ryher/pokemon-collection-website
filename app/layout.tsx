@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Jersey_15, Pixelify_Sans } from "next/font/google";
+import { SettingsApplier } from "@/components/ui/SettingsApplier";
 import { StatusBar } from "@/components/ui/StatusBar";
 import styles from "./layout.module.css";
 import "./globals.css";
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="de" className={`${jersey.variable} ${pixelify.variable}`}>
       <body>
+        <SettingsApplier />
         <div className={styles.frame}>
           <StatusBar />
           <div className={styles.viewport}>{children}</div>
