@@ -4,6 +4,7 @@ import { largeUrl, thumbUrl, type CardRow } from "@/lib/cards/repository";
 import { printedNumber } from "@/lib/cards/types";
 import type { Condition, Variant } from "@/lib/domain";
 import { cardmarketValue, type CardFull } from "@/lib/tcgdex";
+import { fetchAll } from "@/lib/supabase/fetchAll";
 import type { CollectionItemRow } from "./service";
 
 /** One collection entry with its card and who added it (view model for pages). */
@@ -79,18 +80,51 @@ function toEntry(row: Joined): CollectionEntry {
   };
 }
 
-/** Whole collection, most valuable first (Phase 4 adds filters/sorting). */
+/** Whole collection with 30-day trends, most valuable first (filters run in the browser). */
 export async function listCollection(supabase: SupabaseClient): Promise<CollectionEntry[]> {
-  const { data, error } = await supabase
-    .from("collection_items")
-    .select(SELECT)
-    .returns<Joined[]>();
-  if (error) throw error;
-  return (data ?? [])
-    .map(toEntry)
+  const [rows, trends] = await Promise.all([
+    fetchAll<Joined>((from, to) =>
+      supabase
+        .from("collection_items")
+        .select(SELECT)
+        .order("id")
+        .range(from, to)
+        .returns<Joined[]>(),
+    ),
+    fetchAll<{ item_id: string; change_pct: string | null }>((from, to) =>
+      supabase.rpc("price_trends", { days: 30 }).order("item_id").range(from, to),
+    ),
+  ]);
+  const trendById = new Map(
+    trends.map((t) => [t.item_id, t.change_pct === null ? null : Number(t.change_pct)]),
+  );
+  return rows
+    .map((row) => ({ ...toEntry(row), trendPct: trendById.get(row.id) ?? null }))
     .sort(
       (a, b) => (b.valueEur ?? -1) - (a.valueEur ?? -1) || a.card.name.localeCompare(b.card.name),
     );
+}
+
+/** Daily value of one copy for the price chart (oldest first). */
+export async function priceHistory(
+  supabase: SupabaseClient,
+  entry: Pick<CollectionEntry, "variant" | "card">,
+  days = 180,
+): Promise<{ date: string; value: number }[]> {
+  const since = new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
+  const { data, error } = await supabase
+    .from("price_snapshots")
+    .select("date, trend, trend_holo, avg30, avg30_holo")
+    .eq("card_lang", entry.card.lang)
+    .eq("card_id", entry.card.id)
+    .gte("date", since)
+    .order("date");
+  if (error) throw error;
+  const reverse = entry.variant === "reverse";
+  return (data ?? []).flatMap((r) => {
+    const v = reverse ? (r.trend_holo ?? r.avg30_holo) : (r.trend ?? r.avg30);
+    return v === null ? [] : [{ date: r.date as string, value: Number(v) }];
+  });
 }
 
 export async function getCollectionEntry(

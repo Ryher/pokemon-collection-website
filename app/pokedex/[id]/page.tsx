@@ -8,7 +8,8 @@ import { PixelText } from "@/components/ui/PixelText";
 import { Screen } from "@/components/ui/Screen";
 import { getMemberContext } from "@/lib/auth/member";
 import { CONDITION_LABELS, VARIANT_LABELS } from "@/lib/collection/schema";
-import { getCollectionEntry } from "@/lib/collection/queries";
+import { getCollectionEntry, priceHistory } from "@/lib/collection/queries";
+import { LineChart } from "@/components/ui/LineChart";
 import { formatEur } from "@/lib/format";
 import styles from "@/components/collection/collection.module.css";
 
@@ -20,6 +21,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
   if (!ctx) return null;
   const entry = await getCollectionEntry(ctx.supabase, id);
   if (!entry) notFound();
+  const history = await priceHistory(ctx.supabase, entry);
   const gain =
     entry.valueEur !== null && entry.purchasePriceEur !== null
       ? entry.valueEur - entry.purchasePriceEur
@@ -72,6 +74,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
             </>
           )}
         </dl>
+        <LineChart points={history} label="Preis pro Stück" />
         <div className={styles.editPanel}>
           <EditItemForm
             id={entry.id}

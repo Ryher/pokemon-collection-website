@@ -3,6 +3,7 @@ import { PokedexView } from "@/components/pokedex/PokedexView";
 import { SetGrid } from "@/components/pokedex/SetGrid";
 import { SetList } from "@/components/pokedex/SetList";
 import { HoloCard } from "@/components/ui/HoloCard";
+import { LineChart } from "@/components/ui/LineChart";
 import { Screen } from "@/components/ui/Screen";
 import { FIXTURE_ENTRIES, FIXTURE_SETS } from "@/lib/fixtures";
 import styles from "@/components/pokedex/pokedex.module.css";
@@ -31,6 +32,16 @@ export default function PokedexPreview() {
         </section>
         <section id="setgrid">
           <SetGrid lang="de" cards={setCards} />
+        </section>
+        <section id="chart">
+          <LineChart
+            label="Preis pro Stück"
+            points={Array.from({ length: 60 }, (_, i) => ({
+              date: new Date(Date.UTC(2026, 9, 23 + i)).toISOString().slice(0, 10),
+              value: Math.round((40 + 6 * Math.sin(i / 6) + i * 0.15) * 100) / 100,
+            }))}
+          />
+          <LineChart label="Wenig Daten" points={[{ date: "2026-12-21", value: 3 }]} />
         </section>
         <section id="holo" style={{ display: "grid", placeItems: "center", padding: 24 }}>
           <HoloCard src={FIXTURE_ENTRIES[0].card.imageUrl!} alt="Mew-ex" width={260} />

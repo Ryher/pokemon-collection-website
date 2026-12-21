@@ -1,0 +1,25 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { jsonError, serverError } from "@/lib/api";
+import { afterPriceSnapshot } from "@/lib/prices/after";
+import { runPriceSnapshot } from "@/lib/prices/snapshot";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+/**
+ * GET /api/cron/prices – daily price snapshot (Vercel Cron, see vercel.json).
+ * Public path in proxy.ts, protected by CRON_SECRET (Vercel sends it as Bearer token).
+ */
+export async function GET(request: NextRequest) {
+  const secret = process.env.CRON_SECRET;
+  if (!secret) return jsonError(503, "CRON_SECRET fehlt");
+  if (request.headers.get("authorization") !== `Bearer ${secret}`) {
+    return jsonError(401, "Nicht erlaubt");
+  }
+  try {
+    const admin = createAdminClient();
+    const result = await runPriceSnapshot(admin);
+    const after = await afterPriceSnapshot(admin);
+    return NextResponse.json({ ...result, ...after });
+  } catch (error) {
+    return serverError(error);
+  }
+}

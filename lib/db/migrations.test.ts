@@ -73,12 +73,11 @@ async function attempt(
 beforeAll(async () => {
   db = new PGlite();
   await db.exec(SUPABASE_STUB);
-  for (const file of [
-    "0000_init.sql",
-    "0001_rls.sql",
-    "0002_scan_log.sql",
-    "0003_scan_rls_batch.sql",
-  ]) {
+  // every migration, in the order drizzle applies them
+  const journal = JSON.parse(readFileSync("drizzle/meta/_journal.json", "utf8")) as {
+    entries: { tag: string }[];
+  };
+  for (const file of journal.entries.map((e) => `${e.tag}.sql`)) {
     for (const stmt of migrationStatements(file)) await db.exec(stmt);
   }
   // fixtures (as superuser, like setup-members / the card cache)
@@ -291,5 +290,43 @@ describe("scan_log", () => {
       ),
     ).toMatch(/row-level security/);
     expect(await attempt("anon", null, `select * from scan_log`)).toMatch(/permission denied/);
+  });
+});
+
+describe("price functions", () => {
+  it("compute the 30-day trend per copy and the value history", async () => {
+    await db.exec(`
+      insert into price_snapshots (card_lang, card_id, date, trend, trend_holo) values
+        ('de','sv04.5-110', current_date - 20, 10, 2),
+        ('de','sv04.5-110', current_date - 5, 11, 2.5),
+        ('de','sv04.5-110', current_date, 12.5, 3),
+        ('de','sv04.5-110', current_date - 60, 1, 1);
+    `);
+    const result = await as("authenticated", MEMBER_A, async (tx) => {
+      // existing copy (normal, by B) + a reverse copy, so both price columns are used
+      await tx.query(
+        `insert into collection_items (card_lang, card_id, variant, quantity) values ('de','sv04.5-110','reverse',2)`,
+      );
+      const trends = await tx.query<{ change_pct: string }>(
+        `select change_pct from price_trends(30) order by change_pct`,
+      );
+      const history = await tx.query<{ day: string; value: string }>(
+        `select day::text, value from collection_value_history(30) order by day`,
+      );
+      return {
+        trends: trends.rows.map((r) => Number(r.change_pct)),
+        history: history.rows.map((r) => Number(r.value)),
+      };
+    });
+    // normal: 10 -> 12.5 = +25 %, reverse: 2 -> 3 = +50 %
+    expect(result.trends).toEqual([25, 50]);
+    // 1×normal + 2×reverse per day: 10+4, 11+5, 12.5+6
+    expect(result.history).toEqual([14, 16, 18.5]);
+  });
+
+  it("are not callable without login", async () => {
+    expect(await attempt("anon", null, `select * from price_trends(30)`)).toMatch(
+      /permission denied/,
+    );
   });
 });

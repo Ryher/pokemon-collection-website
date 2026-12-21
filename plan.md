@@ -143,13 +143,15 @@
 
 ## Phase 5 – Preise & Verlauf
 
-- [ ] Cron-Route `/api/cron/prices` (Vercel Cron, täglich), mit `CRON_SECRET` abgesichert
-- [ ] Snapshots aller Karten der Sammlung in `price_snapshots` schreiben (in Batches, TCGdex-freundlich)
-- [ ] Preis je Exemplar nach Variante über `cardmarketValue` (normal/holo → `trend`, reverse → `trend-holo`, Fallback `avg30`)
-- [ ] Trendberechnung (30 Tage) → Farbe des „HP-Balkens“
-- [ ] Preisverlaufs-Diagramm auf der Detailseite
-- [ ] Gesamtwert je Sammlung pro Tag (View oder Tabelle)
-- [ ] Umgang mit `null`-Preisen („—“, aus dem Ranking ausschließen)
+- [x] Cron-Route `/api/cron/prices` (Vercel Cron täglich 05:00 UTC, `vercel.json`), mit `CRON_SECRET` abgesichert
+- [x] Snapshots aller Karten der Sammlung und Wunschliste in `price_snapshots` (8 parallel, Kartendaten-Cache wird mit aktualisiert; Tag nach Berliner Zeit)
+- [x] Preis je Exemplar nach Variante (SQL-Funktion `copy_value`: normal/holo → `trend`, reverse → `trend-holo`, Fallback `avg30`)
+- [x] Trendberechnung (30 Tage) in SQL (`price_trends`) → Farbe des „HP-Balkens“ und Sortierung „Preisänderung“
+- [x] Preisverlaufs-Diagramm auf der Detailseite (`LineChart`: Tooltip per Maus/Pfeiltasten, Tabellenansicht)
+- [x] Gesamtwert der Sammlung pro Tag (`collection_value_history`, mit heutigen Stückzahlen)
+- [x] Umgang mit `null`-Preisen („—“, aus dem Ranking ausschließen)
+- [x] Abfragen über 1 000 Zeilen werden seitenweise geladen (`fetchAll`)
+- [ ] `CRON_SECRET` in Vercel setzen und 3 echte Cron-Läufe abwarten *(braucht euch + Datenbank)*
 
 **Fertig, wenn:** Nach 3 Cron-Läufen Verlauf und Trend sichtbar sind.
 
