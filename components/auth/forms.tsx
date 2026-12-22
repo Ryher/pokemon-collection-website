@@ -24,7 +24,8 @@ function Messages({ state }: { state: FormState }) {
 }
 
 export function LoginForm() {
-  const next = useSearchParams().get("next") ?? "/";
+  const params = useSearchParams();
+  const next = params.get("next") ?? "/";
   const [state, action, pending] = useActionState(signIn, null);
   return (
     <form action={action} className={styles.form}>
@@ -44,6 +45,12 @@ export function LoginForm() {
         autoComplete="current-password"
         required
       />
+      {!state && params.get("fehler") === "link" && (
+        <Notice tone="error">
+          Der Link aus der E-Mail ist abgelaufen oder wurde in einem anderen Browser geöffnet als
+          angefordert. Fordere über „Passwort vergessen?“ einen neuen an.
+        </Notice>
+      )}
       <Messages state={state} />
       <PixelButton type="submit" variant="primary" disabled={pending}>
         {pending ? "Einen Moment …" : "Los geht's"}

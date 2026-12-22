@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
+import type { Variant } from "@/lib/domain";
 import type { ScanOutcome } from "@/lib/scan/types";
 import {
+  choose,
   deserializeQueue,
   queueCounts,
   serializeQueue,
+  toBatches,
   withResult,
   type QueueItem,
 } from "./seriesQueue";
@@ -25,6 +28,7 @@ const cand = {
   setTotal: 91,
   releaseDate: null,
   imageUrl: null,
+  variants: ["normal", "reverse"] as Variant[],
   score: 1,
   path: "code",
 } as const;
@@ -41,6 +45,28 @@ describe("withResult", () => {
     expect(withResult(base, outcome("unsure", 1)).chosenIndex).toBe(0);
     expect(withResult(base, outcome("unsure", 3)).chosenIndex).toBeNull();
     expect(withResult(base, outcome("none", 0)).chosenIndex).toBeNull();
+  });
+});
+
+describe("variants", () => {
+  it("never saves a holo-only card as normal", () => {
+    const result = outcome("unsure", 2);
+    result.candidates[1].variants = ["holo"];
+    const item = withResult(base, result);
+    expect(choose(item, 1).variant).toBe("holo");
+    expect(choose(choose(item, 1), 0).variant).toBe("normal");
+  });
+});
+
+describe("toBatches", () => {
+  it("splits a big series and its price without losing cards", () => {
+    const b = toBatches(
+      Array.from({ length: 120 }, (_, i) => i),
+      240,
+    );
+    expect(b.map((x) => x.items.length)).toEqual([50, 50, 20]);
+    expect(b.map((x) => x.totalPriceEur)).toEqual([100, 100, 40]);
+    expect(toBatches([1], null)).toEqual([{ items: [1], totalPriceEur: null }]);
   });
 });
 

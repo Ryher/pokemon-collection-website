@@ -1,16 +1,14 @@
 import { NextResponse } from "next/server";
-import { jsonError } from "@/lib/api";
 import { requireMemberApi } from "@/lib/auth/member";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { listExpenses } from "@/lib/tricount/expenses";
+import { listQueuedExpenses } from "@/lib/tricount/expenses";
 import { tricountOverview } from "@/lib/tricount/service";
 
 /** GET /api/kasse – tricount balances + recent entries, our queued expenses, own mapping. */
 export async function GET() {
   const ctx = await requireMemberApi();
   if (ctx instanceof NextResponse) return ctx;
-  const expenses = await listExpenses(ctx.supabase).catch(() => []);
-  const queued = expenses.filter((e) => e.sync_status !== "synced");
+  const queued = await listQueuedExpenses(ctx.supabase).catch(() => []);
   try {
     const overview = await tricountOverview(createAdminClient());
     return NextResponse.json({
@@ -34,8 +32,4 @@ export async function GET() {
       { status: 200 },
     );
   }
-}
-
-export function POST() {
-  return jsonError(405, "Nicht erlaubt");
 }

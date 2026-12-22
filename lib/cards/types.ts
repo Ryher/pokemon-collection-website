@@ -21,6 +21,8 @@ export interface CardDetails {
     reverse: number | null;
     avg30: number | null;
     low: number | null;
+    reverseAvg30: number | null;
+    reverseLow: number | null;
     updated: string | null;
   };
   /** Copies already in the collection (all variants) */

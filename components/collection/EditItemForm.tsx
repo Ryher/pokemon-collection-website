@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { PixelButton } from "@/components/ui/forms";
 import { Notice } from "@/components/ui/Notice";
+import { api } from "@/lib/apiClient";
 import { variantOptions } from "@/lib/collection/schema";
 import type { Condition, Variant } from "@/lib/domain";
 import { CopyFields, parsePrice, type CopyValues } from "./CopyFields";
@@ -47,36 +48,34 @@ export function EditItemForm({
       return;
     }
     setBusy(true);
-    const res = await fetch(`/api/collection/${id}`, {
+    const res = await api(`/api/collection/${id}`, {
       method: "PATCH",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
+      body: {
         quantity: values.quantity,
         condition: values.condition,
         variant: values.variant,
         purchasePriceEur: price,
         notes: values.notes || null,
-      }),
+      },
     });
     setBusy(false);
     if (res.ok) {
       setMessage({ tone: "success", text: "Gespeichert." });
       router.refresh();
     } else {
-      const body = await res.json().catch(() => ({}));
-      setMessage({ tone: "error", text: body.error ?? "Speichern hat nicht geklappt." });
+      setMessage({ tone: "error", text: res.error });
     }
   }
 
   async function remove() {
     setBusy(true);
-    const res = await fetch(`/api/collection/${id}`, { method: "DELETE" });
+    const res = await api(`/api/collection/${id}`, { method: "DELETE" });
     setBusy(false);
     if (res.ok) {
       router.push("/pokedex", { transitionTypes: ["nav-back"] });
       router.refresh();
     } else {
-      setMessage({ tone: "error", text: "Löschen hat nicht geklappt." });
+      setMessage({ tone: "error", text: res.error });
     }
   }
 

@@ -37,6 +37,12 @@ export function parseInfoLine(raw: string): InfoLine | null {
     number = match[1];
     total = match[2];
     before = text.slice(0, match.index);
+    // OCR glued the language marker to the number: "PAF DE110/091", "PAFDE110/091"
+    const glued = /^([A-Z]*(?:DE|EN|FR|IT|ES|PT|JP))(\d+)$/.exec(number);
+    if (glued) {
+      number = glued[2];
+      before += glued[1];
+    }
   } else {
     const lone = LONE_NUMBER_RE.exec(text);
     if (!lone) return null;

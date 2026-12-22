@@ -45,7 +45,7 @@ export async function readCardWithVision(
   image: { data: Buffer; mediaType: "image/jpeg" | "image/png" | "image/webp" },
   options: { model?: string; client?: Anthropic } = {},
 ): Promise<VisionResult> {
-  const client = options.client ?? new Anthropic();
+  const client = options.client ?? new Anthropic({ timeout: 30_000, maxRetries: 1 });
   const response = await client.messages.parse({
     model: options.model ?? process.env.VISION_MODEL ?? DEFAULT_VISION_MODEL,
     max_tokens: 2000,

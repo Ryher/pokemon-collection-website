@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { useSettings } from "@/lib/settings";
 import styles from "./TextBox.module.css";
 
@@ -74,28 +74,36 @@ function TextBoxInner({
     }
   }
 
+  // A box with one page and nothing to continue is plain text, not a button.
+  const interactive = pages.length > 1 || Boolean(onDone);
+
   return (
-    <div
-      className={`${styles.box} ${className ?? ""}`}
-      role="button"
-      tabIndex={0}
-      aria-label={last && complete ? "Text" : "Weiter"}
-      onClick={advance}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          advance();
-        }
-      }}
-    >
-      <p className={styles.text} aria-hidden="true">
-        {text.slice(0, visible)}
-        <span className={styles.ghost}>{text.slice(visible)}</span>
-      </p>
+    <>
+      <div
+        className={`${styles.box} ${className ?? ""}`}
+        onClick={advance}
+        {...(interactive && {
+          role: "button",
+          tabIndex: 0,
+          "aria-label": "Text weiterblättern",
+          onKeyDown: (e: KeyboardEvent) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              advance();
+            }
+          },
+        })}
+      >
+        <p className={styles.text} aria-hidden="true">
+          {text.slice(0, visible)}
+          <span className={styles.ghost}>{text.slice(visible)}</span>
+        </p>
+        {complete && (!last || onDone) && <span className={styles.arrow} aria-hidden="true" />}
+      </div>
+      {/* Outside the button: screen readers ignore the content of buttons. */}
       <p className="visually-hidden" aria-live="polite">
         {text}
       </p>
-      {complete && (!last || onDone) && <span className={styles.arrow} aria-hidden="true" />}
-    </div>
+    </>
   );
 }

@@ -16,7 +16,7 @@ export interface CollectionEntry {
   purchasePriceEur: number | null;
   notes: string | null;
   createdAt: string;
-  addedBy: { name: string | null; avatar: string | null } | null;
+  addedBy: { id: string; name: string | null; avatar: string | null } | null;
   /** Market value of ONE copy in EUR (null: no price) */
   valueEur: number | null;
   /** 30-day price change in percent (Phase 5; null until snapshots exist) */
@@ -35,7 +35,6 @@ export interface CollectionEntry {
     thumbUrl: string | null;
     imageUrl: string | null;
     variants: CardRow["variants"];
-    pricing: CardRow["pricing"];
   };
 }
 
@@ -58,7 +57,9 @@ function toEntry(row: Joined): CollectionEntry {
     purchasePriceEur: row.purchase_price_eur === null ? null : Number(row.purchase_price_eur),
     notes: row.notes,
     createdAt: row.created_at,
-    addedBy: row.adder ? { name: row.adder.display_name, avatar: row.adder.avatar } : null,
+    addedBy: row.adder
+      ? { id: row.added_by, name: row.adder.display_name, avatar: row.adder.avatar }
+      : null,
     valueEur: cardmarketValue({ pricing: { cardmarket: card.pricing } } as CardFull, row.variant),
     trendPct: null,
     card: {
@@ -75,7 +76,6 @@ function toEntry(row: Joined): CollectionEntry {
       thumbUrl: thumbUrl(card.image_url),
       imageUrl: largeUrl(card.image_url),
       variants: card.variants,
-      pricing: card.pricing,
     },
   };
 }

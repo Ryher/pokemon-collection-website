@@ -3,7 +3,7 @@
 export interface StatsEntry {
   quantity: number;
   valueEur: number | null;
-  addedBy: { name: string | null; avatar?: string | null } | null;
+  addedBy: { id: string; name: string | null; avatar?: string | null } | null;
   card: { name: string; rarity: string | null; setName: string; types?: string[] | null };
 }
 
@@ -32,6 +32,19 @@ export function computeTeamStats(
     illustrationRares: entries.filter((e) => /illustration/i.test(e.card.rarity ?? "")).length,
     maxScansPerDay,
   };
+}
+
+/**
+ * Most cards one person scanned on one day. A card that needed the AI is logged twice (OCR, then
+ * vision), so the stages are counted separately and the larger number wins.
+ */
+export function busiestScanDay(logs: { userId: string; stage: string; day: string }[]): number {
+  const counts = new Map<string, number>();
+  for (const l of logs) {
+    const key = `${l.userId}|${l.day}|${l.stage}`;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return Math.max(0, ...counts.values());
 }
 
 export interface Badge {
@@ -132,15 +145,16 @@ export function historyChange(history: { value: number }[]): number | null {
 /** Per member: cards added and the "best pull" (most valuable card added). */
 export function memberStats(
   entries: StatsEntry[],
-  members: { name: string | null; avatar: string | null }[],
+  members: { userId: string; name: string | null; avatar: string | null }[],
 ) {
   return members.map((m) => {
-    const mine = entries.filter((e) => e.addedBy?.name === m.name);
+    const mine = entries.filter((e) => e.addedBy?.id === m.userId);
     const best = mine
       .filter((e) => e.valueEur !== null)
       .sort((a, b) => (b.valueEur ?? 0) - (a.valueEur ?? 0))[0];
     return {
-      name: m.name ?? "?",
+      id: m.userId,
+      name: m.name ?? "Ohne Namen",
       avatar: m.avatar,
       cards: mine.reduce((n, e) => n + e.quantity, 0),
       best: best ? { name: best.card.name, valueEur: best.valueEur! } : null,

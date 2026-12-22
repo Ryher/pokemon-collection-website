@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { StatsView } from "@/components/trainer/StatsView";
 import { Screen } from "@/components/ui/Screen";
 import { getMemberContext } from "@/lib/auth/member";
+import { fetchAll } from "@/lib/supabase/fetchAll";
 import { movers } from "@/lib/trainer/movers";
 import { loadTeam } from "@/lib/trainer/server";
 import { distribution } from "@/lib/trainer/stats";
@@ -14,13 +15,12 @@ async function Stats() {
   if (!ctx) return null;
   const [team, trends] = await Promise.all([
     loadTeam(ctx.supabase),
-    ctx.supabase.rpc("price_trends", { days: 7 }),
+    fetchAll<{ item_id: string; change_pct: string | null }>((from, to) =>
+      ctx.supabase.rpc("price_trends", { days: 7 }).order("item_id").range(from, to),
+    ),
   ]);
   const names = new Map(team.entries.map((e) => [e.id, e.card.name]));
-  const week = movers(
-    (trends.data ?? []) as { item_id: string; change_pct: string | null }[],
-    names,
-  );
+  const week = movers(trends, names);
   return (
     <StatsView
       data={{

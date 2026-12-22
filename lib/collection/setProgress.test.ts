@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  countCaught,
   groupSetProgress,
   localNumber,
   progressRatio,
@@ -19,15 +20,26 @@ const row = (setId: string, localId: string, kind: OwnedRow["kind"] = "caught"):
 describe("groupSetProgress", () => {
   it("counts unique caught cards and only-seen wishes per set", () => {
     const sets = groupSetProgress([
-      row("sv04.5", "110"),
-      row("sv04.5", "110"), // second copy/variant: still one card
+      row("sv04.5", "010"),
+      row("sv04.5", "010"), // second copy/variant: still one card
+      row("sv04.5", "011"),
       row("sv04.5", "224"),
       row("sv04.5", "224", "seen"), // wished and caught
       row("sv04.5", "232", "seen"),
       row("sv02", "001"),
     ]);
-    expect(sets[0]).toMatchObject({ setId: "sv04.5", caught: 2, seen: 1, official: 91 });
+    expect(sets[0]).toMatchObject({ setId: "sv04.5", caught: 2, bonus: 1, seen: 1, official: 91 });
     expect(sets[1]).toMatchObject({ setId: "sv02", caught: 1, seen: 0 });
+  });
+
+  it("secret rares never complete a set", () => {
+    const rares = Array.from({ length: 91 }, (_, i) => row("sv04.5", String(100 + i)));
+    expect(groupSetProgress(rares)[0]).toMatchObject({ caught: 0, bonus: 91 });
+  });
+
+  it("counts everything when a set has no usable numbers", () => {
+    expect(countCaught(["XY29", "XY17"], 211)).toEqual({ regular: 2, bonus: 0 });
+    expect(countCaught(["1", "2"], null)).toEqual({ regular: 2, bonus: 0 });
   });
 
   it("ratio is capped at 1 and 0 without total", () => {

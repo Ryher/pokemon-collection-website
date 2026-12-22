@@ -33,6 +33,7 @@ export function SetList({ sets }: { sets: SetProgress[] }) {
             <span className={styles.setMeta}>
               <span>
                 Gefangen {s.caught} / {s.official ?? "?"}
+                {s.bonus > 0 && ` (+${s.bonus})`}
                 {s.seen > 0 && ` · Gesehen ${s.seen}`}
               </span>
               <span>{LANG[s.lang] ?? s.lang}</span>

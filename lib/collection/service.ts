@@ -1,5 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { isUniqueViolation } from "@/lib/api";
 import { getCardCached } from "@/lib/cards/repository";
 import type { Condition, ScanStage, Variant } from "@/lib/domain";
 import type { AddItemInput, UpdateItemInput } from "./schema";
@@ -52,14 +53,7 @@ export async function addToCollection(
 
   if (existing) {
     if (input.onDuplicate === "ask") return { status: "duplicate", existing };
-    const { data, error } = await supabase
-      .from("collection_items")
-      .update({ quantity: Math.min(99, existing.quantity + input.quantity) })
-      .eq("id", existing.id)
-      .select("*")
-      .single<CollectionItemRow>();
-    if (error) throw error;
-    return { status: "incremented", item: data };
+    return { status: "incremented", item: await addCopies(supabase, existing, input) };
   }
 
   const { data, error } = await supabase
@@ -78,8 +72,46 @@ export async function addToCollection(
     })
     .select("*")
     .single<CollectionItemRow>();
+  if (isUniqueViolation(error)) {
+    // someone else added the same card in this very moment
+    return addToCollection(supabase, input);
+  }
   if (error) throw error;
-  return { status: "created", item: data };
+  return { status: "created", item: data! };
+}
+
+/**
+ * Raises the quantity of an existing row in one database statement (two phones at once cannot
+ * overwrite each other). The purchase price becomes the average per copy; a new note is appended.
+ */
+async function addCopies(
+  supabase: SupabaseClient,
+  existing: CollectionItemRow,
+  input: AddItemInput,
+): Promise<CollectionItemRow> {
+  const { data, error } = await supabase
+    .rpc("add_collection_items", {
+      items: [
+        {
+          card_lang: input.cardLang,
+          card_id: input.cardId,
+          variant: input.variant,
+          quantity: input.quantity,
+          purchase_price_eur: input.purchasePriceEur ?? null,
+        },
+      ],
+      p_condition: input.condition,
+      p_scan_stage: input.scanStage,
+      p_expense_id: input.expenseId ?? null,
+    })
+    .single<CollectionItemRow>();
+  if (error) throw error;
+
+  const note = input.notes?.trim();
+  if (!note || existing.notes?.includes(note)) return data;
+  const notes = [existing.notes, note].filter(Boolean).join("\n").slice(0, 500);
+  const updated = await updateCollectionItem(supabase, existing.id, { notes });
+  return updated ?? data;
 }
 
 export async function updateCollectionItem(

@@ -7,6 +7,7 @@ import { generateKeyPairSync, randomUUID } from "node:crypto";
  */
 
 const BASE_URL = "https://api.tricount.bunq.com";
+const TIMEOUT_MS = 12_000;
 export const DEFAULT_TRICOUNT_USER_AGENT =
   "com.bunq.tricount.android:RELEASE:14.10.1:500004160:ANDROID:13:C";
 
@@ -125,6 +126,7 @@ export class TricountClient {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     const text = await res.text();
     if (!res.ok) {
@@ -200,6 +202,8 @@ export class TricountClient {
       payerUuid: string;
       allocations: { membershipUuid: string; amountEur: number }[];
       date?: Date;
+      /** Stable id of the entry, so a resend can be recognized (see findSentEntry) */
+      uuid?: string;
     },
   ): Promise<number> {
     const eur = (v: number) => ({ value: (-Math.abs(v)).toFixed(2), currency: "EUR" });
@@ -207,7 +211,7 @@ export class TricountClient {
       "POST",
       `/v1/user/${this.userId}/registry/${registryId}/registry-entry`,
       {
-        uuid: randomUUID(),
+        uuid: input.uuid ?? randomUUID(),
         description: input.description,
         amount: eur(input.amountEur),
         membership_uuid_owner: input.payerUuid,
@@ -239,6 +243,26 @@ export class TricountClient {
 export function formatTricountDate(d: Date): string {
   const iso = d.toISOString(); // 2026-12-15T22:30:00.123Z
   return `${iso.slice(0, 10)} ${iso.slice(11, 19)}.${iso.slice(20, 23)}000`;
+}
+
+/**
+ * Finds an expense that already reached Tricount. Needed before every resend: a request can
+ * succeed there although we never saw the answer (timeout, crash), and sending it again would
+ * book the money twice. Matches our uuid, or – in case Tricount assigns its own – the exact
+ * creation time (milliseconds) together with title and amount.
+ */
+export function findSentEntry(
+  entries: TricountEntry[],
+  sent: { uuid: string; date: Date; description: string; amountCents: number },
+): TricountEntry | undefined {
+  const date = formatTricountDate(sent.date);
+  return entries.find(
+    (e) =>
+      e.uuid === sent.uuid ||
+      (e.date === date &&
+        e.description === sent.description &&
+        Math.round(Math.abs(Number(e.amount.value)) * 100) === sent.amountCents),
+  );
 }
 
 /** Flattens the "RegistryMembershipNonUser" wrappers. */

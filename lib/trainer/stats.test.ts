@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  busiestScanDay,
   computeTeamStats,
   distribution,
   historyChange,
@@ -20,7 +21,7 @@ const e = (
 ): StatsEntry => ({
   quantity: qty,
   valueEur: value,
-  addedBy: { name: by },
+  addedBy: { id: by, name: by },
   card: { name, rarity, setName: "PAF", types },
 });
 
@@ -77,9 +78,9 @@ describe("mood and change", () => {
 describe("memberStats", () => {
   it("counts cards and finds the best pull per member", () => {
     const m = memberStats(ENTRIES, [
-      { name: "Ash", avatar: "red" },
-      { name: "Misty", avatar: "blue" },
-      { name: "Rocko", avatar: "green" },
+      { userId: "Ash", name: "Ash", avatar: "red" },
+      { userId: "Misty", name: "Misty", avatar: "blue" },
+      { userId: "Rocko", name: null, avatar: "green" },
     ]);
     expect(m[0]).toMatchObject({
       name: "Ash",
@@ -88,6 +89,21 @@ describe("memberStats", () => {
     });
     expect(m[1].best?.name).toBe("Mew-ex");
     expect(m[2]).toMatchObject({ cards: 0, best: null });
+  });
+});
+
+describe("busiestScanDay", () => {
+  it("counts cards per person and day, not log rows", () => {
+    const log = (userId: string, stage: string, day = "2026-12-20") => ({ userId, stage, day });
+    expect(
+      busiestScanDay([
+        // one person, two cards, both needed the AI -> 2 cards, not 4
+        ...["ocr", "vision", "ocr", "vision"].map((s) => log("a", s)),
+        log("b", "ocr"),
+        log("a", "ocr", "2026-12-21"),
+      ]),
+    ).toBe(2);
+    expect(busiestScanDay([])).toBe(0);
   });
 });
 

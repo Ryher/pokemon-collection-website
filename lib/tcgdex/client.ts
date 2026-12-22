@@ -18,6 +18,7 @@ export class TcgdexError extends Error {
 async function fetchJson<T>(lang: TcgdexLang, path: string): Promise<T | null> {
   const res = await fetch(`${BASE_URL}/${lang}${path}`, {
     headers: { accept: "application/json" },
+    signal: AbortSignal.timeout(10_000),
   });
   if (res.status === 404) return null;
   if (!res.ok) throw new TcgdexError(`TCGdex ${res.status} for ${lang}${path}`, res.status);

@@ -1,5 +1,5 @@
-import type { Variant } from "@/lib/domain";
-import type { ScanOutcome } from "@/lib/scan/types";
+import { VARIANTS, type Variant } from "@/lib/domain";
+import type { ScanCandidate, ScanOutcome } from "@/lib/scan/types";
 
 /** One captured card in a series scan. */
 export interface QueueItem {
@@ -15,16 +15,47 @@ export interface QueueItem {
 
 export const QUEUE_STORAGE_KEY = "pokescan:series-queue";
 
+export function chosenCandidate(item: QueueItem): ScanCandidate | undefined {
+  return item.chosenIndex === null ? undefined : item.result?.candidates[item.chosenIndex];
+}
+
+/** Prints to offer for a candidate (older stored queues have none: offer all). */
+export function variantsOf(candidate: ScanCandidate | undefined): Variant[] {
+  return candidate?.variants?.length ? candidate.variants : [...VARIANTS];
+}
+
+/** Chooses a candidate and the print it exists in: a holo-only rare must not be saved as "normal". */
+export function choose(item: QueueItem, chosenIndex: number | null): QueueItem {
+  const next = { ...item, chosenIndex };
+  const variants = variantsOf(chosenCandidate(next));
+  return { ...next, variant: variants.includes("normal") ? "normal" : variants[0] };
+}
+
 /** Applies a recognition result: pre-select the best candidate when the match is sure. */
 export function withResult(item: QueueItem, result: ScanOutcome): QueueItem {
   const status = result.verdict;
-  return {
-    ...item,
-    status,
-    result,
-    chosenIndex:
-      status === "sure" ? 0 : status === "unsure" && result.candidates.length === 1 ? 0 : null,
-  };
+  const preselect =
+    status === "sure" || (status === "unsure" && result.candidates.length === 1) ? 0 : null;
+  return choose({ ...item, status, result }, preselect);
+}
+
+/** The batch API takes at most this many cards; a whole display is sent in several parts. */
+export const BATCH_SIZE = 50;
+
+/** Splits cards and the total price into batches; the price shares follow the card counts. */
+export function toBatches<T>(items: T[], totalPriceEur: number | null, size = BATCH_SIZE) {
+  const batches: { items: T[]; totalPriceEur: number | null }[] = [];
+  for (let i = 0; i < items.length; i += size) {
+    const part = items.slice(i, i + size);
+    batches.push({
+      items: part,
+      totalPriceEur:
+        totalPriceEur === null
+          ? null
+          : Math.round(((totalPriceEur * part.length) / items.length) * 100) / 100,
+    });
+  }
+  return batches;
 }
 
 /** For localStorage: no photos, and unfinished scans cannot be resumed. */

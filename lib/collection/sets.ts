@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { thumbUrl } from "@/lib/cards/repository";
 import type { CardLang } from "@/lib/domain";
+import { fetchAll } from "@/lib/supabase/fetchAll";
 import { getSet } from "@/lib/tcgdex";
 import { groupSetProgress, setCardStates, type OwnedRow } from "./setProgress";
 
@@ -20,12 +21,11 @@ const CARD_COLS = "card:cards(lang, id, set_id, set_name, set_total, local_id)";
 
 /** Progress of every set that has caught or wished cards. */
 export async function listSetProgress(supabase: SupabaseClient) {
-  const [owned, wished] = await Promise.all([
-    supabase.from("collection_items").select(CARD_COLS).returns<CardRef[]>(),
-    supabase.from("wishlist_items").select(CARD_COLS).returns<CardRef[]>(),
-  ]);
-  if (owned.error) throw owned.error;
-  if (wished.error) throw wished.error;
+  const load = (table: "collection_items" | "wishlist_items") =>
+    fetchAll<CardRef>((from, to) =>
+      supabase.from(table).select(CARD_COLS).order("id").range(from, to).returns<CardRef[]>(),
+    );
+  const [owned, wished] = await Promise.all([load("collection_items"), load("wishlist_items")]);
   const toRow =
     (kind: OwnedRow["kind"]) =>
     (r: CardRef): OwnedRow => ({
@@ -36,10 +36,7 @@ export async function listSetProgress(supabase: SupabaseClient) {
       localId: r.card.local_id,
       kind,
     });
-  return groupSetProgress([
-    ...(owned.data ?? []).map(toRow("caught")),
-    ...(wished.data ?? []).map(toRow("seen")),
-  ]);
+  return groupSetProgress([...owned.map(toRow("caught")), ...wished.map(toRow("seen"))]);
 }
 
 /** All cards of one set with caught/seen/missing state (gap view). */

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { PixelButton } from "@/components/ui/forms";
 import { Notice } from "@/components/ui/Notice";
 import { TextBox } from "@/components/ui/TextBox";
+import { api } from "@/lib/apiClient";
 import { printedNumber, type CardDetails } from "@/lib/cards/types";
 import { VARIANT_LABELS } from "@/lib/collection/schema";
 import type { CardLang, ScanStage } from "@/lib/domain";
@@ -26,12 +27,13 @@ export function AddCardDialog({
   lang,
   cardId,
   scanStage = "manual",
-  onAdded,
+  onChanged,
 }: {
   lang: CardLang;
   cardId: string;
   scanStage?: ScanStage;
-  onAdded?: () => void;
+  /** Card was added or (un)wished, e.g. to refresh the set view behind the dialog */
+  onChanged?: () => void;
 }) {
   const [card, setCard] = useState<CardDetails | null>(null);
   const [phase, setPhase] = useState<Phase>({ kind: "loading" });
@@ -48,32 +50,36 @@ export function AddCardDialog({
   async function toggleWish() {
     if (!card) return;
     setWish("busy");
-    const res = await fetch("/api/wishlist", {
+    const res = await api("/api/wishlist", {
       method: card.wishlisted ? "DELETE" : "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ cardLang: lang, cardId }),
+      body: { cardLang: lang, cardId },
     });
-    if (res.ok) setCard({ ...card, wishlisted: !card.wishlisted });
     setWish("idle");
+    setFormError(res.ok ? null : res.error);
+    if (res.ok) {
+      setCard({ ...card, wishlisted: !card.wishlisted });
+      onChanged?.();
+    }
   }
 
   useEffect(() => {
     let cancelled = false;
-    fetch(`/api/cards/${lang}/${encodeURIComponent(cardId)}`)
-      .then(async (res) => {
-        if (!res.ok) throw new Error((await res.json()).error ?? "Fehler");
-        return (await res.json()).card as CardDetails;
-      })
-      .then((c) => {
+    void api<{ card: CardDetails }>(`/api/cards/${lang}/${encodeURIComponent(cardId)}`).then(
+      (res) => {
         if (cancelled) return;
+        if (!res.ok) {
+          setPhase({ kind: "error", message: res.error });
+          return;
+        }
+        const c = res.data.card;
         setCard(c);
         setValues((v) => ({
           ...v,
           variant: c.variants.includes("normal") ? "normal" : c.variants[0],
         }));
         setPhase({ kind: "form" });
-      })
-      .catch((e: Error) => !cancelled && setPhase({ kind: "error", message: e.message }));
+      },
+    );
     return () => {
       cancelled = true;
     };
@@ -87,10 +93,13 @@ export function AddCardDialog({
     }
     setFormError(null);
     setPhase({ kind: "saving" });
-    const res = await fetch("/api/collection", {
+    const res = await api<{
+      status?: string;
+      existing?: { quantity: number };
+      badges?: { key: string; title: string }[];
+    }>("/api/collection", {
       method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
+      body: {
         cardLang: lang,
         cardId,
         quantity: values.quantity,
@@ -100,21 +109,20 @@ export function AddCardDialog({
         notes: values.notes || null,
         scanStage,
         onDuplicate,
-      }),
+      },
     });
-    const body = await res.json().catch(() => ({}));
     if (res.status === 409) {
-      setPhase({ kind: "duplicate", quantity: body.existing?.quantity ?? 1 });
+      setPhase({ kind: "duplicate", quantity: res.data.existing?.quantity ?? 1 });
     } else if (res.ok) {
       setPhase({
         kind: "done",
-        incremented: body.status === "incremented",
-        badges: body.badges ?? [],
+        incremented: res.data.status === "incremented",
+        badges: res.data.badges ?? [],
       });
-      onAdded?.();
+      onChanged?.();
     } else {
       setPhase({ kind: "form" });
-      setFormError(body.error ?? "Speichern hat nicht geklappt.");
+      setFormError(res.error);
     }
   }
 
@@ -125,7 +133,8 @@ export function AddCardDialog({
     );
   }
 
-  const value = card.prices[values.variant === "reverse" ? "reverse" : "normal"];
+  const reverse = values.variant === "reverse";
+  const value = reverse ? card.prices.reverse : card.prices.normal;
 
   if (phase.kind === "done") {
     return (
@@ -187,9 +196,9 @@ export function AddCardDialog({
           <dt>Wert ({VARIANT_LABELS[values.variant]})</dt>
           <dd className={styles.price}>{formatEur(value)}</dd>
           <dt>30-Tage-Schnitt</dt>
-          <dd>{formatEur(card.prices.avg30)}</dd>
+          <dd>{formatEur(reverse ? card.prices.reverseAvg30 : card.prices.avg30)}</dd>
           <dt>Ab</dt>
-          <dd>{formatEur(card.prices.low)}</dd>
+          <dd>{formatEur(reverse ? card.prices.reverseLow : card.prices.low)}</dd>
           {card.owned > 0 && (
             <>
               <dt>Schon da</dt>

@@ -4,6 +4,7 @@ import { computeBalances, splitEvenly } from "./balances";
 import {
   createInstallation,
   entriesOf,
+  findSentEntry,
   membersOf,
   shareTokenFromLink,
   TricountClient,
@@ -122,10 +123,10 @@ export async function tricountOverview(admin: SupabaseClient): Promise<TricountO
     const registry = await client.getRegistryByShareToken(row.share_token!);
     const entries = entriesOf(registry).filter((e) => !e.status || e.status === "ACTIVE");
     const balances = computeBalances(entries);
-    const members = membersOf(registry).map((m) => ({
-      uuid: m.uuid,
-      name: m.alias?.display_name ?? "?",
-    }));
+    // people who left the tricount only matter while money is still open
+    const members = membersOf(registry)
+      .filter((m) => (m.status ?? "ACTIVE") === "ACTIVE" || (balances.get(m.uuid) ?? 0) !== 0)
+      .map((m) => ({ uuid: m.uuid, name: m.alias?.display_name ?? "?" }));
     return {
       title: registry.title,
       currency: registry.currency,
@@ -145,32 +146,58 @@ export async function tricountOverview(admin: SupabaseClient): Promise<TricountO
   });
 }
 
-/** Creates the expense in the real tricount; returns the Tricount entry id. */
+/**
+ * Creates the expense in the real tricount; returns the Tricount entry id. Safe to repeat: an
+ * expense that already arrived is found and not booked again.
+ */
 export async function pushExpense(
   admin: SupabaseClient,
-  input: { title: string; amountCents: number; payerUuid: string; shares: Map<string, number> },
+  input: {
+    /** Id of our expense row: identifies the entry across resends */
+    uuid: string;
+    createdAt: Date;
+    title: string;
+    amountCents: number;
+    payerUuid: string;
+    shares: Map<string, number>;
+  },
 ): Promise<number> {
-  return withTricount(admin, (client, row) =>
-    client.createExpense(row.registry_id!, {
+  return withTricount(admin, async (client, row) => {
+    const registry = await client.getRegistryByShareToken(row.share_token!);
+    const sent = findSentEntry(entriesOf(registry), {
+      uuid: input.uuid,
+      date: input.createdAt,
+      description: input.title,
+      amountCents: input.amountCents,
+    });
+    if (sent) return sent.id;
+    return client.createExpense(row.registry_id!, {
+      uuid: input.uuid,
+      date: input.createdAt,
       description: input.title,
       amountEur: input.amountCents / 100,
       payerUuid: input.payerUuid,
-      allocations: [...input.shares].map(([membershipUuid, cents]) => ({
-        membershipUuid,
-        amountEur: cents / 100,
-      })),
-    }),
-  );
+      allocations: [...input.shares]
+        .filter(([, cents]) => cents > 0)
+        .map(([membershipUuid, cents]) => ({ membershipUuid, amountEur: cents / 100 })),
+    });
+  });
 }
 
-/** Quick check for the status lamp. */
+const HEALTH_TTL_MS = 4 * 60_000;
+let health: { at: number; ok: boolean } | null = null;
+
+/** Check for the status lamp; cached so page loads do not hammer the unofficial API. */
 export async function tricountHealthy(admin: SupabaseClient): Promise<boolean> {
+  if (health && Date.now() - health.at < HEALTH_TTL_MS) return health.ok;
+  let ok = true;
   try {
     await withTricount(admin, (client, row) => client.getRegistryByShareToken(row.share_token!));
-    return true;
   } catch {
-    return false;
+    ok = false;
   }
+  health = { at: Date.now(), ok };
+  return ok;
 }
 
 /** Stored split (expenses.split) -> shares in cents. */

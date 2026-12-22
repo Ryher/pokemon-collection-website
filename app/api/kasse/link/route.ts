@@ -3,7 +3,7 @@ import { z } from "zod";
 import { jsonError, readJson, serverError } from "@/lib/api";
 import { requireMemberApi } from "@/lib/auth/member";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { shareTokenFromLink } from "@/lib/tricount/client";
+import { shareTokenFromLink, TricountError } from "@/lib/tricount/client";
 import { setShareToken } from "@/lib/tricount/service";
 
 const Body = z.object({ link: z.string().trim().min(5).max(200) });
@@ -27,6 +27,10 @@ export async function PATCH(request: Request) {
     await setShareToken(createAdminClient(), token);
     return NextResponse.json({ ok: true });
   } catch (error) {
+    if (error instanceof TricountError) {
+      console.error(error);
+      return jsonError(502, "Tricount hat den Link nicht angenommen. Stimmt er noch?");
+    }
     return serverError(error);
   }
 }

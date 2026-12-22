@@ -8,9 +8,9 @@ import styles from "@/components/trainer/trainer.module.css";
 /** Dev preview of the team pass and statistics with invented data (public only under `next dev`). */
 export default function TrainerPreview() {
   const members = [
-    { name: "Ash", avatar: "red" },
-    { name: "Misty", avatar: "blue" },
-    { name: "Rocko", avatar: "green" },
+    { userId: "member-0", name: "Ash", avatar: "red" },
+    { userId: "member-1", name: "Misty", avatar: "blue" },
+    { userId: "member-2", name: "Rocko", avatar: "green" },
   ];
   const history = Array.from({ length: 40 }, (_, i) => ({
     date: new Date(Date.UTC(2026, 10, 12 + i)).toISOString().slice(0, 10),

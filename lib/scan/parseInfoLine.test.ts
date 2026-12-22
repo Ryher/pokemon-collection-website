@@ -54,6 +54,12 @@ describe("parseInfoLine", () => {
     expect(parseInfoLine("SIT DE TG07/TG30")).toMatchObject({ setCode: "SIT", number: "TG07" });
   });
 
+  it("separates a language marker glued to the number", () => {
+    const expected = { setCode: "PAF", lang: "DE", number: "110", total: "091" };
+    expect(parseInfoLine("G PAF DE110/091")).toEqual(expected);
+    expect(parseInfoLine("PAFDE110/091")).toEqual(expected);
+  });
+
   it("returns null for garbage", () => {
     expect(parseInfoLine("")).toBeNull();
     expect(parseInfoLine("Illustr Kouki Saitou")).toBeNull();

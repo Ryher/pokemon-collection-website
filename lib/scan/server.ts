@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSetIndex, thumbUrl } from "@/lib/cards/repository";
+import { variantOptions } from "@/lib/collection/schema";
 import type { CardLang, ScanStage } from "@/lib/domain";
 import { findInSet, type SetIndexEntry } from "@/lib/tcgdex";
 import type { ScanResolution } from "./resolve";
@@ -36,6 +37,7 @@ export function toScanResponse(lang: CardLang, stage: ScanStage, r: ScanResoluti
       setTotal: c.card.set.cardCount?.official ?? null,
       releaseDate: null,
       imageUrl: thumbUrl(c.card.image),
+      variants: variantOptions(c.card.variants),
       score: Math.round(c.score * 100) / 100,
       path: c.path,
     })),
@@ -43,7 +45,9 @@ export function toScanResponse(lang: CardLang, stage: ScanStage, r: ScanResoluti
 }
 
 export async function logScan(supabase: SupabaseClient, stage: ScanStage) {
-  await supabase.from("scan_log").insert({ stage });
+  const { error } = await supabase.from("scan_log").insert({ stage });
+  // vision costs money: without a log entry the daily limit would not count this scan
+  if (error && stage === "vision") throw error;
 }
 
 /** Vision scans of this user since midnight UTC. */

@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { jsonError, serverError } from "@/lib/api";
-import { afterPriceSnapshot } from "@/lib/prices/after";
+import { afterCollectionChange } from "@/lib/collection/afterChange";
 import { runPriceSnapshot } from "@/lib/prices/snapshot";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
   try {
     const admin = createAdminClient();
     const result = await runPriceSnapshot(admin);
-    const after = await afterPriceSnapshot(admin);
+    const after = await afterCollectionChange(admin, null);
     return NextResponse.json({ ...result, ...after });
   } catch (error) {
     return serverError(error);

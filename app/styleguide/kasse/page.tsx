@@ -24,7 +24,7 @@ export default function KassePreview() {
             },
           ],
           overview: {
-            title: "Pokemon openings",
+            title: "Team Rakete Kasse",
             currency: "EUR",
             members: [
               { uuid: M[0], name: "Ash" },

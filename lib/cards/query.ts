@@ -7,7 +7,12 @@
 export type SearchQuery =
   | { kind: "code"; code: string; number: string }
   | { kind: "numberTotal"; number: string; total: string }
-  | { kind: "name"; name: string };
+  | {
+      kind: "name";
+      name: string;
+      /** Set when the text could also be a code typed in lowercase ("paf 110") */
+      asCode?: { code: string; number: string };
+    };
 
 const CODE_RE =
   /^([A-Za-z][A-Za-z0-9]{1,4})\s+([A-Za-z]{0,3}\d{1,3})(?:\s*\/\s*[A-Za-z]{0,3}\d{1,3})?$/;
@@ -27,7 +32,13 @@ export function parseSearchQuery(raw: string): SearchQuery | null {
   const nt = NUMBER_TOTAL_RE.exec(q);
   if (nt) return { kind: "numberTotal", number: nt[1].toUpperCase(), total: nt[2].toUpperCase() };
 
-  return { kind: "name", name: q };
+  return code
+    ? {
+        kind: "name",
+        name: q,
+        asCode: { code: normalizeCode(code[1]), number: code[2].toUpperCase() },
+      }
+    : { kind: "name", name: q };
 }
 
 /** Western codes uppercase (PAF), Japanese keep a lowercase suffix (SV2a). */

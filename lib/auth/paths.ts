@@ -14,9 +14,17 @@ export function isPublicPath(
 
 /** Only allow same-site relative targets after login (no open redirects). */
 export function safeNextPath(next: string | null | undefined): string {
-  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) {
+  if (!next || !next.startsWith("/")) return "/";
+  // Resolve like a browser does: it drops tabs/newlines and treats "\\" as "/", so a plain
+  // startsWith("//") check would miss "/<tab>/evil.example".
+  const base = "http://internal.invalid";
+  let url: URL;
+  try {
+    url = new URL(next, base);
+  } catch {
     return "/";
   }
-  if (isPublicPath(next.split("?")[0])) return "/";
-  return next;
+  if (url.origin !== base || url.pathname.startsWith("//") || isPublicPath(url.pathname))
+    return "/";
+  return url.pathname + url.search;
 }

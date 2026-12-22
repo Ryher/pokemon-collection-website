@@ -4,6 +4,7 @@ import { useState } from "react";
 import { PixelButton, PixelInput, PixelSelect } from "@/components/ui/forms";
 import { Notice } from "@/components/ui/Notice";
 import type { TextSpeed } from "@/components/ui/TextBox";
+import { api } from "@/lib/apiClient";
 import { useSettings, writeSettings } from "@/lib/settings";
 import styles from "./options.module.css";
 
@@ -39,18 +40,10 @@ function useSave() {
   const [busy, setBusy] = useState(false);
   async function save(url: string, body: unknown, ok: string) {
     setBusy(true);
-    const res = await fetch(url, {
-      method: "PATCH",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    const json = await res.json().catch(() => ({}));
+    const res = await api(url, { method: "PATCH", body });
     setBusy(false);
-    setMsg(
-      res.ok
-        ? { tone: "success", text: ok }
-        : { tone: "error", text: json.error ?? "Hat nicht geklappt." },
-    );
+    setMsg(res.ok ? { tone: "success", text: ok } : { tone: "error", text: res.error });
+    return res.ok;
   }
   return { msg, busy, save };
 }
@@ -88,8 +81,9 @@ export function TricountLinkForm() {
       className={styles.fields}
       onSubmit={(e) => {
         e.preventDefault();
-        void save("/api/kasse/link", { link }, "Tricount verbunden.");
-        setLink("");
+        void save("/api/kasse/link", { link }, "Tricount verbunden.").then((ok) => {
+          if (ok) setLink("");
+        });
       }}
     >
       <PixelInput

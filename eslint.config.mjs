@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Playwright empties these while it runs, which crashes a parallel lint
+    "test-results/**",
+    "playwright-report/**",
   ]),
 ]);
 

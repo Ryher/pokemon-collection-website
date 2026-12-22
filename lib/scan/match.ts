@@ -1,14 +1,14 @@
 import type { SetIndexEntry } from "../tcgdex/client";
 import type { InfoLine } from "./parseInfoLine";
 
-/** Lowercase, no accents, letters and digits only. */
+/** Lowercase, no accents, letters and digits only (any script: Japanese names must survive). */
 export function normalizeText(s: string): string {
   return s
     .toLowerCase()
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
     .replace(/ß/g, "ss")
-    .replace(/[^a-z0-9]/g, "");
+    .replace(/[^\p{L}\p{N}]/gu, "");
 }
 
 function levenshtein(a: string, b: string): number {
@@ -91,8 +91,11 @@ export function textBeforeNumber(ocrText: string, number: string): string {
 export function candidateSets(info: InfoLine, index: SetIndexEntry[]): SetCandidate[] {
   const result: SetCandidate[] = [];
   if (info.setCode) {
-    const set = index.find((s) => s.code === info.setCode);
-    if (set) result.push({ setId: set.id, path: "code" });
+    // a few codes are shared by two sets, and Japanese codes are mixed case ("SV2a")
+    const code = info.setCode.toUpperCase();
+    for (const s of index) {
+      if (s.code?.toUpperCase() === code) result.push({ setId: s.id, path: "code" });
+    }
   }
   const total = info.total && /^\d+$/.test(info.total) ? Number(info.total) : undefined;
   if (total) {

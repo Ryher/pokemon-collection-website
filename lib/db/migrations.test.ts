@@ -21,9 +21,10 @@ const SUPABASE_STUB = `
   grant usage on schema auth to anon, authenticated;
   grant execute on function auth.uid() to anon, authenticated;
   grant usage on schema public to anon, authenticated, service_role;
-  -- Supabase grants everything on new public tables to the API roles by default:
-  alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-  alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+  -- Worst case of both Supabase defaults: older projects grant everything on new tables to the
+  -- API roles (must be revoked), newer ones grant nothing to the service role (must be granted).
+  alter default privileges in schema public grant all on tables to anon, authenticated;
+  alter default privileges in schema public grant all on functions to anon, authenticated;
 `;
 
 let db: PGlite;
@@ -37,7 +38,7 @@ function migrationStatements(file: string): string[] {
 
 /** Runs fn as an API role (like PostgREST does) and rolls back afterwards. */
 async function as<T>(
-  role: "anon" | "authenticated",
+  role: "anon" | "authenticated" | "service_role",
   userId: string | null,
   fn: (tx: Transaction) => Promise<T>,
 ): Promise<T> {
@@ -57,7 +58,7 @@ async function as<T>(
 
 /** Like `as`, but returns the error message (or "ok"). */
 async function attempt(
-  role: "anon" | "authenticated",
+  role: "anon" | "authenticated" | "service_role",
   userId: string | null,
   sql: string,
   params: unknown[] = [],
@@ -326,6 +327,93 @@ describe("price functions", () => {
 
   it("are not callable without login", async () => {
     expect(await attempt("anon", null, `select * from price_trends(30)`)).toMatch(
+      /permission denied/,
+    );
+  });
+});
+
+describe("purchase prices and value history (0005)", () => {
+  const add = (tx: Transaction, quantity: number, price: number | null) =>
+    tx.query<{ quantity: number; purchase_price_eur: string | null }>(
+      `select quantity, purchase_price_eur from add_collection_items($1::jsonb)`,
+      [
+        JSON.stringify([
+          {
+            card_lang: "de",
+            card_id: "sv04.5-110",
+            variant: "reverse",
+            quantity,
+            purchase_price_eur: price,
+          },
+        ]),
+      ],
+    );
+
+  it("averages the purchase price over all copies instead of dropping it", async () => {
+    const rows = await as("authenticated", MEMBER_A, async (tx) => {
+      const first = await add(tx, 1, 4);
+      const second = await add(tx, 3, 2); // (1×4 + 3×2) / 4
+      const third = await add(tx, 1, null); // unknown price keeps the average
+      return [first, second, third].map((r) => [
+        r.rows[0].quantity,
+        Number(r.rows[0].purchase_price_eur),
+      ]);
+    });
+    expect(rows).toEqual([
+      [1, 4],
+      [4, 2.5],
+      [5, 2.5],
+    ]);
+  });
+
+  it("a newly added card or a missing day does not look like a price change", async () => {
+    await db.exec(`
+      insert into cards (lang, id, name, set_id, set_name, local_id) values
+        ('de', 'sv02-001', 'Hoppspross', 'sv02', 'Entwicklungen in Paldea', '001');
+      -- only today: the card was added today
+      insert into price_snapshots (card_lang, card_id, date, trend) values
+        ('de','sv02-001', current_date, 100);
+    `);
+    const history = await as("authenticated", MEMBER_A, async (tx) => {
+      await tx.query(`insert into collection_items (card_lang, card_id) values ('de','sv02-001')`);
+      const { rows } = await tx.query<{ value: string }>(
+        `select value from collection_value_history(30) order by day`,
+      );
+      return rows.map((r) => Number(r.value));
+    });
+    // existing card: 10 → 11 → 12.5; the new one counts 100 on every day
+    expect(history).toEqual([110, 111, 112.5]);
+
+    await db.exec(`update price_snapshots set trend = null, trend_holo = null
+                   where card_id = 'sv04.5-110' and date = current_date - 5`);
+    const gap = await as("authenticated", MEMBER_A, async (tx) => {
+      const { rows } = await tx.query<{ value: string }>(
+        `select value from collection_value_history(30) order by day`,
+      );
+      return rows.map((r) => Number(r.value));
+    });
+    expect(gap).toEqual([10, 10, 12.5]);
+  });
+});
+
+describe("service role (cron, Tricount, setup)", () => {
+  it("can read and write every table", async () => {
+    const { rows } = await db.query<{ t: string; ok: boolean }>(`
+      select c.relname as t,
+        has_table_privilege('service_role', c.oid, 'select')
+        and has_table_privilege('service_role', c.oid, 'insert')
+        and has_table_privilege('service_role', c.oid, 'update')
+        and has_table_privilege('service_role', c.oid, 'delete') as ok
+      from pg_class c join pg_namespace n on n.oid = c.relnamespace
+      where n.nspname = 'public' and c.relkind = 'r'`);
+    expect(rows.length).toBeGreaterThan(10);
+    expect(rows.filter((r) => !r.ok)).toEqual([]);
+    expect(await attempt("service_role", null, "select * from tricount_connection")).toBe("ok");
+  });
+
+  it("does not open anything for visitors without login", async () => {
+    expect(await attempt("anon", null, "select * from members")).toMatch(/permission denied/);
+    expect(await attempt("authenticated", MEMBER_A, "select * from tricount_connection")).toMatch(
       /permission denied/,
     );
   });

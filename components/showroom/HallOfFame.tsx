@@ -36,6 +36,14 @@ export function HallOfFame({
 
   const go = useCallback((s: number) => setStep(Math.max(0, Math.min(last, s))), [last]);
 
+  // at the group photo "Abspielen" starts the show again
+  const togglePlay = useCallback(() => {
+    if (step >= last) {
+      setStep(0);
+      setPlaying(true);
+    } else setPlaying((p) => !p);
+  }, [step, last]);
+
   // auto-play; stops at the group photo
   useEffect(() => {
     if (!playing || step >= last) return;
@@ -46,17 +54,20 @@ export function HallOfFame({
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if ((e.target as HTMLElement | null)?.closest("input, select, textarea, dialog")) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("input, select, textarea, dialog")) return;
+      // Space on a focused button presses that button
+      if (e.key === " " && target?.closest("button, a, [role=button]")) return;
       if (e.key === "ArrowRight") go(step + 1);
       else if (e.key === "ArrowLeft") go(step - 1);
       else if (e.key === "Home") go(0);
-      else if (e.key === " ") setPlaying((p) => !p);
+      else if (e.key === " ") togglePlay();
       else return;
       e.preventDefault();
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [go, step]);
+  }, [go, step, togglePlay]);
 
   // iOS needs a user gesture to allow motion sensors; others just work
   useEffect(() => {
@@ -169,7 +180,7 @@ export function HallOfFame({
         >
           ◀
         </button>
-        <button type="button" onClick={() => setPlaying((p) => !p)} aria-pressed={!playing}>
+        <button type="button" onClick={togglePlay}>
           {playing && !isGroup ? "Pause" : "Abspielen"}
         </button>
         <button type="button" onClick={() => go(0)} aria-label="Von vorn">

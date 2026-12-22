@@ -57,7 +57,7 @@ Bedienung: Touch/Klick sowie Pfeiltasten + Enter/Escape. Die ausgewählte Kachel
 - Die Kamera bleibt offen. Nach jedem Auslösen landet die Karte in einer Warteschlange (Miniatur-Leiste unten mit Zähler); die Erkennung läuft im Hintergrund weiter, während schon die nächste Karte gescannt wird.
 - „Fertig“ öffnet eine Sammelliste: je Karte der beste Treffer mit Bild und Preis, Status-Markierung (sicher / unsicher / nicht erkannt). Unsichere Treffer lassen sich per Tipp korrigieren (Kandidatenauswahl oder manuelle Suche), einzelne Karten entfernen.
 - Gemeinsame Felder einmal für alle setzen: Zustand, Sprache, Ausgabe-Verknüpfung (Kaufpreis wird anteilig verteilt).
-- „Alle hinzufügen“ übernimmt alles auf einmal (Duplikate erhöhen die Anzahl), danach eine Zusammenfassung: Anzahl Karten und Gesamtwert des Packs.
+- „Alle hinzufügen“ übernimmt alles auf einmal (Duplikate erhöhen die Anzahl, der Kaufpreis wird nach Stückzahl gemittelt; hinzugefügte Karten verlassen die Liste sofort, nicht erkannte bleiben), danach eine Zusammenfassung: Anzahl Karten und Gesamtwert des Packs.
 - Die Warteschlange übersteht ein Neuladen der Seite (im Browser zwischengespeichert, nur Treffer-Daten, keine Fotos).
 
 **Duplikate:** Ist dieselbe Karte in derselben Variante, Sprache und demselben Zustand schon vorhanden, wird gefragt, ob die Anzahl erhöht werden soll.
@@ -75,7 +75,7 @@ Bedienung: Touch/Klick sowie Pfeiltasten + Enter/Escape. Die ausgewählte Kachel
 - **Suche** und **Filter**: Set, Typ, Seltenheit, Preisspanne, Sprache, Variante, Duplikate, hinzugefügt von.
 - **Sortierung:** Wert, Name, Nummer, zuletzt hinzugefügt, Preisänderung.
 - **Detailseite** je Karte: großes Bild mit Holo-Effekt, Metadaten, Preisverlauf als Diagramm, Kaufpreis vs. aktueller Wert (Gewinn/Verlust), Exemplare mit Zustand, Bearbeiten/Löschen.
-- **Gesehen / Gefangen:** *Gefangen* = in der Sammlung, *Gesehen* = auf der Wunschliste (Karte merken, ohne sie zu besitzen). Pro Set eine Fortschrittsanzeige („Gefangen 87 / 193“) und eine Lückenansicht („Dir fehlen noch 11 Karten“).
+- **Gesehen / Gefangen:** *Gefangen* = in der Sammlung, *Gesehen* = auf der Wunschliste (Karte merken, ohne sie zu besitzen). Pro Set eine Fortschrittsanzeige („Gefangen 87 / 193“) und eine Lückenansicht („Dir fehlen noch 11 Karten“). Für den Fortschritt zählen nur die regulär nummerierten Karten; Secret Rares erscheinen als Bonus („87 / 193 (+2)“) und machen ein Set nicht voll.
 
 ### 2.4 Showroom – die Ruhmeshalle
 
@@ -100,7 +100,7 @@ Ihr habt schon einen gemeinsamen Tricount; die App wird **mit ihm verbunden**. D
 
 **Robustheit:**
 - Der Zugang ist inoffiziell und kann bei App-Updates von Tricount brechen (z. B. Fehler „Please update your app“ → User-Agent-Version anheben). Die App zeigt dann eine verständliche Meldung, das Lämpchen „TRICOUNT“ geht aus, und alle anderen Funktionen laufen normal weiter.
-- Ausgaben, die nicht gesendet werden konnten, werden lokal zwischengespeichert und später erneut gesendet.
+- Ausgaben, die nicht gesendet werden konnten, bleiben in der Datenbank vorgemerkt und lassen sich erneut senden. Vor jedem erneuten Senden prüft die App, ob der Eintrag schon im Tricount steht, damit nichts doppelt gebucht wird.
 - Der Teilen-Link gibt **Schreibzugriff** auf euren Tricount; er wird nur serverseitig gespeichert und nie an den Browser gegeben.
 
 ### 2.6 Trainer – Team-Pass, Orden & Statistik
@@ -335,7 +335,7 @@ Privates, nicht-kommerzielles Fanprojekt. „Pokémon“ ist eine Marke von Nint
 | D7 | Alles hinter Login (E-Mail + Passwort, keine Registrierung), Repo enthält keine Geheimnisse/Daten | entschieden |
 | D8 | Textgeschwindigkeit und „Animationen reduzieren“ werden pro Gerät gespeichert (localStorage), nicht in der Datenbank | entschieden |
 | D9 | Tricount: Sitzung wird gespeichert und wiederverwendet; eine beigetretene Installation kann sich nicht neu registrieren, bei Ablauf entsteht eine neue Installation | entschieden (Befund Phase 8) |
-| D10 | Wertverlauf der Sammlung rechnet mit den heutigen Stückzahlen (keine Historie der Stückzahlen) | entschieden |
+| D10 | Wertverlauf der Sammlung rechnet mit den heutigen Stückzahlen (keine Historie der Stückzahlen). Fehlt für einen Tag ein Preis, gilt der nächstliegende bekannte, damit neue Karten nicht wie ein Kurssprung aussehen | entschieden |
 | D2 | Tricount über inoffiziellen Zugang, bestehender Tricount wird verbunden | entschieden |
 | D3 | Erkennung: OCR zuerst (kostenlos), Claude Vision nur als Fallback, Standardmodell `claude-haiku-5-5` | Vorschlag, Modell jederzeit per Env-Variable änderbar |
 | D4 | Hosting: Code auf GitHub, Auto-Deploy auf Vercel | Vorschlag |

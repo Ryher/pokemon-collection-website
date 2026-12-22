@@ -5,12 +5,13 @@ import { useEffect, useState } from "react";
 import { PixelButton, PixelInput, PixelSelect } from "@/components/ui/forms";
 import { Notice } from "@/components/ui/Notice";
 import { TextBox } from "@/components/ui/TextBox";
+import { api } from "@/lib/apiClient";
 import { printedNumber } from "@/lib/cards/types";
 import { CONDITION_LABELS, VARIANT_LABELS } from "@/lib/collection/schema";
-import { CONDITIONS, VARIANTS, type Condition, type Variant } from "@/lib/domain";
+import { CONDITIONS, type Condition, type Variant } from "@/lib/domain";
 import { formatEur } from "@/lib/format";
 import { parsePrice } from "@/components/collection/CopyFields";
-import type { QueueItem } from "./seriesQueue";
+import { chosenCandidate, choose, toBatches, variantsOf, type QueueItem } from "./seriesQueue";
 import styles from "./scanner.module.css";
 
 const STATUS_LABEL = {
@@ -25,11 +26,14 @@ export function SeriesReview({
   items,
   onChange,
   onRemove,
+  onAdded,
   onDone,
 }: {
   items: QueueItem[];
-  onChange: (id: string, patch: Partial<QueueItem>) => void;
+  onChange: (item: QueueItem) => void;
   onRemove: (id: string) => void;
+  /** These cards are saved: take them out of the queue */
+  onAdded: (ids: string[]) => void;
   onDone: () => void;
 }) {
   const [condition, setCondition] = useState<Condition>("NM");
@@ -38,10 +42,9 @@ export function SeriesReview({
   const [expenses, setExpenses] = useState<{ id: string; title: string; amount_eur: string }[]>([]);
 
   useEffect(() => {
-    fetch("/api/kasse/expenses")
-      .then((r) => (r.ok ? r.json() : { expenses: [] }))
-      .then((b) => setExpenses(b.expenses ?? []))
-      .catch(() => {});
+    void api<{ expenses?: typeof expenses }>("/api/kasse/expenses").then((r) =>
+      setExpenses(r.data.expenses ?? []),
+    );
   }, []);
   const [state, setState] = useState<
     | { kind: "edit"; error?: string }
@@ -49,7 +52,7 @@ export function SeriesReview({
     | { kind: "done"; added: number; value: number; badges: { key: string; title: string }[] }
   >({ kind: "edit" });
 
-  const ready = items.filter((i) => i.chosenIndex !== null && i.result?.candidates[i.chosenIndex]);
+  const ready = items.filter((i) => chosenCandidate(i));
   const pending = items.some((i) => i.status === "pending");
 
   async function addAll() {
@@ -57,42 +60,55 @@ export function SeriesReview({
     if (Number.isNaN(total))
       return setState({ kind: "edit", error: "Der Kaufpreis ist keine gültige Zahl." });
     setState({ kind: "saving" });
-    const res = await fetch("/api/collection/batch", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        condition,
-        scanStage: ready.some((i) => i.result?.stage === "vision") ? "vision" : "ocr",
-        totalPriceEur: total,
-        expenseId: expenseId || null,
-        items: ready.map((i) => {
-          const c = i.result!.candidates[i.chosenIndex!];
-          return { cardLang: c.lang, cardId: c.id, variant: i.variant, quantity: 1 };
-        }),
-      }),
-    });
-    const body = await res.json().catch(() => ({}));
-    if (!res.ok)
-      return setState({ kind: "edit", error: body.error ?? "Hinzufügen hat nicht geklappt." });
-    setState({
-      kind: "done",
-      added: body.added,
-      value: body.totalValueEur ?? 0,
-      badges: body.badges ?? [],
-    });
+
+    const sum = { added: 0, value: 0, badges: [] as { key: string; title: string }[] };
+    for (const batch of toBatches(ready, total)) {
+      const res = await api<{ added: number; totalValueEur: number; badges: typeof sum.badges }>(
+        "/api/collection/batch",
+        {
+          method: "POST",
+          body: {
+            condition,
+            scanStage: batch.items.some((i) => i.result?.stage === "vision") ? "vision" : "ocr",
+            totalPriceEur: batch.totalPriceEur,
+            expenseId: expenseId || null,
+            items: batch.items.map((i) => {
+              const c = chosenCandidate(i)!;
+              return { cardLang: c.lang, cardId: c.id, variant: i.variant, quantity: 1 };
+            }),
+          },
+        },
+      );
+      if (!res.ok) {
+        const saved = sum.added > 0 ? `${sum.added} Karten sind schon gespeichert. ` : "";
+        return setState({ kind: "edit", error: saved + res.error });
+      }
+      // Saved cards leave the queue right away: closing this dialog must not add them twice.
+      onAdded(batch.items.map((i) => i.id));
+      sum.added += res.data.added;
+      sum.value += res.data.totalValueEur;
+      sum.badges.push(...res.data.badges);
+    }
+    setState({ kind: "done", ...sum });
   }
 
   if (state.kind === "done") {
     return (
       <div className={styles.review}>
         <TextBox
-          pages={`${state.added} Karten gefangen! Gesamtwert des Packs: ${formatEur(state.value)}.`}
+          pages={`${state.added} ${state.added === 1 ? "Karte" : "Karten"} gefangen! Gesamtwert: ${formatEur(state.value)}.`}
         />
         {state.badges.map((b) => (
           <Notice key={b.key} tone="success">
             Neuer Orden: {b.title}!
           </Notice>
         ))}
+        {items.length > 0 && (
+          <Notice>
+            {items.length} weitere {items.length === 1 ? "Karte ist" : "Karten sind"} noch in der
+            Liste (nicht erkannt oder nicht ausgewählt).
+          </Notice>
+        )}
         <PixelButton variant="primary" onClick={onDone}>
           Fertig
         </PixelButton>
@@ -106,7 +122,7 @@ export function SeriesReview({
       <ul className={styles.reviewList}>
         {items.map((item) => {
           const cands = item.result?.candidates ?? [];
-          const chosen = item.chosenIndex !== null ? cands[item.chosenIndex] : undefined;
+          const chosen = chosenCandidate(item);
           return (
             <li key={item.id} className={`${styles.reviewRow} ${styles[item.status]}`}>
               {item.thumb ? (
@@ -127,9 +143,7 @@ export function SeriesReview({
                     label="Karte"
                     value={item.chosenIndex ?? ""}
                     onChange={(e) =>
-                      onChange(item.id, {
-                        chosenIndex: e.target.value === "" ? null : Number(e.target.value),
-                      })
+                      onChange(choose(item, e.target.value === "" ? null : Number(e.target.value)))
                     }
                   >
                     <option value="">– nicht hinzufügen –</option>
@@ -150,9 +164,9 @@ export function SeriesReview({
                   <PixelSelect
                     label="Variante"
                     value={item.variant}
-                    onChange={(e) => onChange(item.id, { variant: e.target.value as Variant })}
+                    onChange={(e) => onChange({ ...item, variant: e.target.value as Variant })}
                   >
-                    {VARIANTS.map((v) => (
+                    {variantsOf(chosen).map((v) => (
                       <option key={v} value={v}>
                         {VARIANT_LABELS[v]}
                       </option>

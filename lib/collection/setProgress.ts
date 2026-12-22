@@ -19,12 +19,32 @@ export interface SetProgress {
   /** Printed total ("/091"); secret rares above it count as bonus */
   official: number | null;
   caught: number;
+  /** Caught cards outside 1..official (secret rares, galleries) */
+  bonus: number;
   seen: number;
 }
 
 /** Number part of a local id ("007" -> 7, "TG07" -> null) */
 export function localNumber(localId: string): number | null {
   return /^\d+$/.test(localId) ? Number(localId) : null;
+}
+
+/**
+ * Splits caught cards into regular ones (1..official) and bonus cards, so secret rares can
+ * never "complete" a set. Sets without usable numbers count every card.
+ */
+export function countCaught(localIds: Iterable<string>, official: number | null) {
+  const ids = [...new Set(localIds)];
+  if (!official || ids.every((id) => localNumber(id) === null)) {
+    return { regular: ids.length, bonus: 0 };
+  }
+  const regular = ids.filter((id) => isRegular(id, official)).length;
+  return { regular, bonus: ids.length - regular };
+}
+
+function isRegular(localId: string, official: number): boolean {
+  const n = localNumber(localId);
+  return n !== null && n >= 1 && n <= official;
 }
 
 export function groupSetProgress(rows: OwnedRow[]): SetProgress[] {
@@ -39,6 +59,7 @@ export function groupSetProgress(rows: OwnedRow[]): SetProgress[] {
         setName: r.setName,
         official: r.setTotal,
         caught: 0,
+        bonus: 0,
         seen: 0,
         caughtIds: new Set(),
         seenIds: new Set(),
@@ -48,12 +69,16 @@ export function groupSetProgress(rows: OwnedRow[]): SetProgress[] {
     (r.kind === "caught" ? s.caughtIds : s.seenIds).add(r.localId);
   }
   return [...sets.values()]
-    .map(({ caughtIds, seenIds, ...s }) => ({
-      ...s,
-      caught: caughtIds.size,
-      // a wished card that is already caught is no longer "only seen"
-      seen: [...seenIds].filter((id) => !caughtIds.has(id)).length,
-    }))
+    .map(({ caughtIds, seenIds, ...s }) => {
+      const { regular, bonus } = countCaught(caughtIds, s.official);
+      return {
+        ...s,
+        caught: regular,
+        bonus,
+        // a wished card that is already caught is no longer "only seen"
+        seen: [...seenIds].filter((id) => !caughtIds.has(id)).length,
+      };
+    })
     .sort(
       (a, b) => progressRatio(b) - progressRatio(a) || a.setName.localeCompare(b.setName, "de"),
     );
@@ -83,10 +108,8 @@ export function setCardStates(
     ...c,
     state: (caughtIds.has(c.id) ? "caught" : seenIds.has(c.id) ? "seen" : "missing") as CardState,
   }));
-  const regular = list.filter((c) => {
-    const n = localNumber(c.localId);
-    return official ? n !== null && n >= 1 && n <= official : true;
-  });
+  const numbered = official ? list.filter((c) => isRegular(c.localId, official)) : [];
+  const regular = numbered.length ? numbered : list;
   return {
     cards: list,
     caught: regular.filter((c) => c.state === "caught").length,

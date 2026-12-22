@@ -26,6 +26,7 @@ function entry(
     notes: null,
     createdAt: `2026-12-${String(10 + Number(id)).padStart(2, "0")}T12:00:00Z`,
     addedBy: {
+      id: `member-${Number(id) % 3}`,
       name: ["Ash", "Misty", "Rocko"][Number(id) % 3],
       avatar: ["red", "blue", "green"][Number(id) % 3],
     },
@@ -46,7 +47,6 @@ function entry(
       thumbUrl: `${img(set, localId)}/low.webp`,
       imageUrl: `${img(set, localId)}/high.webp`,
       variants: { holo: true },
-      pricing: null,
       ...extra.card,
     },
   };
@@ -73,7 +73,23 @@ export const FIXTURE_ENTRIES: CollectionEntry[] = [
 ];
 
 export const FIXTURE_SETS: SetProgress[] = [
-  { lang: "de", setId: "sv04.5", setName: "Paldeas Schicksale", official: 91, caught: 47, seen: 6 },
-  { lang: "de", setId: "sv03.5", setName: "151", official: 165, caught: 22, seen: 3 },
-  { lang: "en", setId: "sv02", setName: "Paldea Evolved", official: 193, caught: 9, seen: 0 },
+  {
+    lang: "de",
+    setId: "sv04.5",
+    setName: "Paldeas Schicksale",
+    official: 91,
+    caught: 47,
+    bonus: 2,
+    seen: 6,
+  },
+  { lang: "de", setId: "sv03.5", setName: "151", official: 165, caught: 22, bonus: 2, seen: 3 },
+  {
+    lang: "en",
+    setId: "sv02",
+    setName: "Paldea Evolved",
+    official: 193,
+    caught: 9,
+    bonus: 2,
+    seen: 0,
+  },
 ];

@@ -44,7 +44,8 @@ export function ScannerApp() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [reviewOpen, setReviewOpen] = useState(false);
-  const canvases = useRef(new Map<string, HTMLCanvasElement>());
+  // captured cards waiting for recognition, with the language chosen at that moment
+  const captures = useRef(new Map<string, { card: HTMLCanvasElement; lang: CardLang }>());
   const running = useRef(0);
 
   useEffect(() => {
@@ -63,8 +64,8 @@ export function ScannerApp() {
     else localStorage.removeItem(QUEUE_STORAGE_KEY);
   }, [queue]);
 
-  const updateItem = useCallback((id: string, patch: Partial<QueueItem>) => {
-    setQueue((q) => q.map((i) => (i.id === id ? { ...i, ...patch } : i)));
+  const updateItem = useCallback((item: QueueItem) => {
+    setQueue((q) => q.map((i) => (i.id === item.id ? item : i)));
   }, []);
 
   // Series: recognize queued captures in the background, at most MAX_PARALLEL at a time.
@@ -73,11 +74,11 @@ export function ScannerApp() {
   useEffect(() => {
     for (const item of queue) {
       if (running.current >= MAX_PARALLEL) break;
-      const canvas = item.status === "pending" ? canvases.current.get(item.id) : undefined;
-      if (!canvas) continue;
-      canvases.current.delete(item.id);
+      const capture = item.status === "pending" ? captures.current.get(item.id) : undefined;
+      if (!capture) continue;
+      captures.current.delete(item.id);
       running.current++;
-      void recognizeCard(canvas, lang)
+      void recognizeCard(capture.card, capture.lang)
         .then((outcome) =>
           setQueue((cur) => cur.map((i) => (i.id === item.id ? withResult(i, outcome) : i))),
         )
@@ -86,12 +87,12 @@ export function ScannerApp() {
           setTick((t) => t + 1);
         });
     }
-  }, [queue, lang, tick]);
+  }, [queue, tick]);
 
   async function onCapture(card: HTMLCanvasElement) {
     if (mode === "series") {
       const id = crypto.randomUUID();
-      canvases.current.set(id, card);
+      captures.current.set(id, { card, lang });
       setQueue((q) => [
         ...q,
         {
@@ -237,10 +238,8 @@ export function ScannerApp() {
           items={queue}
           onChange={updateItem}
           onRemove={(id) => setQueue((q) => q.filter((i) => i.id !== id))}
-          onDone={() => {
-            setQueue([]);
-            setReviewOpen(false);
-          }}
+          onAdded={(ids) => setQueue((q) => q.filter((i) => !ids.includes(i.id)))}
+          onDone={() => setReviewOpen(false)}
         />
       </Dialog>
     </div>

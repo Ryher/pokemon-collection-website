@@ -1,8 +1,10 @@
 import type { CardHit } from "@/lib/cards/types";
-import type { CardLang, ScanStage } from "@/lib/domain";
+import type { CardLang, ScanStage, Variant } from "@/lib/domain";
 
 /** One candidate returned by /api/scan/match and /api/scan/vision. */
 export interface ScanCandidate extends CardHit {
+  /** Prints this card exists in (e.g. only "holo") */
+  variants: Variant[];
   score: number;
   path: "code" | "total";
 }

@@ -21,6 +21,7 @@ export function CameraView({
   const trackRef = useRef<MediaStreamTrack | null>(null);
   const [state, setState] = useState<CameraState>("starting");
   const [torch, setTorch] = useState<boolean | null>(null);
+  const [uploadError, setUploadError] = useState(false);
   const [frame, setFrame] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
 
   useEffect(() => {
@@ -40,10 +41,15 @@ export function CameraView({
           },
           audio: false,
         });
-        if (cancelled) return;
+        if (cancelled) {
+          // left the page while the permission dialog was open: do not keep the camera running
+          stream.getTracks().forEach((t) => t.stop());
+          return;
+        }
         const video = videoRef.current!;
         video.srcObject = stream;
         await video.play();
+        if (cancelled) return;
         const track = stream.getVideoTracks()[0];
         trackRef.current = track;
         const caps = (track.getCapabilities?.() ?? {}) as MediaTrackCapabilities & {
@@ -105,8 +111,12 @@ export function CameraView({
   async function toggleTorch() {
     const track = trackRef.current;
     if (!track || torch === null) return;
-    await track.applyConstraints({ advanced: [{ torch: !torch } as MediaTrackConstraintSet] });
-    setTorch(!torch);
+    try {
+      await track.applyConstraints({ advanced: [{ torch: !torch } as MediaTrackConstraintSet] });
+      setTorch(!torch);
+    } catch {
+      setTorch(null); // reported but not usable: hide the button
+    }
   }
 
   function capture() {
@@ -117,7 +127,14 @@ export function CameraView({
   async function upload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = "";
-    if (file) onCapture(await canvasFromFile(file));
+    if (!file) return;
+    try {
+      const card = await canvasFromFile(file);
+      setUploadError(false);
+      onCapture(card);
+    } catch {
+      setUploadError(true);
+    }
   }
 
   return (
@@ -146,10 +163,21 @@ export function CameraView({
           </div>
         )}
       </div>
+      {uploadError && (
+        <Notice tone="error">
+          Dieses Foto kann der Browser nicht öffnen. Nimm ein JPG oder PNG.
+        </Notice>
+      )}
       <div className={styles.cameraControls}>
         <label className={styles.uploadButton}>
           Foto
-          <input type="file" accept="image/*" onChange={upload} className="visually-hidden" />
+          <input
+            type="file"
+            accept="image/*"
+            onChange={upload}
+            disabled={busy}
+            className="visually-hidden"
+          />
         </label>
         <button
           type="button"

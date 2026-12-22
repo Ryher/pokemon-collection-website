@@ -24,8 +24,17 @@ describe("parseSearchQuery", () => {
 
   it("treats everything else as a name", () => {
     expect(parseSearchQuery("Glurak-ex")).toEqual({ kind: "name", name: "Glurak-ex" });
-    expect(parseSearchQuery("Mew 151")).toEqual({ kind: "name", name: "Mew 151" });
+    expect(parseSearchQuery("Mew 151")).toMatchObject({ kind: "name", name: "Mew 151" });
     expect(parseSearchQuery("Dunkles  Glurak")).toEqual({ kind: "name", name: "Dunkles Glurak" });
+  });
+
+  it("remembers that lowercase text may be a set code (phone keyboards)", () => {
+    expect(parseSearchQuery("paf 110")).toEqual({
+      kind: "name",
+      name: "paf 110",
+      asCode: { code: "PAF", number: "110" },
+    });
+    expect(parseSearchQuery("Glurak")).toEqual({ kind: "name", name: "Glurak" });
   });
 
   it("ignores too short input", () => {

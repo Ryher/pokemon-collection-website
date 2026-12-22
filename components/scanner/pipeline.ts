@@ -1,22 +1,9 @@
 "use client";
 
+import { api } from "@/lib/apiClient";
 import type { CardLang } from "@/lib/domain";
 import { ocrCard, toJpegDataUrl } from "@/lib/scan/browser";
-import type { ScanCandidate, ScanOutcome, ScanResponse } from "@/lib/scan/types";
-
-async function post(url: string, body: unknown): Promise<ScanResponse | { error: string }> {
-  try {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    const json = await res.json().catch(() => ({}));
-    return res.ok ? (json as ScanResponse) : { error: json.error ?? `Fehler ${res.status}` };
-  } catch {
-    return { error: "Keine Verbindung" };
-  }
-}
+import type { ScanOutcome, ScanResponse } from "@/lib/scan/types";
 
 /**
  * Recognition stages (Spec 4.2): free OCR in the browser first, Claude Vision as automatic
@@ -30,16 +17,24 @@ export async function recognizeCard(
   if (!forceVision && lang !== "ja") {
     try {
       const texts = await ocrCard(card);
-      const res = await post("/api/scan/match", { lang, ...texts });
-      if (!("error" in res) && res.verdict !== "none") return { ...res, lang };
+      const res = await api<ScanResponse>("/api/scan/match", {
+        method: "POST",
+        body: { lang, ...texts },
+      });
+      if (res.ok && res.data.verdict !== "none") return withLang(res.data, lang);
     } catch {
       // OCR could not load (offline?) – go on with the AI
     }
   }
-  const res = await post("/api/scan/vision", { lang, image: toJpegDataUrl(card) });
-  if ("error" in res) {
-    const candidates: ScanCandidate[] = [];
-    return { verdict: "none", candidates, stage: "vision", lang, note: res.error };
-  }
-  return { ...res, lang: res.candidates[0]?.lang ?? lang };
+  const res = await api<ScanResponse>("/api/scan/vision", {
+    method: "POST",
+    body: { lang, image: toJpegDataUrl(card) },
+  });
+  if (!res.ok) return { verdict: "none", candidates: [], stage: "vision", lang, note: res.error };
+  return withLang(res.data, lang);
+}
+
+/** The card's own language wins over the setting. */
+function withLang(res: ScanResponse, fallback: CardLang): ScanOutcome {
+  return { ...res, lang: res.candidates[0]?.lang ?? fallback };
 }

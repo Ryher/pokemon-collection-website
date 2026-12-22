@@ -18,6 +18,9 @@ export interface ScanResolution {
 const MAX_CANDIDATES = 3;
 /** Candidates whose name does not resemble the read name at all are misreads (e.g. "PAR" for "PAF"). */
 const MIN_NAME_SCORE = 0.35;
+/** A code match outranks a total match unless the other name fits clearly better. */
+const CODE_BONUS = 0.2;
+const rank = (c: ScanCandidate) => c.score + (c.path === "code" ? CODE_BONUS : 0);
 
 /** OCR texts from the browser (Spec 4.2, stage 1). */
 export interface OcrTexts {
@@ -28,7 +31,10 @@ export interface OcrTexts {
 
 /** Reads number/total from the normal pass and the set code from both passes (before the number). */
 export function infoFromOcr(texts: OcrTexts, knownCodes: string[]): InfoLine | null {
-  const parsed = parseInfoLine(texts.infoText) ?? parseInfoLine(texts.infoInvText);
+  const normal = parseInfoLine(texts.infoText);
+  const inverted = parseInfoLine(texts.infoInvText);
+  // a full "110/091" beats a lone number, whichever pass read it
+  const parsed = [normal, inverted].find((p) => p?.total) ?? normal ?? inverted;
   if (!parsed) return null;
   const setCode = findSetCode(
     `${textBeforeNumber(texts.infoInvText, parsed.number)} ${textBeforeNumber(texts.infoText, parsed.number)}`,
@@ -58,15 +64,16 @@ export async function resolveScan(
   );
   const candidates = found
     .filter((c): c is ScanCandidate => c !== null && c.score >= MIN_NAME_SCORE)
-    // code matches first, then by name similarity
-    .sort((a, b) => Number(b.path === "code") - Number(a.path === "code") || b.score - a.score)
+    .sort((a, b) => rank(b) - rank(a))
     .slice(0, MAX_CANDIDATES);
 
   if (candidates.length === 0) return { verdict: "none", info, candidates };
   const best = candidates[0];
   const sure =
     verdictFor(best.path, best.score) === "sure" &&
-    // a second candidate with an equally good name makes it ambiguous
-    !(best.path === "total" && candidates[1] && candidates[1].score >= best.score - 0.05);
+    // a second candidate found the same way with an equally good name makes it ambiguous
+    !candidates
+      .slice(1)
+      .some((c) => (best.path === "total" || c.path === "code") && c.score >= best.score - 0.05);
   return { verdict: sure ? "sure" : "unsure", info, candidates };
 }

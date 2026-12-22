@@ -1,6 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { listCollection } from "@/lib/collection/queries";
+import { listCollection, type CollectionEntry } from "@/lib/collection/queries";
 import { topTen, topTenChanged, totalValue, type FameEntry } from "./ranking";
 
 export interface HallOfFameRecord {
@@ -39,12 +39,13 @@ export async function currentTopTen(supabase: SupabaseClient): Promise<FameEntry
  * (member session) and by the daily cron (service role). Never throws: the hall of fame must not
  * break adding cards.
  */
-export async function recordHallOfFame(supabase: SupabaseClient): Promise<boolean> {
+export async function recordHallOfFame(
+  supabase: SupabaseClient,
+  entries: CollectionEntry[],
+): Promise<boolean> {
   try {
-    const [current, latest] = await Promise.all([
-      currentTopTen(supabase),
-      latestHallOfFame(supabase),
-    ]);
+    const current = topTen(entries);
+    const latest = await latestHallOfFame(supabase);
     if (!topTenChanged(latest?.entries, current)) return false;
     const { error } = await supabase
       .from("hall_of_fame")

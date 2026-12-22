@@ -4,7 +4,7 @@ import { listCollection, type CollectionEntry } from "@/lib/collection/queries";
 import { listSetProgress } from "@/lib/collection/sets";
 import { snapshotDate } from "@/lib/prices/snapshot";
 import { fetchAll } from "@/lib/supabase/fetchAll";
-import { BADGES, computeTeamStats, newBadges, type Badge } from "./stats";
+import { BADGES, busiestScanDay, computeTeamStats, newBadges, type Badge } from "./stats";
 
 export interface TeamMember {
   userId: string;
@@ -15,20 +15,21 @@ export interface TeamMember {
 
 async function maxScansPerDay(supabase: SupabaseClient): Promise<number> {
   const since = new Date(Date.now() - 90 * 86_400_000).toISOString();
-  const rows = await fetchAll<{ created_at: string }>((from, to) =>
+  const rows = await fetchAll<{ user_id: string; stage: string; created_at: string }>((from, to) =>
     supabase
       .from("scan_log")
-      .select("created_at")
+      .select("user_id, stage, created_at")
       .gte("created_at", since)
       .order("id")
       .range(from, to),
   );
-  const perDay = new Map<string, number>();
-  for (const r of rows) {
-    const day = snapshotDate(new Date(r.created_at));
-    perDay.set(day, (perDay.get(day) ?? 0) + 1);
-  }
-  return Math.max(0, ...perDay.values());
+  return busiestScanDay(
+    rows.map((r) => ({
+      userId: r.user_id,
+      stage: r.stage,
+      day: snapshotDate(new Date(r.created_at)),
+    })),
+  );
 }
 
 export async function valueHistory(supabase: SupabaseClient, days: number) {
@@ -86,11 +87,10 @@ export async function loadTeam(supabase: SupabaseClient) {
 export async function checkBadges(
   supabase: SupabaseClient,
   userId: string | null,
-  known?: { entries: CollectionEntry[] },
+  entries: CollectionEntry[],
 ): Promise<Badge[]> {
   try {
-    const [entries, sets, scans, stored] = await Promise.all([
-      known?.entries ?? listCollection(supabase),
+    const [sets, scans, stored] = await Promise.all([
       listSetProgress(supabase),
       maxScansPerDay(supabase),
       supabase.from("achievements").select("key"),

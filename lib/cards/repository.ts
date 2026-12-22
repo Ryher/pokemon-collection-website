@@ -71,19 +71,27 @@ export async function getSetIndex(
     .eq("lang", lang);
   if (error) throw error;
 
-  const oldest = Math.min(...(data ?? []).map((r) => Date.parse(r.updated_at)));
-  if (data && data.length > 0 && Date.now() - oldest < SET_INDEX_MAX_AGE_MS) {
-    return data.map((r) => ({
-      id: r.id,
-      name: r.name,
-      code: r.code ?? undefined,
-      official: r.total_official,
-      serieId: r.serie_id,
-      releaseDate: r.release_date ?? undefined,
-    }));
-  }
+  const cached = (data ?? []).map((r) => ({
+    id: r.id,
+    name: r.name,
+    code: r.code ?? undefined,
+    official: r.total_official,
+    serieId: r.serie_id,
+    releaseDate: r.release_date ?? undefined,
+  }));
+  // Newest row = last rebuild. (The oldest would stay old forever once TCGdex drops a set,
+  // and every scan would rebuild the whole index.)
+  const rebuiltAt = Math.max(0, ...(data ?? []).map((r) => Date.parse(r.updated_at)));
+  if (cached.length > 0 && Date.now() - rebuiltAt < SET_INDEX_MAX_AGE_MS) return cached;
 
-  const index = await buildSetIndex(lang);
+  let index: SetIndexEntry[];
+  try {
+    index = await buildSetIndex(lang);
+  } catch (e) {
+    if (cached.length === 0) throw e;
+    console.error("set index refresh failed, using the cached one", e);
+    return cached;
+  }
   const { error: upsertError } = await supabase.from("sets").upsert(
     index.map((s) => ({
       lang,
@@ -134,7 +142,14 @@ export async function getCardCached(
     .maybeSingle<CardRow>();
   if (cached && Date.now() - Date.parse(cached.updated_at) < CARD_MAX_AGE_MS) return cached;
 
-  const fresh = await getCard(lang, id);
+  let fresh: CardFull | null;
+  try {
+    fresh = await getCard(lang, id);
+  } catch (e) {
+    if (!cached) throw e;
+    console.error("TCGdex not reachable, using the cached card", id, e);
+    return cached;
+  }
   if (!fresh) return cached ?? null;
   const row = { ...toRow(lang, fresh), updated_at: new Date().toISOString() };
   const { error } = await supabase.from("cards").upsert(row);
@@ -149,8 +164,10 @@ export function pricesFor(row: CardRow) {
     normal: cardmarketValue(card, "normal"),
     holo: cardmarketValue(card, "holo"),
     reverse: cardmarketValue(card, "reverse"),
-    avg30: row.pricing?.avg30 ?? null,
-    low: row.pricing?.low ?? null,
+    avg30: row.pricing?.avg30 || null,
+    low: row.pricing?.low || null,
+    reverseAvg30: row.pricing?.["avg30-holo"] || null,
+    reverseLow: row.pricing?.["low-holo"] || null,
     updated: row.pricing?.updated ?? null,
   };
 }
@@ -178,18 +195,19 @@ export async function searchCards(
     imageUrl: thumbUrl(c.image),
   });
 
-  if (query.kind === "code" || query.kind === "numberTotal") {
-    const info =
-      query.kind === "code"
-        ? { setCode: lang === "ja" ? undefined : query.code, number: query.number }
-        : { number: query.number, total: query.total };
-    // Japanese: the printed code is the set id itself
-    const sets =
-      query.kind === "code" && lang === "ja"
-        ? [{ setId: query.code }]
-        : candidateSets(info, index).slice(0, 6);
-    const found = await Promise.all(sets.map((s) => findInSet(lang, s.setId, query.number)));
+  // Japanese: the printed code is the set id itself
+  const matchable = lang === "ja" ? index.map((s) => ({ ...s, code: s.id })) : index;
+  const lookUp = async (info: { setCode?: string; number: string; total?: string }) => {
+    const sets = candidateSets(info, matchable).slice(0, 6);
+    const found = await Promise.all(sets.map((s) => findInSet(lang, s.setId, info.number)));
     return found.filter((c): c is CardFull => c !== null).map(fromFull);
+  };
+  if (query.kind === "code") return lookUp({ setCode: query.code, number: query.number });
+  if (query.kind === "numberTotal") return lookUp({ number: query.number, total: query.total });
+  if (query.asCode) {
+    // phones type lowercase: "paf 110" means the code if a set really uses it
+    const hits = await lookUp({ setCode: query.asCode.code, number: query.asCode.number });
+    if (hits.length > 0) return hits;
   }
 
   const pocket = await getPocketSetIds(lang);

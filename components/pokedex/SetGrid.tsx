@@ -1,6 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- TCGdex card images */
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AddCardDialog } from "@/components/collection/AddCardDialog";
 import { Dialog } from "@/components/ui/Dialog";
@@ -22,6 +23,7 @@ export function SetGrid({
   lang: CardLang;
   cards: { id: string; localId: string; name: string; image?: string; state: CardState }[];
 }) {
+  const router = useRouter();
   const [open, setOpen] = useState<string | null>(null);
   return (
     <>
@@ -45,7 +47,9 @@ export function SetGrid({
         ))}
       </ul>
       <Dialog open={open !== null} onClose={() => setOpen(null)} title="Karte">
-        {open && <AddCardDialog key={open} lang={lang} cardId={open} />}
+        {open && (
+          <AddCardDialog key={open} lang={lang} cardId={open} onChanged={() => router.refresh()} />
+        )}
       </Dialog>
     </>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { api } from "@/lib/apiClient";
 import styles from "./StatusBar.module.css";
 
 export type LampState = "on" | "off" | "error";
@@ -33,15 +34,20 @@ export function StatusBar(props: StatusBarProps) {
   useEffect(() => {
     if (props.lamps) return;
     let stop = false;
+    let timer: ReturnType<typeof setTimeout>;
     async function poll() {
-      const res = await fetch("/api/status").catch(() => null);
-      if (!stop && res?.ok) setLive(await res.json());
+      const res = await api<StatusBarProps>("/api/status");
+      if (stop) return;
+      if (res.ok) setLive(res.data);
+      else if (res.status !== 401)
+        setLive({ lamps: { tcg: "off", sync: "error", tricount: "off" } });
+      // This bar survives the login (same layout): while logged out, ask again soon.
+      timer = setTimeout(poll, res.ok ? 5 * 60_000 : 10_000);
     }
     void poll();
-    const id = setInterval(poll, 5 * 60_000);
     return () => {
       stop = true;
-      clearInterval(id);
+      clearTimeout(timer);
     };
   }, [props.lamps]);
   const lamps = props.lamps ?? live.lamps ?? { tcg: "off", sync: "off", tricount: "off" };

@@ -3,9 +3,8 @@ import { z } from "zod";
 import { readJson, serverError } from "@/lib/api";
 import { requireMemberApi } from "@/lib/auth/member";
 import { getCardCached, pricesFor } from "@/lib/cards/repository";
+import { afterCollectionChange } from "@/lib/collection/afterChange";
 import { CARD_LANGS, CONDITIONS, SCAN_STAGES, VARIANTS } from "@/lib/domain";
-import { recordHallOfFame } from "@/lib/showroom/hallOfFame";
-import { checkBadges } from "@/lib/trainer/server";
 
 const Body = z.object({
   items: z
@@ -61,11 +60,7 @@ export async function POST(request: Request) {
       p_expense_id: body.expenseId ?? null,
     });
     if (error) throw error;
-    await recordHallOfFame(ctx.supabase);
-    const badges = (await checkBadges(ctx.supabase, ctx.userId)).map(({ key, title }) => ({
-      key,
-      title,
-    }));
+    const { badges } = await afterCollectionChange(ctx.supabase, ctx.userId);
 
     // Market value of everything added (summary "Gesamtwert des Packs")
     const byKey = new Map(unique.map((i, idx) => [`${i.cardLang}:${i.cardId}`, cards[idx]!]));

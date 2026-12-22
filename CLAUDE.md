@@ -67,7 +67,9 @@ lib/tcgdex/             TCGdex client + mapping to our own types
 lib/scan/               OCR worker, info-line parser, match logic, vision fallback
 lib/tricount/           unofficial Tricount client, balance calculation
 lib/db/                 drizzle schema, queries
-lib/achievements.ts     badge rules
+lib/collection/         collection queries, set progress, afterChange.ts (hall of fame + badges after every change)
+lib/trainer/            badge rules and statistics
+lib/apiClient.ts        api(): use it for every browser request to our own API (never throws, German messages)
 styles/tokens.css       color palette and spacing tokens
 public/icons/           self-made pixel icons (SVG)
 scripts/                spikes and one-off scripts (output in scripts/out/, gitignored)

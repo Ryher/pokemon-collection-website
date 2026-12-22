@@ -13,6 +13,7 @@ export interface TeamPassData {
   uniqueCards: number;
   change7d: number | null;
   members: {
+    id: string;
     name: string;
     avatar: string | null;
     cards: number;
@@ -49,7 +50,7 @@ export function TeamPass({ data }: { data: TeamPassData }) {
             </dl>
             <ul className={styles.trainers}>
               {data.members.map((t) => (
-                <li key={t.name}>
+                <li key={t.id}>
                   <PixelAvatar color={t.avatar} size={44} />
                   <span>{t.name}</span>
                 </li>
@@ -62,7 +63,7 @@ export function TeamPass({ data }: { data: TeamPassData }) {
           </p>
           <ul className={styles.memberRows}>
             {data.members.map((t) => (
-              <li key={t.name}>
+              <li key={t.id}>
                 <span className={styles.memberName}>{t.name}</span>
                 <span>{t.cards} Karten</span>
                 <span className={styles.best}>

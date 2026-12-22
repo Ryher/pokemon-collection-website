@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { PixelButton, PixelInput, PixelSelect } from "@/components/ui/forms";
 import { Notice } from "@/components/ui/Notice";
 import { parsePrice } from "@/components/collection/CopyFields";
+import { api } from "@/lib/apiClient";
 import { formatEur } from "@/lib/format";
 import type { ExpenseRow } from "@/lib/tricount/expenses";
 import type { TricountOverview } from "@/lib/tricount/service";
@@ -30,9 +31,9 @@ export function KasseView({ initial }: { initial?: KasseData }) {
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
-    const res = await fetch("/api/kasse");
-    if (res.ok) setData(await res.json());
-    else setMessage({ tone: "error", text: "Die Kasse konnte nicht geladen werden." });
+    const res = await api<KasseData>("/api/kasse");
+    if (res.ok) setData(res.data);
+    else setMessage({ tone: "error", text: res.error });
   }, []);
 
   useEffect(() => {
@@ -40,29 +41,46 @@ export function KasseView({ initial }: { initial?: KasseData }) {
     if (!initial) void load();
   }, [initial, load]);
 
-  if (!data) return <p className={styles.loading}>Kasse wird geöffnet …</p>;
+  if (!data) {
+    if (!message) return <p className={styles.loading}>Kasse wird geöffnet …</p>;
+    return (
+      <div className={styles.page}>
+        <Notice tone="error">{message.text}</Notice>
+        <PixelButton
+          onClick={() => {
+            setMessage(null);
+            void load();
+          }}
+        >
+          Noch einmal
+        </PixelButton>
+      </div>
+    );
+  }
 
   const ov = data.overview;
   const nameOf = (uuid: string | null) => ov?.members.find((m) => m.uuid === uuid)?.name ?? "?";
 
   async function setMapping(uuid: string) {
-    await fetch("/api/kasse/mapping", {
+    const res = await api("/api/kasse/mapping", {
       method: "PATCH",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ tricountMemberUuid: uuid || null }),
+      body: { tricountMemberUuid: uuid || null },
     });
+    if (!res.ok) return setMessage({ tone: "error", text: res.error });
     setData((d) => (d ? { ...d, myTricountUuid: uuid || null } : d));
   }
 
   async function retry() {
     setBusy(true);
-    const res = await fetch("/api/kasse/retry", { method: "POST" });
-    const body = await res.json().catch(() => ({}));
-    setBusy(false);
-    setMessage({
-      tone: "info",
-      text: `${body.synced ?? 0} von ${body.tried ?? 0} Ausgaben gesendet.`,
+    const res = await api<{ tried: number; synced: number }>("/api/kasse/retry", {
+      method: "POST",
     });
+    setBusy(false);
+    setMessage(
+      res.ok
+        ? { tone: "info", text: `${res.data.synced} von ${res.data.tried} Ausgaben gesendet.` }
+        : { tone: "error", text: res.error },
+    );
     void load();
   }
 
@@ -189,24 +207,26 @@ function NewExpense({
     }
     setError(null);
     setBusy(true);
-    const res = await fetch("/api/kasse/expenses", {
+    const res = await api("/api/kasse/expenses", {
       method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ title: title.trim(), amountEur: total, paidByUuid: payer, split }),
+      body: { title: title.trim(), amountEur: total, paidByUuid: payer, split },
     });
-    const body = await res.json().catch(() => ({}));
     setBusy(false);
-    if (res.status === 201) {
+    if (res.ok) {
+      // also when only queued (202): the expense is saved, a second tap must not add it again
       setTitle("");
       setAmount("");
+      setCustom({});
+    }
+    if (res.status === 201) {
       onDone("Ausgabe ist im Tricount.", true);
     } else if (res.status === 202) {
       onDone(
-        "Tricount war nicht erreichbar – die Ausgabe ist gespeichert und wird später gesendet.",
+        "Tricount war nicht erreichbar. Die Ausgabe ist gespeichert – tippe später auf „Erneut senden“.",
         false,
       );
     } else {
-      setError(body.error ?? "Speichern hat nicht geklappt.");
+      setError(res.error);
     }
   }
 

@@ -77,11 +77,11 @@
 ## Phase 2 – Datenbank, Login & Kartensuche
 
 - [x] Drizzle-Schema nach Spec 4.5 (`lib/db/schema.ts`) und Migration `drizzle/0000_init.sql` erzeugt
-- [ ] Migration auf Supabase anwenden (`npm run db:migrate`) *(wartet auf gültige `DATABASE_URL`)*
+- [x] Migration auf Supabase anwenden (`npm run db:migrate`) (22.12.2026, `0000`–`0006`; `0006` gibt dem Server-Zugang die Rechte, die neue Supabase-Projekte nicht mehr automatisch vergeben)
 - [x] Row Level Security (`drizzle/0001_rls.sql`): alles nur für eingeloggte Mitglieder (`is_member()`), nichts für `anon`, `tricount_connection` nur Service-Rolle, Preis-Snapshots nur lesbar
-- [ ] Test: ohne Login keine Tabelle lesbar/schreibbar (`npm run check:rls`) *(Skript fertig, läuft nach der Migration)*
+- [x] Test: ohne Login keine Tabelle lesbar/schreibbar (`npm run check:rls`) (gegen die echte Datenbank geprüft)
 - [x] Supabase Auth: E-Mail + Passwort, Registrierung abgeschaltet (geprüft)
-- [ ] 3 Konten im Dashboard anlegen, `members` befüllen (`npm run setup:members`) *(wartet auf Konten)*
+- [ ] 3 Konten im Dashboard anlegen, `members` befüllen (`npm run setup:members`) *(1 von 3 freigeschaltet; nach dem Anlegen der übrigen erneut ausführen)*
 - [x] Login-Seite im B/W-Stil (E-Mail bleibt nach Fehlversuch stehen), „Passwort vergessen“ (Link per Mail, `/auth/callback`), Passwort ändern, Abmelden
 - [x] `proxy.ts`: jede Seite → `/login?next=…`, API → 401 (lokal geprüft); Server-Routen prüfen zusätzlich `members` (`requireMemberApi`), Nicht-Mitglieder → `/kein-zugriff`
 - [x] `robots.txt` + `noindex`
@@ -212,6 +212,7 @@
 - [ ] Lighthouse ≥ 90 auf der Live-Seite *(nach Freischaltung messen)*
 - [ ] Test auf echten Geräten: iPhone (Safari) und Android (Chrome)
 - [x] Anleitung im README für die zwei Freunde
+- [x] Code-Durchsicht aller Phasen (22.12.2026): Fehler in Erkennung (japanische Karten), Serien-Scan, Tricount-Warteschlange, Set-Fortschritt, Wertverlauf und Login-Weiterleitung behoben; Migration `0005`, Sicherheits-Header, CI auch für `dev`, E2E-Abläufe mit simulierten Server-Antworten
 
 ---
 

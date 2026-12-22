@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireMemberApi } from "@/lib/auth/member";
+import { countCaught } from "@/lib/collection/setProgress";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { tricountHealthy } from "@/lib/tricount/service";
 
@@ -37,10 +38,15 @@ export async function GET() {
   if (card?.set_total) {
     const { data } = await ctx.supabase
       .from("collection_items")
-      .select("card_id")
+      .select("card:cards(local_id)")
       .eq("card_lang", card.lang)
-      .like("card_id", `${card.set_id}-%`);
-    battery = Math.min(1, new Set((data ?? []).map((r) => r.card_id)).size / card.set_total);
+      .like("card_id", `${card.set_id}-%`)
+      .returns<{ card: { local_id: string } }[]>();
+    const { regular } = countCaught(
+      (data ?? []).map((r) => r.card.local_id),
+      card.set_total,
+    );
+    battery = Math.min(1, regular / card.set_total);
   }
   return NextResponse.json({
     lamps: {

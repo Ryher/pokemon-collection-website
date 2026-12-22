@@ -52,6 +52,8 @@ export async function sendExpense(
   const amountCents = toCents(row.amount_eur);
   try {
     const entryId = await pushExpense(admin, {
+      uuid: row.id,
+      createdAt: new Date(row.created_at),
       title: row.title,
       amountCents,
       payerUuid: row.paid_by_member_uuid,
@@ -73,6 +75,57 @@ export async function sendExpense(
       error: e instanceof Error ? e.message : String(e),
     };
   }
+}
+
+/** A "pending" expense older than this was interrupted (crash, closed function). */
+const STALE_PENDING_MS = 2 * 60_000;
+
+/**
+ * Resends everything that did not reach Tricount. Each row is claimed first (failed -> pending in
+ * one statement), so two people tapping "Erneut senden" at once cannot send it twice.
+ */
+export async function resendExpenses(supabase: SupabaseClient, admin: SupabaseClient) {
+  const stale = new Date(Date.now() - STALE_PENDING_MS).toISOString();
+  const { error } = await supabase
+    .from("expenses")
+    .update({ sync_status: "failed" })
+    .eq("sync_status", "pending")
+    .lt("created_at", stale);
+  if (error) throw error;
+
+  const { data: open, error: openError } = await supabase
+    .from("expenses")
+    .select("id")
+    .eq("sync_status", "failed")
+    .order("created_at");
+  if (openError) throw openError;
+
+  let tried = 0;
+  let synced = 0;
+  for (const { id } of (open ?? []) as { id: string }[]) {
+    const { data: row } = await supabase
+      .from("expenses")
+      .update({ sync_status: "pending" })
+      .eq("id", id)
+      .eq("sync_status", "failed")
+      .select("*")
+      .maybeSingle<ExpenseRow>();
+    if (!row) continue; // someone else is sending it
+    tried++;
+    if ((await sendExpense(supabase, admin, row)).synced) synced++;
+  }
+  return { tried, synced };
+}
+
+/** Expenses that have not reached Tricount yet, oldest first. */
+export async function listQueuedExpenses(supabase: SupabaseClient): Promise<ExpenseRow[]> {
+  const { data, error } = await supabase
+    .from("expenses")
+    .select("*")
+    .neq("sync_status", "synced")
+    .order("created_at");
+  if (error) throw error;
+  return (data ?? []) as ExpenseRow[];
 }
 
 export async function listExpenses(supabase: SupabaseClient, limit = 20): Promise<ExpenseRow[]> {
