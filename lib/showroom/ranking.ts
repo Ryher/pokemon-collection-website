@@ -11,6 +11,7 @@ export interface RankableEntry {
     setName: string;
     number: string;
     imageUrl: string | null;
+    types?: string[] | null;
   };
 }
 
@@ -24,6 +25,8 @@ export interface FameEntry {
   setName: string;
   number: string;
   imageUrl: string | null;
+  /** Energy types; missing in entries stored before 2026-12-23 */
+  types?: string[] | null;
   valueEur: number;
 }
 
@@ -51,6 +54,7 @@ export function topTen(entries: RankableEntry[]): FameEntry[] {
       setName: e.card.setName,
       number: e.card.number,
       imageUrl: e.card.imageUrl,
+      types: e.card.types ?? null,
       valueEur: Math.round(e.valueEur * 100) / 100,
     }));
 }

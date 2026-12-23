@@ -3,9 +3,9 @@ import { ICON_COLORS, ICON_SIZE, PIXEL_GLYPHS, PIXEL_ICONS, toRuns } from "./pix
 
 describe("PIXEL_ICONS", () => {
   for (const [name, rows] of Object.entries(PIXEL_ICONS)) {
-    it(`${name} is ${ICON_SIZE}×${ICON_SIZE}, single-colored and has a color`, () => {
+    it(`${name} is ${ICON_SIZE}×${ICON_SIZE}, uses only known tones and has a color`, () => {
       expect(rows).toHaveLength(ICON_SIZE);
-      for (const row of rows) expect(row).toMatch(new RegExp(`^[.x]{${ICON_SIZE}}$`));
+      for (const row of rows) expect(row).toMatch(new RegExp(`^[.xok]{${ICON_SIZE}}$`));
       expect(ICON_COLORS).toHaveProperty(name);
     });
   }

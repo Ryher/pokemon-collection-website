@@ -7,6 +7,16 @@ import type { SetProgress } from "@/lib/collection/setProgress";
 
 const img = (set: string, n: string) => `https://assets.tcgdex.net/de/sv/${set}/${n}`;
 
+/** Energy types as printed (all others: Feuer). */
+const TYPES: Record<string, string> = {
+  "Mew-ex": "Psycho",
+  "UHaFnir-ex": "Drache",
+  Delfinator: "Wasser",
+  Schligdri: "Wasser",
+  Raichu: "Elektro",
+  Hoppspross: "Pflanze",
+};
+
 function entry(
   id: string,
   set: string,
@@ -42,7 +52,7 @@ function entry(
       localId,
       number: `${localId}/${String(total).padStart(3, "0")}`,
       rarity: "Selten, Illustration",
-      types: ["Feuer"],
+      types: [TYPES[name] ?? "Feuer"],
       hp: 90,
       thumbUrl: `${img(set, localId)}/low.webp`,
       imageUrl: `${img(set, localId)}/high.webp`,
@@ -93,3 +103,17 @@ export const FIXTURE_SETS: SetProgress[] = [
     seen: 0,
   },
 ];
+
+/** Big invented collection for the performance check (plan.md phase 4: more than 500 cards). */
+export function manyEntries(count: number): CollectionEntry[] {
+  return Array.from({ length: count }, (_, i) => {
+    const base = FIXTURE_ENTRIES[i % FIXTURE_ENTRIES.length];
+    return {
+      ...base,
+      id: `00000000-0000-4000-9000-${String(i).padStart(12, "0")}`,
+      quantity: 1 + (i % 3),
+      valueEur: i % 11 === 0 ? null : ((i * 37) % 5000) / 100,
+      card: { ...base.card, name: `${base.card.name} ${i + 1}` },
+    };
+  });
+}

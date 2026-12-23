@@ -23,6 +23,12 @@ describe("topTen", () => {
     expect(top.map((t) => t.cardId)).not.toContain("a");
   });
 
+  it("keeps the types for the backdrop", () => {
+    const fire = e("a", 5);
+    fire.card.types = ["Feuer"];
+    expect(topTen([fire, e("b", 3)]).map((t) => t.types)).toEqual([["Feuer"], null]);
+  });
+
   it("lists a card once per variant", () => {
     const top = topTen([e("a", 5), e("a", 5), e("a", 7, "reverse")]);
     expect(top.map((t) => `${t.cardId}/${t.variant}`)).toEqual(["a/reverse", "a/normal"]);

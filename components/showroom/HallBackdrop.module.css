@@ -2,8 +2,27 @@
   position: absolute;
   inset: 0;
   z-index: -1;
+  container-type: size;
+  overflow: hidden;
+}
+
+.backdrop svg {
+  display: block;
   width: 100%;
   height: 100%;
+}
+
+.backdrop .tall {
+  display: none;
+}
+
+@container (max-aspect-ratio: 1 / 1) {
+  .backdrop .wide {
+    display: none;
+  }
+  .backdrop .tall {
+    display: block;
+  }
 }
 
 .streaks {
@@ -16,9 +35,7 @@
   }
 }
 
-.discs circle {
-  transform-box: fill-box;
-  transform-origin: center;
+.motif {
   animation: grow 600ms var(--ease-snap) both;
 }
 
@@ -26,6 +43,41 @@
   from {
     transform: scale(0);
   }
+}
+
+.fire .motif {
+  animation-name: rise;
+}
+
+.lightning .motif {
+  animation: strike 420ms steps(4) both;
+}
+
+.colorless .motif {
+  animation-name: blow;
+}
+
+/* the motifs are drawn with a radius of about 1 */
+@keyframes rise {
+  from {
+    transform: translateY(5px);
+  }
+}
+
+@keyframes strike {
+  from {
+    transform: translate(1px, -6px);
+  }
+}
+
+@keyframes blow {
+  from {
+    transform: translateX(-8px);
+  }
+}
+
+.gap {
+  fill: var(--hall-black);
 }
 
 .a {

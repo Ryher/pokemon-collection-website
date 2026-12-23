@@ -68,6 +68,26 @@ export async function listHallOfFame(supabase: SupabaseClient): Promise<HallOfFa
   return (data ?? []) as HallOfFameRecord[];
 }
 
+/** Older entries were stored without the types: take them from the cards (for the backdrop). */
+async function withTypes(supabase: SupabaseClient, entries: FameEntry[]): Promise<FameEntry[]> {
+  const missing = entries.filter((e) => e.types === undefined).map((e) => e.cardId);
+  if (missing.length === 0) return entries;
+  const { data, error } = await supabase
+    .from("cards")
+    .select("lang, id, types")
+    .in("id", missing)
+    .returns<{ lang: string; id: string; types: string[] | null }[]>();
+  if (error) {
+    // only the picture depends on it
+    console.error("hall of fame types failed", error);
+    return entries;
+  }
+  const types = new Map(data.map((c) => [`${c.lang}:${c.id}`, c.types]));
+  return entries.map((e) =>
+    e.types === undefined ? { ...e, types: types.get(`${e.cardLang}:${e.cardId}`) ?? null } : e,
+  );
+}
+
 export async function getHallOfFame(supabase: SupabaseClient, id: string) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const { data, error } = await supabase
@@ -82,5 +102,5 @@ export async function getHallOfFame(supabase: SupabaseClient, id: string) {
     .from("hall_of_fame")
     .select("id", { count: "exact", head: true })
     .lte("created_at", data.created_at);
-  return { ...data, number: count ?? 1 };
+  return { ...data, entries: await withTypes(supabase, data.entries), number: count ?? 1 };
 }

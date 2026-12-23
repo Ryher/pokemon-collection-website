@@ -21,20 +21,20 @@ Eine Web-App (mobil zuerst, läuft auch am Desktop), mit der **drei Freunde** ih
 
 ### 2.1 Hauptmenü (Startbildschirm)
 
-Wie Screenshot 1: 2×3 Kacheln auf weißem Kästchenraster, darüber eine schwarze Statusleiste.
+Wie Screenshot 1: 2×3 Kacheln auf grauem Kästchenraster, darüber eine schwarze Statusleiste.
 
 | Kachel | Icon (eigenes Pixel-Icon) | Ziel |
 |---|---|---|
-| **SCANNER** | Pokéball-ähnlicher Kreis mit Kamera-Linse | Kamera öffnen, Karte scannen |
-| **POKÉDEX** | rotes Handheld-Gerät | Die gemeinsame Sammlung |
-| **SHOWROOM** | goldener Pokal | Ruhmeshalle der Top 10 |
-| **TRAINER** | orangefarbener Ausweis | Team-Pass, Orden, Statistik |
-| **KASSE** | grüne Geldbörse | Tricount: Ausgaben und Salden |
-| **OPTIONEN** | grünes Gerät mit Schiebern | Einstellungen |
+| **SCANNER** | Kamera mit großem Objektiv | Kamera öffnen, Karte scannen |
+| **POKÉDEX** | rotes Handheld-Gerät mit Bildschirm und Linse | Die gemeinsame Sammlung |
+| **SHOWROOM** | blauer Pokal | Ruhmeshalle der Top 10 |
+| **TRAINER** | gelber Ausweis mit Porträt | Team-Pass, Orden, Statistik |
+| **KASSE** | violette Geldbörse mit Scheinen | Tricount: Ausgaben und Salden |
+| **OPTIONS** | grüne, aufgeklappte Handheld-Konsole | Einstellungen |
 
 **Statusleiste** (oben, schwarz): Uhrzeit links; in der Mitte drei Lämpchen `■ TCG  ■ SYNC  ■ TRICOUNT`, die leuchten, wenn der jeweilige Dienst erreichbar ist (wie `IR / ONLINE / WIRELESS`); rechts ein Batterie-Icon, das den Set-Fortschritt des zuletzt bearbeiteten Sets als Füllstand zeigt.
 
-Bedienung: Touch/Klick sowie Pfeiltasten + Enter/Escape. Die ausgewählte Kachel ist cyan mit hellblauem Rahmen.
+Bedienung: Touch/Klick sowie Pfeiltasten + Enter/Escape. Die ausgewählte Kachel ist blau mit hellblauem Rahmen.
 
 ### 2.2 Scanner – Karte scannen & importieren
 
@@ -82,8 +82,9 @@ Bedienung: Touch/Klick sowie Pfeiltasten + Enter/Escape. Die ausgewählte Kachel
 
 Inszenierung wie die **Ruhmeshalle nach dem Sieg über die Top Vier und den Champ**:
 
-- Dunkle Bühne mit Lichtkegel; die **10 wertvollsten Karten** (nach aktuellem Marktwert) werden einzeln präsentiert.
-- **Reihenfolge:** Platz 10 → Platz 1. Jede Karte fährt in den Lichtkegel, dreht sich mit Holo-Glanz und zeigt eine Textbox mit Name, Set und Wert.
+- Schwarze Bühne mit blauen Formen; die **10 wertvollsten Karten** (nach aktuellem Marktwert) werden einzeln präsentiert.
+- **Reihenfolge:** Platz 10 → Platz 1. Jede Karte fährt ein, dreht sich mit Holo-Glanz und zeigt eine Textbox mit Name, Set und Wert.
+- **Hintergrund nach Typ der Karte**, immer in denselben Blautönen: Pflanze = Blätter, Feuer = Flammen, Wasser = Blasen, Elektro = Blitze, Psycho = Ringe, Kampf = Einschläge, Unlicht = Mondsicheln, Metall = Sechskantmuttern, Drache = Zacken, Fee = Funkeln, Farblos und Karten ohne Typ (Trainer, Energie) = Windböen. Es zählt der erste Energietyp auf der Karte; das Gruppenbild behält den Hintergrund des Champs.
 - **Platz 1 = „CHAMP“:** eigener Auftritt mit Konfetti/Funkeln und goldenem Rahmen.
 - Zum Schluss das **Gruppenbild**: alle 10 Karten nebeneinander, darunter Datum und Gesamtwert („Ruhmeshallen-Eintrag Nr. X“).
 - **Steuerung:** automatisch durchlaufen (4 s je Karte), manuell mit Pfeilen/Wischen, Pause. Am Handy reagiert der Holo-Effekt auf die Neigung (Gyroskop, mit Fallback auf Maus/Touch).
@@ -114,7 +115,7 @@ Wie Screenshot 3 als hellblauer Pass, aber für euer **Team**:
 - Umdrehen (↔-Button) → Rückseite mit **Orden** (Erfolge), z. B.: erste Karte, 100 Karten, erstes komplettes Set, Karte über 100 €, 10 Illustration Rares, 50 Scans an einem Tag
 - **Statistikseite:** Sammlungswert über Zeit (Liniendiagramm), Verteilung nach Typ/Set/Seltenheit, Gewinner/Verlierer der Woche.
 
-### 2.7 Optionen
+### 2.7 Optionen (im Menü „OPTIONS“ wie im Vorbild)
 
 Tricount-Verbindung (Teilen-Link, Zuordnung der Mitglieder), Teamname, eigener Anzeigename und Avatar, Passwort ändern, Textgeschwindigkeit der Textboxen, Animationen reduzieren, JSON-Export der Sammlung (als Backup), Abmelden.
 
@@ -136,7 +137,7 @@ Eigene Oberfläche, die den Bildschirmen von Pokémon Schwarz/Weiß 2 **so nah w
 | Login, Profil | Startbildschirm | dunkle Zeilen, großer Ball links, „Spielstand“-Feld, Balken-Knopf mit weißer Linie (aktiv türkis) |
 | Pokédex, Sets | Pokédex | rotes Raster, schwarzer Kopf mit gelber Stufenlinie, Zähler auf Hellgrau, schwarze schräge Zeilen mit gelber Klammer, Auswahl braun mit gelber Schrift; Öffnungsanimation mit Ball |
 | Karte (Detail, Dialog) | Pokémon-Info | blauer Titelstreifen, dunkelblaue Beschriftungen, Werte auf liniertem Papier |
-| Showroom | Ruhmeshalle | schwarze Bühne, blaue Zacken und Kreise im Wechsel, Titel und Name zwischen doppelten blauen Linien |
+| Showroom | Ruhmeshalle | schwarze Bühne, blaue Formen passend zum Typ der Karte (2.4), Titel und Name zwischen doppelten blauen Linien |
 | Team-Pass | Trainerpass | kräftiges Blau, schwarzer Rahmen, gelbe Marken, Ring-Emblem, Knopf mit Doppelpfeil |
 | Kasse | Beutel | blaues Sternmuster, Einträge als Item-Balken mit Ball-Kappe |
 | Optionen | Optionen | schwarz mit grünen Pluszeichen, türkis umrandete Zeilen, alle Möglichkeiten nebeneinander |
@@ -170,7 +171,7 @@ Menü-Icons in Kachel-Reihenfolge: Pfirsich, Rot, Blau, Gelb, Violett, Grün. Wo
 - **Kacheln:** Reiter-Ecke oben links, 45°-Schräge, die als Diagonale in der Kachel weiterläuft.
 - **Knöpfe:** Sechseck mit heller Linie; auf dem Startbildschirm breite Balken.
 - **Fußleiste:** Titel links, rechts rotes Kreuz (Hauptmenü, auf Unterseiten) und blauer Pfeil (zurück).
-- **Pixelgrafik:** Menü-Icons auf 32er-Raster, Avatare und Symbole auf kleinem Raster, harte Schatten.
+- **Pixelgrafik:** Menü-Icons auf 36er-Raster (helle Linie, Halbton an den Treppenstufen, dunkler Körper, dicke Kante rechts und unten), Avatare auf 20er-Raster, Symbole klein, harte Schatten. Browser- und Homescreen-Symbol: die Kamera auf Blau.
 - **Textboxen** für Dialoge: Text erscheint Zeichen für Zeichen (abschaltbar), ▼-Pfeil wippt zum Weiterklicken.
 
 ### 3.4 Animation

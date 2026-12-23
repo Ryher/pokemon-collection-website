@@ -7,12 +7,12 @@ import {
 } from "@/components/options/OptionsForms";
 import { Screen } from "@/components/ui/Screen";
 
-export const metadata: Metadata = { title: "Optionen (Vorschau) · PokéScan" };
+export const metadata: Metadata = { title: "Options (Vorschau) · PokéScan" };
 
 /** Dev-only preview of the options rows and fields. */
 export default function OptionsPreview() {
   return (
-    <Screen title="Optionen" backHref="/styleguide" variant="options">
+    <Screen title="Options" backHref="/styleguide" variant="options">
       <div className={styles.page}>
         <section className={styles.section}>
           <h2 className={styles.title}>Dieses Gerät</h2>

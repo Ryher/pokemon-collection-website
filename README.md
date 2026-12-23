@@ -15,7 +15,7 @@ Privates, nicht-kommerzielles Fanprojekt – keine Verbindung zu Nintendo, Creat
 4. **Showroom** – die Ruhmeshalle eurer 10 wertvollsten Karten. Am Handy reagiert der Holo-Glanz aufs Neigen.
 5. **Trainer** – euer Team-Pass mit Orden und Statistik.
 6. **Kasse** – euer Tricount: Salden ansehen und gemeinsame Käufe direkt eintragen.
-7. **Optionen** – Name/Avatar, Passwort, Textgeschwindigkeit, Animationen, Teamname, JSON-Backup, Abmelden.
+7. **Options** – Name/Avatar, Passwort, Textgeschwindigkeit, Animationen, Teamname, JSON-Backup, Abmelden.
 
 Preise kommen täglich von Cardmarket (über TCGdex). Karten ohne Preis zeigen „—“.
 

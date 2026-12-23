@@ -30,6 +30,38 @@ test("Pokédex filters live in the URL", async ({ page }) => {
   await expect(page.locator("article h3")).toHaveCount(2);
 });
 
+test("600 cards can be searched and sorted", async ({ page }) => {
+  await page.goto("/styleguide/pokedex/viele");
+  await page.waitForLoadState("networkidle");
+  const names = page.locator("article h3");
+  await expect(names).toHaveCount(600);
+  await page.getByLabel("Suchen").fill("raichu");
+  await expect(page.getByText(/^75 Treffer/)).toBeVisible();
+  await expect(names).toHaveCount(75);
+  await page.getByLabel("Suchen").fill("");
+  await expect(names).toHaveCount(600);
+  await page.getByLabel("Sortieren").selectOption("name");
+  await expect(names.first()).toContainText("Delfinator");
+});
+
+test("the hall of fame shows the picture of the card type", async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto("/styleguide/showroom");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "Pause" }).click();
+  await page.getByRole("button", { name: "Von vorn" }).click();
+  const picture = page.locator("[data-kind]");
+  // Hoppspross, Raichu, Schligdri, Delfinator, UHaFnir, Glutexo, Mew, group photo of the champ
+  const kinds = "grass lightning water water dragon fire psychic psychic".split(" ");
+  for (const kind of kinds) {
+    // exactly one: the picture of the card before must be gone
+    await expect(picture).toHaveCount(1);
+    await expect(picture).toHaveAttribute("data-kind", kind);
+    await page.keyboard.press("ArrowRight");
+  }
+  expect(errors).toEqual([]);
+});
+
 test("showroom steps with the keyboard to the champ", async ({ page }) => {
   await page.goto("/styleguide/showroom");
   await page.waitForLoadState("networkidle");

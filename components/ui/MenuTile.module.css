@@ -82,8 +82,9 @@
 .icon {
   position: absolute;
   top: 50%;
-  left: -6cqh;
-  width: min(84cqh, 35cqw);
+  left: -7cqh;
+  /* whole or half CSS pixels per icon pixel keep the drawing even */
+  width: round(min(90cqh, 37cqw), 18px);
   height: auto;
   translate: 0 -48%;
 }
@@ -112,6 +113,7 @@
 }
 
 .selected .inner {
+  --icon-body: var(--select-2);
   background: var(--select-border);
 }
 

@@ -11,12 +11,13 @@ import {
 /** Crisp SVG rects from a pixel map. Decorative: label the parent instead. */
 function PixelMap({
   rows,
-  color,
+  colors,
   height,
   className,
 }: {
   rows: readonly string[];
-  color: string;
+  /** CSS color per character of the map */
+  colors: Record<string, string>;
   height: number;
   className?: string;
 }) {
@@ -39,34 +40,45 @@ function PixelMap({
           y={r.y}
           width={r.width}
           height={1}
-          fill={r.color === "k" ? "var(--glyph-line)" : color}
+          fill={colors[r.color]}
         />
       ))}
     </svg>
   );
 }
 
-/** Menu icon (32×32 line drawing). `size` in CSS px; multiples of 32 are the crispest. */
+/** Menu icon (36×36 line drawing). `size` in CSS px; multiples of 36 are the crispest. */
 export function PixelIcon({
   name,
-  size = 64,
+  size = 72,
   className,
 }: {
   name: PixelIconName;
   size?: number;
   className?: string;
 }) {
+  const color = ICON_COLORS[name];
   return (
     <PixelMap
       rows={PIXEL_ICONS[name]}
-      color={ICON_COLORS[name]}
+      colors={{
+        x: color,
+        o: `color-mix(in srgb, ${color} 50%, var(--icon-body))`,
+        k: "var(--icon-body)",
+      }}
       height={size}
       className={className}
     />
   );
 }
 
-/** Symbol for the bars (cross, back arrow). */
+/** Symbol for bars and buttons (cross, arrows, star …). */
 export function PixelGlyph({ name, size = 24 }: { name: PixelGlyphName; size?: number }) {
-  return <PixelMap rows={PIXEL_GLYPHS[name]} color={GLYPH_COLORS[name]} height={size} />;
+  return (
+    <PixelMap
+      rows={PIXEL_GLYPHS[name]}
+      colors={{ x: GLYPH_COLORS[name], k: "var(--glyph-line)" }}
+      height={size}
+    />
+  );
 }

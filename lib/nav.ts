@@ -52,7 +52,7 @@ export const MENU: readonly MenuItem[] = [
   },
   {
     key: "optionen",
-    label: "Optionen",
+    label: "Options",
     href: "/optionen",
     phase: 9,
     intro: "Einstellungen folgen in einer späteren Phase.",

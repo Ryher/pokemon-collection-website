@@ -27,7 +27,7 @@ export function AuthScreen({
         <div className={styles.panel}>
           <div className={styles.card}>
             <div className={styles.heading}>
-              <PixelIcon name={icon} size={64} />
+              <PixelIcon name={icon} size={72} />
               <div>
                 <PixelText as="h1" size="l">
                   {title}

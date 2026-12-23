@@ -148,6 +148,7 @@
   --box-border-inner: #a5a5ad;
 
   /* Icon colors (menu line icons, avatars, medals) */
+  --icon-body: #191919;
   --icon-peach: #ffceb5;
   --icon-crimson: #ff314a;
   --icon-sky: #08adff;
@@ -169,6 +170,7 @@
   --icon-blue: #3890f8;
   --icon-blue-dark: #1c58b0;
   --icon-skin: #f8c8a0;
+  --icon-skin-dark: #d08860;
   --icon-hair: #6a4020;
   --icon-white: #f8f8f8;
 

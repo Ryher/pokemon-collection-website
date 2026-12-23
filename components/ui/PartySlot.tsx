@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- card images come from TCGdex, sized by CSS */
+import { PixelGlyph } from "@/components/icons/PixelIcon";
 import { formatEur, formatPercent, trendBar } from "@/lib/format";
 import styles from "./PartySlot.module.css";
 
@@ -7,8 +8,8 @@ interface PartySlotProps {
   /** Card number as printed, e.g. "110/091" */
   number: string;
   imageUrl?: string;
-  /** Short marker of the print, e.g. "★" (holo), "◆" (reverse holo) */
-  rarity?: string;
+  /** Marker of the print: star = holo, diamond = reverse holo */
+  rarity?: "star" | "diamond";
   rarityLabel?: string;
   valueEur: number | null;
   /** 30-day price change in percent (drives the "HP bar") */
@@ -55,7 +56,7 @@ export function PartySlot({
           <span className={styles.nameText}>{name}</span>
           {rarity && (
             <span className={styles.rarity} title={rarityLabel} role="img" aria-label={rarityLabel}>
-              {rarity}
+              <PixelGlyph name={rarity} size={rarity === "star" ? 15 : 13} />
             </span>
           )}
         </h3>

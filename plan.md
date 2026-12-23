@@ -93,7 +93,8 @@
 - [x] Duplikat-Prüfung (gleiche Karte + Variante + Zustand → Rückfrage „Anzahl erhöhen?“, eindeutiger DB-Index)
 - [x] Unit-Tests: Suchabfrage, Eingabe-Validierung, Varianten, Login-Pfade/Open-Redirect-Schutz
 - [ ] Ende-zu-Ende-Test mit echtem Konto: Login → suchen → hinzufügen → bearbeiten → löschen *(nach Migration + Konten)*
-- [ ] Vercel: Umgebungsvariablen setzen, Supabase-Auth-URLs (Site URL + Redirect URLs) eintragen, dann Branch `phase-2` nach `main` übernehmen
+- [x] Vercel: Umgebungsvariablen gesetzt, `main` ist live, Login funktioniert (23.12.2026)
+- [ ] Supabase-Auth-URLs prüfen (Site URL + Redirect URLs), sonst führt „Passwort vergessen“ ins Leere *(manuell: Supabase → Authentication → URL Configuration)*
 
 **Fertig, wenn:** Alle drei können sich einloggen, eine Karte suchen, mit Preis sehen, hinzufügen, bearbeiten und löschen, und ohne Login ist weder eine Seite noch eine API-Route noch die Datenbank erreichbar.
 
@@ -118,7 +119,7 @@
   - [x] Sammelliste mit Status (sicher / unsicher / nicht erkannt), Kandidat wählen, Variante, Entfernen
   - [x] Gemeinsame Felder (Zustand, Kaufpreis gesamt → pro Karte aufgeteilt); „Alle hinzufügen“ in einer Transaktion (DB-Funktion `add_collection_items`, Duplikate werden addiert – PGlite-Test)
   - [x] Zusammenfassung (Anzahl, Gesamtwert); Warteschlange in `localStorage` (ohne Fotos)
-  - [ ] Ausgabe-Verknüpfung im Serien-Scan *(kommt mit Phase 8)*
+  - [x] Ausgabe-Verknüpfung im Serien-Scan (mit Phase 8 umgesetzt)
 - [x] Tests: Parser, Matching, Auflösung, Warteschlange (Fixtures aus den Spikes)
 - [x] Rückmeldungen aus dem ersten Test (23.12.2026): Foto bleibt beim Einzel-Scan stehen, Status OCR/Claude sichtbar, Ersatzbilder (englisch, eigenes Foto), Licht-Knopf nur blau/nicht blau
 - [ ] Eigenes Foto dauerhaft als Kartenbild, nur ohne offizielles Bild (Migration `0007`, Spec D11) *(live; Test mit echter Karte offen)*
@@ -137,6 +138,7 @@
 - [x] Detailseite `/pokedex/[id]`: großes Bild mit Holo-Effekt (`HoloCard`), Metadaten, Exemplare, Kaufpreis vs. Wert
 - [x] Wunschliste („Gesehen“): im Kartendialog merken/entfernen (`/api/wishlist`), Hinweis „Schon da: n×“
 - [x] Set-Übersicht `/pokedex/sets` (Gefangen x / y, Gesehen) und Set-Detail mit Lückenansicht; Tippen auf eine Karte öffnet den Dialog zum Hinzufügen/Merken
+- [x] 600 Testkarten (`/styleguide/pokedex/viele`, 23.12.2026): scrollt am PC in Handybreite mit 60 Bildern/s, Suche und Sortierung stimmen (E2E-Test); die Liste wird beim Tippen nachrangig gezeichnet
 - [ ] Mit echten Daten prüfen *(braucht Datenbank; Darstellung mit Beispieldaten unter `/styleguide/pokedex` geprüft)*
 
 **Fertig, wenn:** Eine Sammlung mit über 500 Testkarten flüssig scrollt, sich korrekt filtern und sortieren lässt.
@@ -214,6 +216,8 @@
 - [ ] Lighthouse ≥ 90 auf der Live-Seite *(nach Freischaltung messen)*
 - [ ] Test auf echten Geräten: iPhone (Safari) und Android (Chrome)
 - [x] Neugestaltung nach den Referenz-Screenshots (23.12.2026): gemessene Farbpalette, Schrift Handjet, neue Umriss-Icons, Menükacheln, sechseckige Knöpfe, Hintergründe je Bereich, Öffnungsanimation des Pokédex, Optionen als Zeilen; Vorschauen `/styleguide/menu`, `/karte`, `/optionen`
+- [x] Icons neu gezeichnet (23.12.2026): sechs Menü-Icons, Avatare, Pfeile/Sterne, Browser- und Homescreen-Symbol; Menüpunkt heißt „Options“ mit Handheld-Konsole
+- [x] Showroom-Hintergrund nach Typ der Karte (elf Motive, eigene Anordnung fürs Handy; ältere Einträge der Historie holen den Typ aus der Kartentabelle)
 - [x] Anleitung im README für die zwei Freunde
 - [x] Code-Durchsicht aller Phasen (22.12.2026): Fehler in Erkennung (japanische Karten), Serien-Scan, Tricount-Warteschlange, Set-Fortschritt, Wertverlauf und Login-Weiterleitung behoben; Migration `0005`, Sicherheits-Header, CI auch für `dev`, E2E-Abläufe mit simulierten Server-Antworten
 

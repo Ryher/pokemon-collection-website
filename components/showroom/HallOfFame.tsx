@@ -2,10 +2,12 @@
 
 /* eslint-disable @next/next/no-img-element -- TCGdex card images */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { PixelGlyph } from "@/components/icons/PixelIcon";
 import { PixelButton } from "@/components/ui/forms";
 import { HoloCard } from "@/components/ui/HoloCard";
 import { TextBox } from "@/components/ui/TextBox";
 import { formatEur } from "@/lib/format";
+import { hallKind } from "@/lib/showroom/hallKind";
 import { showOrder, totalValue, type FameEntry } from "@/lib/showroom/ranking";
 import { HallBackdrop } from "./HallBackdrop";
 import styles from "./showroom.module.css";
@@ -16,8 +18,8 @@ const CHAMP_MS = 6500;
 type OrientationPermission = { requestPermission?: () => Promise<"granted" | "denied"> };
 
 /**
- * Hall of fame sequence (Spec 2.4): place 10 → 2 in front of blue streaks and discs, the champ with confetti,
- * then the group photo. Auto-play, arrows/swipe, pause; tilt on phones.
+ * Hall of fame sequence (Spec 2.4): place 10 → 2 in front of blue shapes of its type, the
+ * champ with confetti, then the group photo. Auto-play, arrows/swipe, pause; tilt on phones.
  */
 export function HallOfFame({
   entries,
@@ -91,7 +93,7 @@ export function HallOfFame({
   if (order.length === 0) {
     return (
       <div className={styles.stage}>
-        <HallBackdrop kind="streaks" />
+        <HallBackdrop kind="dragon" />
         <div className={styles.banner}>
           <span>Die Ruhmeshalle!</span>
         </div>
@@ -117,7 +119,8 @@ export function HallOfFame({
         if (Math.abs(dx) > 40) go(step + (dx < 0 ? 1 : -1));
       }}
     >
-      <HallBackdrop kind={step % 2 === 0 ? "streaks" : "discs"} />
+      {/* the group photo keeps the picture of the champ */}
+      <HallBackdrop key={`hall-${step}`} kind={hallKind((current ?? order[last - 1]).types)} />
       <div className={styles.banner}>
         <span>Die Ruhmeshalle!</span>
       </div>
@@ -180,16 +183,16 @@ export function HallOfFame({
 
       <div className={styles.controls}>
         <PixelButton onClick={() => go(step - 1)} disabled={step === 0} aria-label="Zurück">
-          ◀
+          <PixelGlyph name="prev" size={18} />
         </PixelButton>
         <PixelButton onClick={togglePlay}>
           {playing && !isGroup ? "Pause" : "Abspielen"}
         </PixelButton>
         <PixelButton onClick={() => go(0)} aria-label="Von vorn">
-          ⟲
+          <PixelGlyph name="restart" size={18} />
         </PixelButton>
         <PixelButton onClick={() => go(step + 1)} disabled={isGroup} aria-label="Weiter">
-          ▶
+          <PixelGlyph name="next" size={18} />
         </PixelButton>
         {gyro === "ask" && <PixelButton onClick={allowTilt}>Neigen</PixelButton>}
       </div>

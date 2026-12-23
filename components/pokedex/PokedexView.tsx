@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element -- TCGdex card images */
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useMemo } from "react";
+import { memo, useDeferredValue, useMemo } from "react";
 import { PartySlot } from "@/components/ui/PartySlot";
 import {
   collectionTotals,
@@ -22,7 +22,9 @@ import styles from "./pokedex.module.css";
 export function PokedexView({ entries }: { entries: CollectionEntry[] }) {
   const params = useSearchParams();
   const query = useMemo(() => parseCollectionQuery(Object.fromEntries(params.entries())), [params]);
-  const visible = useMemo(() => filterAndSort(entries, query), [entries, query]);
+  // Big collections: the filter controls react at once, the long list follows.
+  const listQuery = useDeferredValue(query);
+  const visible = useMemo(() => filterAndSort(entries, listQuery), [entries, listQuery]);
   const options = useMemo(() => filterOptions(entries), [entries]);
   const all = collectionTotals(entries);
   const shown = collectionTotals(visible);
@@ -50,61 +52,74 @@ export function PokedexView({ entries }: { entries: CollectionEntry[] }) {
 
         {visible.length === 0 ? (
           <p className={styles.empty}>Keine Karte passt zu diesen Filtern.</p>
-        ) : query.view === "grid" ? (
-          <ul className={styles.grid}>
-            {visible.map((e) => (
-              <li key={e.id} className={styles.gridItem}>
-                <Link
-                  href={`/pokedex/${e.id}`}
-                  transitionTypes={["nav-forward"]}
-                  className={styles.gridLink}
-                >
-                  {e.card.thumbUrl ? (
-                    <img
-                      src={e.card.thumbUrl}
-                      alt={e.card.name}
-                      loading="lazy"
-                      width={150}
-                      height={209}
-                    />
-                  ) : (
-                    <span className={styles.noImage}>{e.card.name}</span>
-                  )}
-                  {e.quantity > 1 && <span className={styles.qty}>×{e.quantity}</span>}
-                  <span className={styles.gridValue}>{formatEur(e.valueEur)}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
         ) : (
-          <ul className={styles.slots}>
-            {visible.map((e) => (
-              <li key={e.id} className={styles.slotItem}>
-                <Link
-                  href={`/pokedex/${e.id}`}
-                  transitionTypes={["nav-forward"]}
-                  className={styles.slotLink}
-                >
-                  <PartySlot
-                    name={e.quantity > 1 ? `${e.card.name} ×${e.quantity}` : e.card.name}
-                    number={e.card.number}
-                    imageUrl={e.card.thumbUrl ?? undefined}
-                    rarity={
-                      e.variant === "normal" ? undefined : e.variant === "reverse" ? "◆" : "★"
-                    }
-                    rarityLabel={[e.card.rarity, e.variant !== "normal" ? e.variant : null]
-                      .filter(Boolean)
-                      .join(" · ")}
-                    valueEur={e.valueEur}
-                    trendPct={e.trendPct}
-                    addedBy={e.addedBy?.name ?? undefined}
-                  />
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <CardList entries={visible} view={listQuery.view} />
         )}
       </div>
     </>
   );
 }
+
+/** The cards themselves; memoized so that typing in the search field does not redraw them. */
+const CardList = memo(function CardList({
+  entries,
+  view,
+}: {
+  entries: CollectionEntry[];
+  view: "list" | "grid";
+}) {
+  return view === "grid" ? (
+    <ul className={styles.grid}>
+      {entries.map((e) => (
+        <li key={e.id} className={styles.gridItem}>
+          <Link
+            href={`/pokedex/${e.id}`}
+            transitionTypes={["nav-forward"]}
+            className={styles.gridLink}
+          >
+            {e.card.thumbUrl ? (
+              <img
+                src={e.card.thumbUrl}
+                alt={e.card.name}
+                loading="lazy"
+                width={150}
+                height={209}
+              />
+            ) : (
+              <span className={styles.noImage}>{e.card.name}</span>
+            )}
+            {e.quantity > 1 && <span className={styles.qty}>×{e.quantity}</span>}
+            <span className={styles.gridValue}>{formatEur(e.valueEur)}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <ul className={styles.slots}>
+      {entries.map((e) => (
+        <li key={e.id} className={styles.slotItem}>
+          <Link
+            href={`/pokedex/${e.id}`}
+            transitionTypes={["nav-forward"]}
+            className={styles.slotLink}
+          >
+            <PartySlot
+              name={e.quantity > 1 ? `${e.card.name} ×${e.quantity}` : e.card.name}
+              number={e.card.number}
+              imageUrl={e.card.thumbUrl ?? undefined}
+              rarity={
+                e.variant === "normal" ? undefined : e.variant === "reverse" ? "diamond" : "star"
+              }
+              rarityLabel={[e.card.rarity, e.variant !== "normal" ? e.variant : null]
+                .filter(Boolean)
+                .join(" · ")}
+              valueEur={e.valueEur}
+              trendPct={e.trendPct}
+              addedBy={e.addedBy?.name ?? undefined}
+            />
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+});

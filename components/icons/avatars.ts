@@ -1,24 +1,31 @@
 /**
- * Self-drawn trainer avatar (16×16): one head with a cap, recolored per member (Spec 2.6).
- * c = cap/shirt, C = cap brim (darker), s = skin, h = hair, r = mouth, w = cap logo, k = outline.
+ * Self-drawn trainer avatar (20×20): head and shoulders from the front, recolored per member
+ * (Spec 2.6). c = cap/jacket, C = brim and seams (darker), s = skin, S = skin in the shade,
+ * h = hair, r = mouth, w = logo/collar, k = outline and eyes.
  */
+export const AVATAR_SIZE = 20;
+
 export const AVATAR_MAP = [
-  "................",
-  ".....kkkkkk.....",
-  "....kccccccck...",
-  "...kcccwwcccck..",
-  "...kccccccccck..",
-  "...kCCCCCCCCCCCk",
-  "...khhsssssssk..",
-  "...khssksskssk..",
-  "...khssssssssk..",
-  "...ksssrrssssk..",
-  "....ksssssssk...",
-  ".....kkkkkkk....",
-  "....kcccccccck..",
-  "...kcccccccccck.",
-  "..kcccccccccccck",
-  "..kkkkkkkkkkkkkk",
+  "......kkkkkkkk......",
+  "....kkcccccccckk....",
+  "...kcccccccccccck...",
+  "..kcccccwwwwccccck..",
+  "..kccccccwwcccccck..",
+  "..kcccccccccccccck..",
+  ".kCCCCCCCCCCCCCCCCk.",
+  ".kkCCCCCCCCCCCCCCkk.",
+  ".khhSSSSSSSSSSSShhk.",
+  ".khhsssssssssssshhk.",
+  ".khhsskssssssksshhk.",
+  ".khhsskssssssksshhk.",
+  "..kSssssssssssssSk..",
+  "...kssssrrrrssssk...",
+  "....kksssssssskk....",
+  "...kkkkSSSSSSkkkk...",
+  "..kccckSSSSSSkccck..",
+  ".kccccckwwwwkccccck.",
+  ".kcCcccckcckccccCck.",
+  "kccCccccckkcccccCcck",
 ] as const;
 
 /** Cap colors per avatar key (keys match lib/avatars.ts). */
@@ -35,6 +42,7 @@ export const AVATAR_BASE: Record<string, string> = {
   k: "var(--icon-outline)",
   w: "var(--icon-white)",
   s: "var(--icon-skin)",
+  S: "var(--icon-skin-dark)",
   h: "var(--icon-hair)",
-  r: "var(--icon-red-dark)",
+  r: "var(--icon-hair)",
 };

@@ -1,7 +1,7 @@
 import { toRuns } from "./pixelIcons";
-import { AVATAR_BASE, AVATAR_COLORS, AVATAR_MAP } from "./avatars";
+import { AVATAR_BASE, AVATAR_COLORS, AVATAR_MAP, AVATAR_SIZE } from "./avatars";
 
-/** Trainer head in the member's color (16×16 pixel art, crisp SVG). */
+/** Trainer head in the member's color (20×20 pixel art, crisp SVG). */
 export function PixelAvatar({
   color,
   size = 48,
@@ -17,7 +17,7 @@ export function PixelAvatar({
     <svg
       width={size}
       height={size}
-      viewBox="0 0 16 16"
+      viewBox={`0 0 ${AVATAR_SIZE} ${AVATAR_SIZE}`}
       shapeRendering="crispEdges"
       aria-hidden="true"
       focusable="false"

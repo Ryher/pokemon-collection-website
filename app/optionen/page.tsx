@@ -15,7 +15,7 @@ import { Screen } from "@/components/ui/Screen";
 import { getMemberContext } from "@/lib/auth/member";
 import styles from "./optionen.module.css";
 
-export const metadata: Metadata = { title: "Optionen · PokéScan" };
+export const metadata: Metadata = { title: "Options · PokéScan" };
 
 async function Account() {
   const ctx = await getMemberContext();
@@ -39,7 +39,7 @@ async function Team() {
 
 export default function OptionsPage() {
   return (
-    <Screen title="Optionen" backHref="/" variant="options">
+    <Screen title="Options" backHref="/" variant="options">
       <div className={styles.page}>
         <section className={styles.section}>
           <h2 className={styles.title}>Konto</h2>

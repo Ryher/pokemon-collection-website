@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { HallBackdrop } from "@/components/showroom/HallBackdrop";
+import { HALL_KINDS } from "@/lib/showroom/hallKind";
 import { PixelIcon } from "@/components/icons/PixelIcon";
 import { PIXEL_ICONS, type PixelIconName } from "@/components/icons/pixelIcons";
 import { PixelButton, PixelInput, PixelSelect } from "@/components/ui/forms";
@@ -34,8 +36,22 @@ export default function StyleguidePage() {
           <div className={styles.icons}>
             {(Object.keys(PIXEL_ICONS) as PixelIconName[]).map((name) => (
               <figure key={name} className={styles.iconCell}>
-                <PixelIcon name={name} size={64} />
+                <PixelIcon name={name} size={72} />
                 <figcaption>{name}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+
+        <section className={styles.section}>
+          <PixelText as="h2" size="l">
+            Ruhmeshalle je Typ
+          </PixelText>
+          <div className={styles.halls}>
+            {HALL_KINDS.map((kind) => (
+              <figure key={kind} className={styles.hall}>
+                <HallBackdrop kind={kind} />
+                <figcaption>{kind}</figcaption>
               </figure>
             ))}
           </div>
@@ -61,7 +77,7 @@ export default function StyleguidePage() {
             <PartySlot
               name="Glutexo"
               number="110/091"
-              rarity="★"
+              rarity="star"
               rarityLabel="Shiny Rare"
               imageUrl="https://assets.tcgdex.net/de/sv/sv04.5/110/low.webp"
               valueEur={12.6}
@@ -71,7 +87,7 @@ export default function StyleguidePage() {
             <PartySlot
               name="Schligdri"
               number="224/091"
-              rarity="★"
+              rarity="star"
               rarityLabel="Illustration Rare"
               imageUrl="https://assets.tcgdex.net/de/sv/sv04.5/224/low.webp"
               valueEur={1.25}

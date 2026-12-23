@@ -86,7 +86,8 @@ data/                   private test images (gitignored)
 - Buttons: `PixelButton` (hexagon; `variant="slab"` for the title screen). Links that look like buttons: `composes: neutral from "…/ui/forms.module.css"` (`default` is not a valid name there).
 - Clipped shapes (`clip-path`) go on pseudo elements, so the focus ring stays visible.
 - Building blocks live in `components/ui/` (see `/styleguide`). Every page renders `<Screen>` in its `page.tsx` (not a layout) so the slide transition works; forward links use `transitionTypes={["nav-forward"]}`, back links `["nav-back"]`.
-- Menu icons are 32×32 single-color maps, bar symbols small maps in `components/icons/pixelIcons.ts` (test checks size and pixels).
+- Menu icons are 36×36 maps with three tones (`x` line, `o` half tone, `k` body), bar and button symbols small maps in `components/icons/pixelIcons.ts` (test checks size and pixels); use `PixelGlyph` instead of symbol characters. `npx tsx scripts/app-icon.ts` redraws the browser and home screen icon from the camera.
+- Hall of fame backdrop: one motif per energy type (`lib/showroom/hallKind.ts`, `HallBackdrop.tsx`), always the same blues (`--hall-*`).
 - Check UI changes visually: `npm run build && npx next start -p 3100`, then `npx tsx scripts/screenshots.ts http://localhost:3100` (phone + desktop PNGs in `scripts/out/shots/`). Stop the server afterwards (find it by port 3100).
 - Every interactive screen must work with the keyboard (arrows / Enter / Escape) and touch.
 - Respect `prefers-reduced-motion` in every animation.

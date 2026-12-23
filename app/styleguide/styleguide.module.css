@@ -38,6 +38,24 @@
   border: 3px solid var(--tile-line);
 }
 
+.halls {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-3);
+}
+
+.hall {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  aspect-ratio: 4 / 3;
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  overflow: hidden;
+  background: var(--hall-black);
+}
+
 .partyPanel {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

@@ -11,7 +11,7 @@ export function ComingSoon({ area }: { area: PixelIconName }) {
   return (
     <Screen title={item.label} backHref="/">
       <div className={styles.wrap}>
-        <PixelIcon name={item.key} size={128} className={styles.icon} />
+        <PixelIcon name={item.key} size={144} className={styles.icon} />
         <TextBox
           className={styles.box}
           pages={[item.intro, `Dieser Bereich entsteht in Phase ${item.phase}.`]}
