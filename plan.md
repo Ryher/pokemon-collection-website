@@ -213,7 +213,8 @@
 - [x] Rechtlicher Hinweis (Spec 6) auf Login- und Optionen-Seite
 - [x] E2E-Tests (Playwright, Handy + Desktop): Login-Schutz, 401 der API, Cron-Secret, Vorschauen aller Bereiche, Filter-URL, Showroom per Tastatur, Team-Pass; voller Ablauf Login → Suche → Hinzufügen → Bearbeiten → Löschen → Showroom (läuft mit `E2E_EMAIL`/`E2E_PASSWORD`)
 - [x] Barrierefreiheit mit axe (WCAG 2 A/AA): keine schweren Verstöße; Kontrast-Fixes (`--text-link`, `--text-good`, `--text-bad`, dunkleres `--text-muted`)
-- [ ] Lighthouse ≥ 90 auf der Live-Seite *(nach Freischaltung messen)*
+- [x] Lighthouse auf der Live-Seite, Login-Seite (23.12.2026): Leistung 90 (Handy) / 100 (Desktop), Barrierefreiheit 100, Best Practices 96; SEO 63 ist gewollt (Suchmaschinen sind ausgesperrt)
+- [ ] Lighthouse für die Seiten hinter dem Login *(braucht euer Konto: Chrome → Entwicklertools → Lighthouse)*
 - [ ] Test auf echten Geräten: iPhone (Safari) und Android (Chrome)
 - [x] Neugestaltung nach den Referenz-Screenshots (23.12.2026): gemessene Farbpalette, Schrift Handjet, neue Umriss-Icons, Menükacheln, sechseckige Knöpfe, Hintergründe je Bereich, Öffnungsanimation des Pokédex, Optionen als Zeilen; Vorschauen `/styleguide/menu`, `/karte`, `/optionen`
 - [x] Icons neu gezeichnet (23.12.2026): sechs Menü-Icons, Avatare, Pfeile/Sterne, Browser- und Homescreen-Symbol; Menüpunkt heißt „Options“ mit Handheld-Konsole
