@@ -17,7 +17,7 @@ function entry(
     createdAt: p.createdAt ?? "2026-12-01T00:00:00Z",
     valueEur: p.valueEur === undefined ? 1 : p.valueEur,
     trendPct: p.trendPct ?? null,
-    addedBy: p.addedBy ?? { name: "Stefan" },
+    addedBy: p.addedBy ?? { name: "Ash" },
     card: {
       lang: "de",
       name: p.name,
@@ -129,7 +129,7 @@ describe("filterAndSort", () => {
 describe("options and totals", () => {
   it("lists distinct values and sums copies × value", () => {
     expect(filterOptions(ENTRIES).sets).toEqual(["Entwicklungen in Paldea", "Paldeas Schicksale"]);
-    expect(filterOptions(ENTRIES).adders).toEqual(["Max", "Stefan"]);
+    expect(filterOptions(ENTRIES).adders).toEqual(["Ash", "Max"]);
     const t = collectionTotals(ENTRIES);
     expect(t.copies).toBe(6);
     expect(t.unique).toBe(4);

@@ -81,7 +81,7 @@
 - [x] Row Level Security (`drizzle/0001_rls.sql`): alles nur für eingeloggte Mitglieder (`is_member()`), nichts für `anon`, `tricount_connection` nur Service-Rolle, Preis-Snapshots nur lesbar
 - [x] Test: ohne Login keine Tabelle lesbar/schreibbar (`npm run check:rls`) (gegen die echte Datenbank geprüft)
 - [x] Supabase Auth: E-Mail + Passwort, Registrierung abgeschaltet (geprüft)
-- [ ] 3 Konten im Dashboard anlegen, `members` befüllen (`npm run setup:members`) *(1 von 3 freigeschaltet; nach dem Anlegen der übrigen erneut ausführen)*
+- [x] 3 Konten im Dashboard anlegen, `members` befüllen (`npm run setup:members`) (3 von 3 freigeschaltet, 23.12.2026)
 - [x] Login-Seite im B/W-Stil (E-Mail bleibt nach Fehlversuch stehen), „Passwort vergessen“ (Link per Mail, `/auth/callback`), Passwort ändern, Abmelden
 - [x] `proxy.ts`: jede Seite → `/login?next=…`, API → 401 (lokal geprüft); Server-Routen prüfen zusätzlich `members` (`requireMemberApi`), Nicht-Mitglieder → `/kein-zugriff`
 - [x] `robots.txt` + `noindex`

@@ -66,7 +66,7 @@ export default function StyleguidePage() {
               imageUrl="https://assets.tcgdex.net/de/sv/sv04.5/110/low.webp"
               valueEur={12.6}
               trendPct={8.4}
-              addedBy="Stefan"
+              addedBy="Ash"
             />
             <PartySlot
               name="Schligdri"
