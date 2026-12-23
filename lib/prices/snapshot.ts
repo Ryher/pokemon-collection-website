@@ -60,6 +60,8 @@ export async function runPriceSnapshot(admin: SupabaseClient, date = snapshotDat
             .update({
               pricing: card.pricing?.cardmarket ?? null,
               pricing_updated_at: card.pricing?.cardmarket?.updated ?? null,
+              // images can appear later at TCGdex; never drop one we already have
+              ...(card.image && { image_url: card.image }),
               updated_at: new Date().toISOString(),
             })
             .eq("lang", lang)

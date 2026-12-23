@@ -1,8 +1,8 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element -- TCGdex card images */
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { CardImage } from "@/components/ui/CardImage";
 import { PixelButton } from "@/components/ui/forms";
 import { Notice } from "@/components/ui/Notice";
 import { TextBox } from "@/components/ui/TextBox";
@@ -11,6 +11,7 @@ import { printedNumber, type CardDetails } from "@/lib/cards/types";
 import { VARIANT_LABELS } from "@/lib/collection/schema";
 import type { CardLang, ScanStage } from "@/lib/domain";
 import { formatEur } from "@/lib/format";
+import { STAGE_LABELS } from "@/lib/scan/progress";
 import { CopyFields, parsePrice, type CopyValues } from "./CopyFields";
 import styles from "./collection.module.css";
 
@@ -27,13 +28,19 @@ export function AddCardDialog({
   lang,
   cardId,
   scanStage = "manual",
+  photo,
   onChanged,
+  onAdded,
 }: {
   lang: CardLang;
   cardId: string;
   scanStage?: ScanStage;
+  /** Photo just taken, shown when there is no official image (never uploaded or stored) */
+  photo?: string;
   /** Card was added or (un)wished, e.g. to refresh the set view behind the dialog */
   onChanged?: () => void;
+  /** Only when the card was added to the collection */
+  onAdded?: () => void;
 }) {
   const [card, setCard] = useState<CardDetails | null>(null);
   const [phase, setPhase] = useState<Phase>({ kind: "loading" });
@@ -120,6 +127,7 @@ export function AddCardDialog({
         badges: res.data.badges ?? [],
       });
       onChanged?.();
+      onAdded?.();
     } else {
       setPhase({ kind: "form" });
       setFormError(res.error);
@@ -167,16 +175,22 @@ export function AddCardDialog({
       />
 
       <div className={styles.cardInfo}>
-        {card.imageUrl && (
-          <img
-            src={card.imageUrl}
-            alt={card.name}
-            className={styles.cardImage}
-            width={180}
-            height={251}
-          />
-        )}
+        <CardImage
+          src={card.imageUrl}
+          photo={photo}
+          lang={lang}
+          alt={card.name}
+          className={styles.cardImage}
+          width={180}
+          height={251}
+        />
         <dl className={styles.facts}>
+          {scanStage !== "manual" && (
+            <>
+              <dt>Erkannt mit</dt>
+              <dd>{STAGE_LABELS[scanStage]}</dd>
+            </>
+          )}
           <dt>Set</dt>
           <dd>{card.setName}</dd>
           <dt>Nummer</dt>

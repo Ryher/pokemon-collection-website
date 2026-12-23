@@ -1,5 +1,6 @@
 "use client";
 
+/* eslint-disable @next/next/no-img-element -- the photo just taken */
 import { useEffect, useRef, useState } from "react";
 import { PixelButton } from "@/components/ui/forms";
 import { Notice } from "@/components/ui/Notice";
@@ -13,9 +14,17 @@ type CameraState = "starting" | "live" | "denied" | "unavailable";
 export function CameraView({
   onCapture,
   busy,
+  photo,
+  photoText,
+  onNext,
 }: {
   onCapture: (card: HTMLCanvasElement) => void;
   busy?: boolean;
+  /** Photo being worked on: it stays on screen instead of the moving camera image */
+  photo?: string | null;
+  photoText?: string;
+  /** Back to the live camera */
+  onNext?: () => void;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const trackRef = useRef<MediaStreamTrack | null>(null);
@@ -101,12 +110,14 @@ export function CameraView({
       const t = e.target as HTMLElement | null;
       if (t && t.closest("input, select, textarea, button, a, dialog, [role=button]")) return;
       e.preventDefault();
+      if (busy) return;
+      if (photo) return onNext?.();
       const video = videoRef.current;
-      if (video && state === "live" && !busy) onCapture(captureCardFromVideo(video));
+      if (video && state === "live") onCapture(captureCardFromVideo(video));
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [state, busy, onCapture]);
+  }, [state, busy, photo, onNext, onCapture]);
 
   async function toggleTorch() {
     const track = trackRef.current;
@@ -141,14 +152,20 @@ export function CameraView({
     <div className={styles.camera}>
       <div className={styles.viewfinder}>
         <video ref={videoRef} className={styles.video} playsInline muted aria-label="Kamerabild" />
-        {frame && (
+        {frame && !photo && (
           <div
             className={styles.frame}
             style={{ left: frame.x, top: frame.y, width: frame.w, height: frame.h }}
             aria-hidden="true"
           />
         )}
-        {state !== "live" && (
+        {photo && (
+          <div className={styles.photo}>
+            <img src={photo} alt="Aufgenommenes Foto" />
+            {photoText && <p className={styles.photoText}>{photoText}</p>}
+          </div>
+        )}
+        {state !== "live" && !photo && (
           <div className={styles.cameraMessage}>
             {state === "starting" && <Notice>Kamera wird gestartet …</Notice>}
             {state === "denied" && (
@@ -179,16 +196,26 @@ export function CameraView({
             className="visually-hidden"
           />
         </label>
-        <button
-          type="button"
-          className={styles.shutter}
-          onClick={capture}
-          disabled={state !== "live" || busy}
-          aria-label="Karte scannen"
-        />
+        {photo ? (
+          <PixelButton variant="primary" onClick={onNext} disabled={busy}>
+            {busy ? "Moment …" : "Neues Foto"}
+          </PixelButton>
+        ) : (
+          <button
+            type="button"
+            className={styles.shutter}
+            onClick={capture}
+            disabled={state !== "live" || busy}
+            aria-label="Karte scannen"
+          />
+        )}
         {torch !== null ? (
-          <PixelButton onClick={toggleTorch} aria-pressed={torch}>
-            {torch ? "Licht aus" : "Licht"}
+          <PixelButton
+            variant={torch ? "primary" : "default"}
+            onClick={toggleTorch}
+            aria-pressed={torch}
+          >
+            Licht
           </PixelButton>
         ) : (
           <span className={styles.spacer} />

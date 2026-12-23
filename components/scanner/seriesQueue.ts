@@ -7,6 +7,8 @@ export interface QueueItem {
   status: "pending" | "sure" | "unsure" | "none";
   /** Small preview, kept in memory only (never stored, Spec 4.7) */
   thumb?: string;
+  /** Live status while pending, e.g. "Claude KI wird gefragt …" */
+  running?: string | null;
   result?: ScanOutcome;
   /** Index into result.candidates, or null = do not add */
   chosenIndex: number | null;
@@ -36,7 +38,7 @@ export function withResult(item: QueueItem, result: ScanOutcome): QueueItem {
   const status = result.verdict;
   const preselect =
     status === "sure" || (status === "unsure" && result.candidates.length === 1) ? 0 : null;
-  return choose({ ...item, status, result }, preselect);
+  return choose({ ...item, status, result, running: null }, preselect);
 }
 
 /** The batch API takes at most this many cards; a whole display is sent in several parts. */

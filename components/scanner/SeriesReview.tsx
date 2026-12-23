@@ -10,6 +10,7 @@ import { printedNumber } from "@/lib/cards/types";
 import { CONDITION_LABELS, VARIANT_LABELS } from "@/lib/collection/schema";
 import { CONDITIONS, type Condition, type Variant } from "@/lib/domain";
 import { formatEur } from "@/lib/format";
+import { STAGE_LABELS } from "@/lib/scan/progress";
 import { parsePrice } from "@/components/collection/CopyFields";
 import { chosenCandidate, choose, toBatches, variantsOf, type QueueItem } from "./seriesQueue";
 import styles from "./scanner.module.css";
@@ -125,9 +126,9 @@ export function SeriesReview({
           const chosen = chosenCandidate(item);
           return (
             <li key={item.id} className={`${styles.reviewRow} ${styles[item.status]}`}>
-              {item.thumb ? (
+              {(item.thumb ?? chosen?.imageUrl) ? (
                 <img
-                  src={item.thumb}
+                  src={item.thumb ?? chosen!.imageUrl!}
                   alt=""
                   width={48}
                   height={67}
@@ -137,7 +138,13 @@ export function SeriesReview({
                 <span className={styles.reviewThumb} />
               )}
               <div className={styles.reviewBody}>
-                <span className={styles.reviewStatus}>{STATUS_LABEL[item.status]}</span>
+                <span className={styles.reviewStatus}>
+                  {STATUS_LABEL[item.status]}
+                  {item.result && ` · ${STAGE_LABELS[item.result.stage]}`}
+                </span>
+                {item.status === "pending" && item.running && (
+                  <span className={styles.reviewHint}>{item.running}</span>
+                )}
                 {cands.length > 0 ? (
                   <PixelSelect
                     label="Karte"
@@ -156,7 +163,7 @@ export function SeriesReview({
                 ) : (
                   item.status !== "pending" && (
                     <span className={styles.reviewHint}>
-                      Nicht erkannt – über die Suche hinzufügen.
+                      {item.result?.note ?? "Nicht erkannt – über die Suche hinzufügen."}
                     </span>
                   )
                 )}

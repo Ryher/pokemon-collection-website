@@ -25,8 +25,42 @@ async function fetchJson<T>(lang: TcgdexLang, path: string): Promise<T | null> {
   return (await res.json()) as T;
 }
 
-export function getCard(lang: TcgdexLang, id: string): Promise<CardFull | null> {
-  return fetchJson<CardFull>(lang, `/cards/${encodeURIComponent(id)}`);
+export async function getCard(lang: TcgdexLang, id: string): Promise<CardFull | null> {
+  const card = await fetchJson<CardFull>(lang, `/cards/${encodeURIComponent(id)}`);
+  return card && (await withEnglishImages(lang, [card]))[0];
+}
+
+const IMAGE_CHUNK = 80;
+
+/**
+ * About a quarter of the German cards have no image at TCGdex, but most of them have one in the
+ * English data. Western card ids are the same in both languages, so the artwork is the same.
+ * Japanese ids are different sets: no fallback. Never fails, a missing image is not an error.
+ */
+export async function withEnglishImages<T extends { id: string; image?: string }>(
+  lang: TcgdexLang,
+  cards: T[],
+): Promise<T[]> {
+  const missing = lang === "de" ? cards.filter((c) => !c.image).map((c) => c.id) : [];
+  if (missing.length === 0) return cards;
+  const chunks: string[][] = [];
+  for (let i = 0; i < missing.length; i += IMAGE_CHUNK)
+    chunks.push(missing.slice(i, i + IMAGE_CHUNK));
+  const images = new Map<string, string>();
+  await Promise.all(
+    chunks.map(async (ids) => {
+      try {
+        const found = await fetchJson<CardBrief[]>(
+          "en",
+          `/cards?id=${encodeURIComponent(`eq:${ids.join("|")}`)}`,
+        );
+        for (const c of found ?? []) if (c.image) images.set(c.id, c.image);
+      } catch (e) {
+        console.error("English card images not available", e);
+      }
+    }),
+  );
+  return cards.map((c) => (c.image ? c : { ...c, image: images.get(c.id) }));
 }
 
 export function getSet(lang: TcgdexLang, setId: string): Promise<SetFull | null> {

@@ -9,6 +9,7 @@ import {
   getPocketSetIds,
   searchByName,
   setIdOfCard,
+  withEnglishImages,
   type CardFull,
   type SetIndexEntry,
   type TcgdexLang,
@@ -212,22 +213,21 @@ export async function searchCards(
 
   const pocket = await getPocketSetIds(lang);
   const hits = await searchByName(lang, query.name, pocket, { exact: false });
-  return hits
-    .map((h): SearchHit => {
-      const setId = setIdOfCard(h.id);
-      const set = byId.get(setId);
-      return {
-        lang,
-        id: h.id,
-        name: h.name,
-        localId: h.localId,
-        setId,
-        setName: set?.name ?? setId,
-        setTotal: set?.official ?? null,
-        releaseDate: set?.releaseDate ?? null,
-        imageUrl: thumbUrl(h.image),
-      };
-    })
-    .sort((a, b) => (b.releaseDate ?? "").localeCompare(a.releaseDate ?? ""))
-    .slice(0, MAX_HITS);
+  const released = (h: { id: string }) => byId.get(setIdOfCard(h.id))?.releaseDate ?? "";
+  const newest = hits.sort((a, b) => released(b).localeCompare(released(a))).slice(0, MAX_HITS);
+  return (await withEnglishImages(lang, newest)).map((h): SearchHit => {
+    const setId = setIdOfCard(h.id);
+    const set = byId.get(setId);
+    return {
+      lang,
+      id: h.id,
+      name: h.name,
+      localId: h.localId,
+      setId,
+      setName: set?.name ?? setId,
+      setTotal: set?.official ?? null,
+      releaseDate: set?.releaseDate ?? null,
+      imageUrl: thumbUrl(h.image),
+    };
+  });
 }

@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { thumbUrl } from "@/lib/cards/repository";
 import type { CardLang } from "@/lib/domain";
 import { fetchAll } from "@/lib/supabase/fetchAll";
-import { getSet } from "@/lib/tcgdex";
+import { getSet, withEnglishImages } from "@/lib/tcgdex";
 import { groupSetProgress, setCardStates, type OwnedRow } from "./setProgress";
 
 interface CardRef {
@@ -57,8 +57,9 @@ export async function getSetDetail(supabase: SupabaseClient, lang: CardLang, set
   ]);
   if (owned.error) throw owned.error;
   if (wished.error) throw wished.error;
+  const cards = await withEnglishImages(lang, set.cards);
   const result = setCardStates(
-    set.cards.map((c) => ({
+    cards.map((c) => ({
       id: c.id,
       localId: c.localId,
       name: c.name,

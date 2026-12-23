@@ -120,6 +120,7 @@
   - [x] Zusammenfassung (Anzahl, Gesamtwert); Warteschlange in `localStorage` (ohne Fotos)
   - [ ] Ausgabe-Verknüpfung im Serien-Scan *(kommt mit Phase 8)*
 - [x] Tests: Parser, Matching, Auflösung, Warteschlange (Fixtures aus den Spikes)
+- [x] Rückmeldungen aus dem ersten Test (23.12.2026): Foto bleibt beim Einzel-Scan stehen, Status OCR/Claude sichtbar, Ersatzbilder (englisch, eigenes Foto), Licht-Knopf nur blau/nicht blau
 - [ ] **Echtfoto-Test** mit 15–20 Handyfotos und Ende-zu-Ende mit Login *(braucht euch + Datenbank)*
 
 **Fertig, wenn:** 10 echte deutsche Karten hintereinander gescannt werden, mindestens 9 ohne manuelle Korrektur richtig erkannt sind und mindestens die Hälfte schon in Stufe 1 (OCR). Ein Pack mit 10 Karten lässt sich im Serien-Scan in unter 2 Minuten erfassen.

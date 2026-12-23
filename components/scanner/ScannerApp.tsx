@@ -10,10 +10,12 @@ import { Notice } from "@/components/ui/Notice";
 import { TextBox } from "@/components/ui/TextBox";
 import type { CardLang } from "@/lib/domain";
 import { preloadOcr, toJpegDataUrl } from "@/lib/scan/browser";
+import { resultText, runningText, type ScanProgress } from "@/lib/scan/progress";
 import type { ScanCandidate, ScanOutcome } from "@/lib/scan/types";
 import { CameraView } from "./CameraView";
 import { CandidatePicker } from "./CandidatePicker";
 import { recognizeCard } from "./pipeline";
+import { ScanStatus } from "./ScanStatus";
 import { SeriesReview } from "./SeriesReview";
 import {
   deserializeQueue,
@@ -30,8 +32,14 @@ const LANGS: Record<CardLang, string> = { de: "Deutsch", en: "Englisch", ja: "Ja
 
 type Single =
   | { kind: "idle" }
-  | { kind: "working" }
-  | { kind: "result"; outcome: ScanOutcome; card: HTMLCanvasElement };
+  | { kind: "working"; photo: string; progress: ScanProgress | null }
+  | {
+      kind: "result";
+      photo: string;
+      progress: ScanProgress | null;
+      outcome: ScanOutcome;
+      card: HTMLCanvasElement;
+    };
 
 /** Scanner screen (Spec 2.2): camera, staged recognition, single and series mode. */
 export function ScannerApp() {
@@ -41,6 +49,7 @@ export function ScannerApp() {
   const [picked, setPicked] = useState<{ c: ScanCandidate; stage: ScanOutcome["stage"] } | null>(
     null,
   );
+  const added = useRef(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [reviewOpen, setReviewOpen] = useState(false);
@@ -78,7 +87,12 @@ export function ScannerApp() {
       if (!capture) continue;
       captures.current.delete(item.id);
       running.current++;
-      void recognizeCard(capture.card, capture.lang)
+      void recognizeCard(capture.card, capture.lang, {
+        onProgress: (p) =>
+          setQueue((cur) =>
+            cur.map((i) => (i.id === item.id ? { ...i, running: runningText(p) } : i)),
+          ),
+      })
         .then((outcome) =>
           setQueue((cur) => cur.map((i) => (i.id === item.id ? withResult(i, outcome) : i))),
         )
@@ -105,22 +119,32 @@ export function ScannerApp() {
       ]);
       return;
     }
-    setSingle({ kind: "working" });
-    const outcome = await recognizeCard(card, lang);
-    setSingle({ kind: "result", outcome, card });
+    await recognizeSingle(card, toJpegDataUrl(card, 720), false);
+  }
+
+  async function recognizeSingle(card: HTMLCanvasElement, photo: string, forceVision: boolean) {
+    let progress: ScanProgress | null = null;
+    setSingle({ kind: "working", photo, progress });
+    const outcome = await recognizeCard(card, lang, {
+      forceVision,
+      onProgress: (p) => {
+        progress = p;
+        setSingle({ kind: "working", photo, progress });
+      },
+    });
+    setSingle({ kind: "result", photo, progress, outcome, card });
     if (outcome.verdict === "sure") setPicked({ c: outcome.candidates[0], stage: outcome.stage });
   }
 
-  async function askAi() {
-    if (single.kind !== "result") return;
-    const card = single.card;
-    setSingle({ kind: "working" });
-    const outcome = await recognizeCard(card, lang, { forceVision: true });
-    setSingle({ kind: "result", outcome, card });
-    if (outcome.verdict === "sure") setPicked({ c: outcome.candidates[0], stage: outcome.stage });
+  function closePicked() {
+    setPicked(null);
+    // card saved: back to the live camera for the next one
+    if (added.current) setSingle({ kind: "idle" });
+    added.current = false;
   }
 
   const counts = queueCounts(queue);
+  const runningNow = queue.find((i) => i.status === "pending" && i.running)?.running;
 
   return (
     <div className={styles.scanner}>
@@ -153,14 +177,26 @@ export function ScannerApp() {
         <PixelButton onClick={() => setSearchOpen(true)}>Suchen</PixelButton>
       </div>
 
-      <CameraView onCapture={onCapture} busy={mode === "single" && single.kind === "working"} />
+      <CameraView
+        onCapture={onCapture}
+        busy={mode === "single" && single.kind === "working"}
+        photo={mode === "single" && single.kind !== "idle" ? single.photo : null}
+        photoText={
+          single.kind === "working"
+            ? ((single.progress && runningText(single.progress)) ?? "Foto wird vorbereitet …")
+            : single.kind === "result"
+              ? resultText(single.outcome)
+              : undefined
+        }
+        onNext={() => setSingle({ kind: "idle" })}
+      />
 
       {mode === "single" && (
         <div className={styles.result} aria-live="polite">
           {single.kind === "idle" && (
             <TextBox pages="Halte die Karte in den Rahmen und drück den Auslöser." speed="fast" />
           )}
-          {single.kind === "working" && <TextBox pages="Karte wird erkannt …" speed="instant" />}
+          {single.kind !== "idle" && single.progress && <ScanStatus progress={single.progress} />}
           {single.kind === "result" && (
             <>
               {single.outcome.note && <Notice tone="error">{single.outcome.note}</Notice>}
@@ -178,13 +214,16 @@ export function ScannerApp() {
                   />
                   <CandidatePicker
                     candidates={single.outcome.candidates}
+                    photo={single.photo}
                     onPick={(c) => setPicked({ c, stage: single.outcome.stage })}
                   />
                 </>
               )}
               <div className={styles.buttons}>
                 {single.outcome.stage === "ocr" && (
-                  <PixelButton onClick={askAi}>KI fragen</PixelButton>
+                  <PixelButton onClick={() => recognizeSingle(single.card, single.photo, true)}>
+                    KI fragen
+                  </PixelButton>
                 )}
                 <PixelButton onClick={() => setSearchOpen(true)}>Manuell suchen</PixelButton>
               </div>
@@ -199,6 +238,9 @@ export function ScannerApp() {
             {queue.map((i) => (
               <li key={i.id} className={`${styles.stripItem} ${styles[i.status]}`} title={i.status}>
                 {i.thumb ? <img src={i.thumb} alt="" width={40} height={56} /> : <span />}
+                {i.result && (
+                  <span className={styles.stripTag}>{i.result.stage === "ocr" ? "OCR" : "KI"}</span>
+                )}
               </li>
             ))}
           </ul>
@@ -206,6 +248,7 @@ export function ScannerApp() {
             <span className={styles.counter}>
               {counts.total} gescannt · {counts.ready} bereit
               {counts.pending > 0 && ` · ${counts.pending} läuft`}
+              {runningNow && <span className={styles.runningNow}>{runningNow}</span>}
             </span>
             <PixelButton
               variant="primary"
@@ -218,13 +261,17 @@ export function ScannerApp() {
         </div>
       )}
 
-      <Dialog open={picked !== null} onClose={() => setPicked(null)} title="Karte hinzufügen">
+      <Dialog open={picked !== null} onClose={closePicked} title="Karte hinzufügen">
         {picked && (
           <AddCardDialog
             key={picked.c.id}
             lang={picked.c.lang}
             cardId={picked.c.id}
             scanStage={picked.stage}
+            photo={single.kind === "result" ? single.photo : undefined}
+            onAdded={() => {
+              added.current = true;
+            }}
           />
         )}
       </Dialog>

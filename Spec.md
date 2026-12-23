@@ -40,12 +40,13 @@ Bedienung: Touch/Klick sowie Pfeiltasten + Enter/Escape. Die ausgewählte Kachel
 
 **Ablauf:**
 1. Kamera öffnen (Rückkamera, `getUserMedia`). Ein Rahmen-Overlay im Kartenformat 63×88 mm hilft beim Ausrichten. Alternativ: Bild aus der Galerie hochladen.
-2. Auslösen → Bild wird auf den Rahmen zugeschnitten.
+2. Auslösen → Bild wird auf den Rahmen zugeschnitten. Beim Einzel-Scan bleibt das Foto stehen, bis die Karte gespeichert ist oder „Neues Foto“ gedrückt wird; das Kamerabild läuft so lange nicht sichtbar weiter.
 3. **Erkennung in Stufen** (Details in 4.2):
    1. **OCR im Browser (kostenlos):** liest die Zeile unten links (Set-Kürzel, Sprache, Nummer, z. B. `PAL DE 123/193`) und den Kartennamen oben.
    2. **KI-Fallback (Claude Vision):** nur wenn die OCR nichts Eindeutiges liefert.
    3. **Manuelle Suche:** Name, Set oder Nummer eintippen.
-4. **Abgleich** mit TCGdex → bis zu 3 Treffer mit Bild zur Auswahl.
+   - Die App zeigt live, welche Stufe gerade läuft, und danach, ob die OCR gereicht hat oder Claude gefragt wurde (auf dem Foto, als Statusliste, im Bestätigungsdialog und je Karte im Serien-Scan).
+4. **Abgleich** mit TCGdex → bis zu 3 Treffer mit Bild zur Auswahl. Fehlt das deutsche Bild, erscheint das Bild der englischen Ausgabe, sonst das eben gemachte Foto (jeweils beschriftet; das Foto wird nicht gespeichert).
 5. **Bestätigungsdialog** im B/W-Textbox-Stil („Wildes GLURAK-ex erscheint! Zur Sammlung hinzufügen?“) mit:
    - Kartenbild, Name, Set, Nummer, Seltenheit, Typ, KP
    - **Preise:** Cardmarket Trend, 30-Tage-Schnitt, Tiefstpreis (EUR), passend zur gewählten Variante (Standarddruck oder Reverse Holo)

@@ -36,8 +36,10 @@
   background: linear-gradient(var(--tile-2), var(--tile));
 }
 
-.default:hover:not(:disabled) {
-  background: linear-gradient(var(--tile-edge), var(--tile-2));
+@media (hover: hover) {
+  .default:hover:not(:disabled) {
+    background: linear-gradient(var(--tile-edge), var(--tile-2));
+  }
 }
 
 .primary {
