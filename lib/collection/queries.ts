@@ -1,5 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { loadPhotoUrls } from "@/lib/cards/photos";
 import { largeUrl, thumbUrl, type CardRow } from "@/lib/cards/repository";
 import { printedNumber } from "@/lib/cards/types";
 import type { Condition, Variant } from "@/lib/domain";
@@ -47,7 +48,9 @@ type Joined = CollectionItemRow & {
   adder: { display_name: string | null; avatar: string | null } | null;
 };
 
-function toEntry(row: Joined): CollectionEntry {
+type PhotoLookup = Awaited<ReturnType<typeof loadPhotoUrls>>;
+
+function toEntry(row: Joined, photo: PhotoLookup): CollectionEntry {
   const card = row.card;
   return {
     id: row.id,
@@ -73,8 +76,8 @@ function toEntry(row: Joined): CollectionEntry {
       setId: card.set_id,
       localId: card.local_id,
       hp: card.hp,
-      thumbUrl: thumbUrl(card.image_url),
-      imageUrl: largeUrl(card.image_url),
+      thumbUrl: thumbUrl(card.image_url) ?? photo(card.lang, card.id),
+      imageUrl: largeUrl(card.image_url) ?? photo(card.lang, card.id),
       variants: card.variants,
     },
   };
@@ -82,7 +85,7 @@ function toEntry(row: Joined): CollectionEntry {
 
 /** Whole collection with 30-day trends, most valuable first (filters run in the browser). */
 export async function listCollection(supabase: SupabaseClient): Promise<CollectionEntry[]> {
-  const [rows, trends] = await Promise.all([
+  const [rows, trends, photo] = await Promise.all([
     fetchAll<Joined>((from, to) =>
       supabase
         .from("collection_items")
@@ -94,12 +97,13 @@ export async function listCollection(supabase: SupabaseClient): Promise<Collecti
     fetchAll<{ item_id: string; change_pct: string | null }>((from, to) =>
       supabase.rpc("price_trends", { days: 30 }).order("item_id").range(from, to),
     ),
+    loadPhotoUrls(supabase),
   ]);
   const trendById = new Map(
     trends.map((t) => [t.item_id, t.change_pct === null ? null : Number(t.change_pct)]),
   );
   return rows
-    .map((row) => ({ ...toEntry(row), trendPct: trendById.get(row.id) ?? null }))
+    .map((row) => ({ ...toEntry(row, photo), trendPct: trendById.get(row.id) ?? null }))
     .sort(
       (a, b) => (b.valueEur ?? -1) - (a.valueEur ?? -1) || a.card.name.localeCompare(b.card.name),
     );
@@ -138,5 +142,7 @@ export async function getCollectionEntry(
     .eq("id", id)
     .maybeSingle<Joined>();
   if (error) throw error;
-  return data ? toEntry(data) : null;
+  if (!data) return null;
+  const photo = await loadPhotoUrls(supabase, { lang: data.card.lang, id: data.card.id });
+  return toEntry(data, photo);
 }

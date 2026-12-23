@@ -1,5 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { loadPhotoUrls } from "@/lib/cards/photos";
 import { thumbUrl } from "@/lib/cards/repository";
 import type { CardLang } from "@/lib/domain";
 import { fetchAll } from "@/lib/supabase/fetchAll";
@@ -57,13 +58,16 @@ export async function getSetDetail(supabase: SupabaseClient, lang: CardLang, set
   ]);
   if (owned.error) throw owned.error;
   if (wished.error) throw wished.error;
-  const cards = await withEnglishImages(lang, set.cards);
+  const [cards, photo] = await Promise.all([
+    withEnglishImages(lang, set.cards),
+    loadPhotoUrls(supabase),
+  ]);
   const result = setCardStates(
     cards.map((c) => ({
       id: c.id,
       localId: c.localId,
       name: c.name,
-      image: thumbUrl(c.image) ?? undefined,
+      image: thumbUrl(c.image) ?? photo(lang, c.id) ?? undefined,
     })),
     new Set((owned.data ?? []).map((r) => r.card_id as string)),
     new Set((wished.data ?? []).map((r) => r.card_id as string)),

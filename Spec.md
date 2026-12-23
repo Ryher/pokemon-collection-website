@@ -46,7 +46,7 @@ Bedienung: Touch/Klick sowie Pfeiltasten + Enter/Escape. Die ausgewählte Kachel
    2. **KI-Fallback (Claude Vision):** nur wenn die OCR nichts Eindeutiges liefert.
    3. **Manuelle Suche:** Name, Set oder Nummer eintippen.
    - Die App zeigt live, welche Stufe gerade läuft, und danach, ob die OCR gereicht hat oder Claude gefragt wurde (auf dem Foto, als Statusliste, im Bestätigungsdialog und je Karte im Serien-Scan).
-4. **Abgleich** mit TCGdex → bis zu 3 Treffer mit Bild zur Auswahl. Fehlt das deutsche Bild, erscheint das Bild der englischen Ausgabe, sonst das eben gemachte Foto (jeweils beschriftet; das Foto wird nicht gespeichert).
+4. **Abgleich** mit TCGdex → bis zu 3 Treffer mit Bild zur Auswahl. Fehlt das deutsche Bild, erscheint das Bild der englischen Ausgabe, sonst das eben gemachte Foto (jeweils beschriftet). Nur in diesem letzten Fall wird das Foto beim Hinzufügen gespeichert und danach überall als Kartenbild gezeigt (D11).
 5. **Bestätigungsdialog** im B/W-Textbox-Stil („Wildes GLURAK-ex erscheint! Zur Sammlung hinzufügen?“) mit:
    - Kartenbild, Name, Set, Nummer, Seltenheit, Typ, KP
    - **Preise:** Cardmarket Trend, 30-Tage-Schnitt, Tiefstpreis (EUR), passend zur gewählten Variante (Standarddruck oder Reverse Holo)
@@ -265,6 +265,8 @@ collection_items  id, card_id → cards, quantity, condition, variant, language,
 wishlist_items    id, card_id, added_by, created_at
 price_snapshots   card_id, date, trend, trend_holo, avg30, avg30_holo, low
                   (PK: card_id + date)
+card_photos       card_lang + card_id PK, image (JPEG, Base64), added_by, updated_at
+                  -- nur Karten ohne offizielles Bild
 hall_of_fame      id, created_at, total_value, entries jsonb (10 × card_id + wert)
 expenses          id, created_by, title, amount_eur, paid_by_member_uuid, split jsonb,
                   tricount_entry_id?, sync_status (pending|synced|failed), created_at
@@ -291,7 +293,7 @@ tricount_connection  id, app_id, private_key, public_key, token, user_id, regist
 - **Brute-Force-Schutz:** Supabase-Rate-Limits für Logins; Passwörter mit mindestens 12 Zeichen.
 - `noindex` für Suchmaschinen (`robots.txt` + Meta-Tag).
 - API-Schlüssel, Tricount-Zugangsdaten und Teilen-Token nur serverseitig.
-- Scan-Bilder werden nach der Erkennung verworfen.
+- Scan-Bilder werden nach der Erkennung verworfen. Einzige Ausnahme: das Foto einer hinzugefügten Karte, für die es kein offizielles Bild gibt (nur für Mitglieder lesbar, D11).
 - Cron-Routen sind mit `CRON_SECRET` geschützt.
 
 ### 4.8 Regeln für das (öffentliche) Repo
@@ -337,6 +339,7 @@ Privates, nicht-kommerzielles Fanprojekt. „Pokémon“ ist eine Marke von Nint
 | D8 | Textgeschwindigkeit und „Animationen reduzieren“ werden pro Gerät gespeichert (localStorage), nicht in der Datenbank | entschieden |
 | D9 | Tricount: Sitzung wird gespeichert und wiederverwendet; eine beigetretene Installation kann sich nicht neu registrieren, bei Ablauf entsteht eine neue Installation | entschieden (Befund Phase 8) |
 | D10 | Wertverlauf der Sammlung rechnet mit den heutigen Stückzahlen (keine Historie der Stückzahlen). Fehlt für einen Tag ein Preis, gilt der nächstliegende bekannte, damit neue Karten nicht wie ein Kurssprung aussehen | entschieden |
+| D11 | Eigene Kartenfotos werden nur dauerhaft gespeichert, wenn es weder ein Bild in der Kartensprache noch ein englisches gibt (per RLS erzwungen). Erscheint später ein offizielles Bild oder verlässt die Karte die Sammlung, löscht der tägliche Job das Foto. Ablage in Postgres (ca. 100 KB je Karte), damit dieselben Zugriffsregeln gelten | entschieden |
 | D2 | Tricount über inoffiziellen Zugang, bestehender Tricount wird verbunden | entschieden |
 | D3 | Erkennung: OCR zuerst (kostenlos), Claude Vision nur als Fallback, Standardmodell `claude-haiku-5-5` | Vorschlag, Modell jederzeit per Env-Variable änderbar |
 | D4 | Hosting: Code auf GitHub, Auto-Deploy auf Vercel | Vorschlag |

@@ -17,6 +17,8 @@ const TABLES = [
   "expenses",
   "achievements",
   "tricount_connection",
+  "scan_log",
+  "card_photos",
 ];
 
 async function main() {

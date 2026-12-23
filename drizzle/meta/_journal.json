@@ -50,6 +50,13 @@
       "when": 1797936569070,
       "tag": "0006_service_role_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798021376458,
+      "tag": "0007_card_photos",
+      "breakpoints": true
     }
   ]
 }

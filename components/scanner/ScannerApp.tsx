@@ -27,6 +27,9 @@ import {
 } from "./seriesQueue";
 import styles from "./scanner.module.css";
 
+/** Photo as shown and, for cards without official image, stored (about 100 KB) */
+const cardPhoto = (card: HTMLCanvasElement) => toJpegDataUrl(card, 720, 0.75);
+
 const MAX_PARALLEL = 2;
 const LANGS: Record<CardLang, string> = { de: "Deutsch", en: "Englisch", ja: "Japanisch" };
 
@@ -93,9 +96,14 @@ export function ScannerApp() {
             cur.map((i) => (i.id === item.id ? { ...i, running: runningText(p) } : i)),
           ),
       })
-        .then((outcome) =>
-          setQueue((cur) => cur.map((i) => (i.id === item.id ? withResult(i, outcome) : i))),
-        )
+        .then((outcome) => {
+          const photo = outcome.candidates.some((c) => !c.imageUrl)
+            ? cardPhoto(capture.card)
+            : undefined;
+          setQueue((cur) =>
+            cur.map((i) => (i.id === item.id ? withResult({ ...i, photo }, outcome) : i)),
+          );
+        })
         .finally(() => {
           running.current--;
           setTick((t) => t + 1);
@@ -119,7 +127,7 @@ export function ScannerApp() {
       ]);
       return;
     }
-    await recognizeSingle(card, toJpegDataUrl(card, 720), false);
+    await recognizeSingle(card, cardPhoto(card), false);
   }
 
   async function recognizeSingle(card: HTMLCanvasElement, photo: string, forceVision: boolean) {

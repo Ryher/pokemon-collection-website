@@ -13,7 +13,10 @@ export interface CardDetails {
   category: string | null;
   types: string[] | null;
   hp: number | null;
+  /** Official image (German, else English) */
   imageUrl: string | null;
+  /** The team's own stored photo, only when there is no official image */
+  photoUrl: string | null;
   variants: Variant[];
   prices: {
     normal: number | null;

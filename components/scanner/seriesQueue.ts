@@ -7,6 +7,8 @@ export interface QueueItem {
   status: "pending" | "sure" | "unsure" | "none";
   /** Small preview, kept in memory only (never stored, Spec 4.7) */
   thumb?: string;
+  /** Photo for a card without official image: stored when the card is added */
+  photo?: string;
   /** Live status while pending, e.g. "Claude KI wird gefragt …" */
   running?: string | null;
   result?: ScanOutcome;
@@ -41,6 +43,17 @@ export function withResult(item: QueueItem, result: ScanOutcome): QueueItem {
   return choose({ ...item, status, result, running: null }, preselect);
 }
 
+/** Photos to store: one per chosen card that has no official image (Spec D11). */
+export function photosToSave(items: QueueItem[]) {
+  const photos = new Map<string, { lang: ScanCandidate["lang"]; id: string; photo: string }>();
+  for (const item of items) {
+    const c = chosenCandidate(item);
+    if (c && !c.imageUrl && item.photo)
+      photos.set(`${c.lang}:${c.id}`, { lang: c.lang, id: c.id, photo: item.photo });
+  }
+  return [...photos.values()];
+}
+
 /** The batch API takes at most this many cards; a whole display is sent in several parts. */
 export const BATCH_SIZE = 50;
 
@@ -68,6 +81,7 @@ export function serializeQueue(items: QueueItem[]): string {
       .map((i) => {
         const copy = { ...i };
         delete copy.thumb;
+        delete copy.photo;
         return copy;
       }),
   );

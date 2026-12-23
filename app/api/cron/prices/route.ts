@@ -18,7 +18,10 @@ export async function GET(request: NextRequest) {
     const admin = createAdminClient();
     const result = await runPriceSnapshot(admin);
     const after = await afterCollectionChange(admin, null);
-    return NextResponse.json({ ...result, ...after });
+    // cleanup only: never fail the price run because of it
+    const { data: photosRemoved, error } = await admin.rpc("prune_card_photos");
+    if (error) console.error("prune_card_photos failed", error);
+    return NextResponse.json({ ...result, ...after, photosRemoved: photosRemoved ?? 0 });
   } catch (error) {
     return serverError(error);
   }

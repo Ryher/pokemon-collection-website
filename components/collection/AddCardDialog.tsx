@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CardImage } from "@/components/ui/CardImage";
 import { PixelButton } from "@/components/ui/forms";
 import { Notice } from "@/components/ui/Notice";
 import { TextBox } from "@/components/ui/TextBox";
 import { api } from "@/lib/apiClient";
+import { saveCardPhoto } from "@/lib/cards/savePhoto";
 import { printedNumber, type CardDetails } from "@/lib/cards/types";
 import { VARIANT_LABELS } from "@/lib/collection/schema";
 import type { CardLang, ScanStage } from "@/lib/domain";
@@ -35,7 +36,7 @@ export function AddCardDialog({
   lang: CardLang;
   cardId: string;
   scanStage?: ScanStage;
-  /** Photo just taken, shown when there is no official image (never uploaded or stored) */
+  /** Photo just taken: shown, and stored on adding, only when there is no official image */
   photo?: string;
   /** Card was added or (un)wished, e.g. to refresh the set view behind the dialog */
   onChanged?: () => void;
@@ -52,6 +53,8 @@ export function AddCardDialog({
     notes: "",
   });
   const [formError, setFormError] = useState<string | null>(null);
+  const photoSaved = useRef(false);
+  const [photoFailed, setPhotoFailed] = useState(false);
   const [wish, setWish] = useState<"idle" | "busy">("idle");
 
   async function toggleWish() {
@@ -100,6 +103,11 @@ export function AddCardDialog({
     }
     setFormError(null);
     setPhase({ kind: "saving" });
+    // before the card, so a new hall-of-fame entry already finds the picture
+    if (photo && !card?.imageUrl && !photoSaved.current) {
+      photoSaved.current = await saveCardPhoto(lang, cardId, photo);
+      setPhotoFailed(!photoSaved.current);
+    }
     const res = await api<{
       status?: string;
       existing?: { quantity: number };
@@ -155,6 +163,9 @@ export function AddCardDialog({
               : `Toll! ${card.name.toUpperCase()} wurde zur Sammlung hinzugefügt!`
           }
         />
+        {photoFailed && (
+          <Notice tone="error">Das Foto der Karte konnte nicht gespeichert werden.</Notice>
+        )}
         {phase.badges.map((b) => (
           <Notice key={b.key} tone="success">
             Neuer Orden: {b.title}!
@@ -177,7 +188,7 @@ export function AddCardDialog({
       <div className={styles.cardInfo}>
         <CardImage
           src={card.imageUrl}
-          photo={photo}
+          photo={photo ?? card.photoUrl}
           lang={lang}
           alt={card.name}
           className={styles.cardImage}

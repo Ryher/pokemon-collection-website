@@ -98,7 +98,7 @@ describe("migrations", () => {
       `select c.relname, c.relrowsecurity from pg_class c join pg_namespace n on n.oid = c.relnamespace
        where n.nspname = 'public' and c.relkind = 'r'`,
     );
-    expect(rows.length).toBe(12);
+    expect(rows.length).toBe(13);
     expect(rows.filter((r) => !r.relrowsecurity)).toEqual([]);
   });
 
@@ -414,6 +414,58 @@ describe("service role (cron, Tricount, setup)", () => {
   it("does not open anything for visitors without login", async () => {
     expect(await attempt("anon", null, "select * from members")).toMatch(/permission denied/);
     expect(await attempt("authenticated", MEMBER_A, "select * from tricount_connection")).toMatch(
+      /permission denied/,
+    );
+  });
+});
+
+describe("own card photos (0007)", () => {
+  const put = `insert into card_photos (card_lang, card_id, image) values ('de', $1, 'AAAA')
+               on conflict (card_lang, card_id) do update set image = excluded.image, added_by = excluded.added_by`;
+  beforeAll(async () => {
+    await db.exec(`
+      insert into cards (lang, id, name, set_id, set_name, local_id, image_url) values
+        ('de', 'pic-1', 'Mit Bild', 'pic', 'Test', '1', 'https://example.org/1'),
+        ('de', 'pic-2', 'Ohne Bild', 'pic', 'Test', '2', null),
+        ('de', 'pic-3', 'Ohne Bild, nicht gesammelt', 'pic', 'Test', '3', null);
+    `);
+  });
+
+  it("are accepted only for cards without official image, and replaceable by any member", async () => {
+    expect(await attempt("authenticated", MEMBER_A, put, ["pic-2"])).toBe("ok");
+    expect(await attempt("authenticated", MEMBER_A, put, ["pic-1"])).toMatch(/row-level security/);
+    await db.query(
+      `insert into card_photos (card_lang, card_id, image, added_by) values ('de','pic-2','BBBB',$1)`,
+      [MEMBER_B],
+    );
+    expect(await attempt("authenticated", MEMBER_A, put, ["pic-2"])).toBe("ok");
+    await db.exec(`delete from card_photos`);
+  });
+
+  it("are invisible without membership", async () => {
+    expect(await attempt("anon", null, `select * from card_photos`)).toMatch(/permission denied/);
+    expect(await attempt("authenticated", STRANGER, put, ["pic-2"])).toMatch(/row-level security/);
+  });
+
+  it("are pruned when not needed any more, only by the service role", async () => {
+    const left = await as("service_role", null, async (tx) => {
+      await tx.query(
+        `insert into card_photos (card_lang, card_id, image, added_by)
+         select 'de', id, 'AAAA', $1 from cards where id like 'pic-%'`,
+        [MEMBER_A],
+      );
+      await tx.query(
+        `insert into collection_items (card_lang, card_id, added_by)
+         select 'de', id, $1 from cards where id in ('pic-1', 'pic-2')`,
+        [MEMBER_A],
+      );
+      const pruned = await tx.query<{ n: number }>(`select prune_card_photos() as n`);
+      const rows = await tx.query<{ card_id: string }>(`select card_id from card_photos`);
+      return [pruned.rows[0].n, rows.rows.map((r) => r.card_id)];
+    });
+    // pic-1 has an official image, pic-3 is not in the collection
+    expect(left).toEqual([2, ["pic-2"]]);
+    expect(await attempt("authenticated", MEMBER_A, `select prune_card_photos()`)).toMatch(
       /permission denied/,
     );
   });

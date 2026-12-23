@@ -6,14 +6,25 @@ import { PixelButton, PixelInput, PixelSelect } from "@/components/ui/forms";
 import { Notice } from "@/components/ui/Notice";
 import { TextBox } from "@/components/ui/TextBox";
 import { api } from "@/lib/apiClient";
+import { saveCardPhoto } from "@/lib/cards/savePhoto";
 import { printedNumber } from "@/lib/cards/types";
 import { CONDITION_LABELS, VARIANT_LABELS } from "@/lib/collection/schema";
 import { CONDITIONS, type Condition, type Variant } from "@/lib/domain";
 import { formatEur } from "@/lib/format";
 import { STAGE_LABELS } from "@/lib/scan/progress";
 import { parsePrice } from "@/components/collection/CopyFields";
-import { chosenCandidate, choose, toBatches, variantsOf, type QueueItem } from "./seriesQueue";
+import {
+  chosenCandidate,
+  choose,
+  photosToSave,
+  toBatches,
+  variantsOf,
+  type QueueItem,
+} from "./seriesQueue";
 import styles from "./scanner.module.css";
+
+/** Photo uploads at the same time */
+const PHOTO_UPLOADS = 4;
 
 const STATUS_LABEL = {
   pending: "läuft …",
@@ -50,7 +61,13 @@ export function SeriesReview({
   const [state, setState] = useState<
     | { kind: "edit"; error?: string }
     | { kind: "saving" }
-    | { kind: "done"; added: number; value: number; badges: { key: string; title: string }[] }
+    | {
+        kind: "done";
+        added: number;
+        value: number;
+        badges: { key: string; title: string }[];
+        photosFailed: number;
+      }
   >({ kind: "edit" });
 
   const ready = items.filter((i) => chosenCandidate(i));
@@ -62,8 +79,20 @@ export function SeriesReview({
       return setState({ kind: "edit", error: "Der Kaufpreis ist keine gültige Zahl." });
     setState({ kind: "saving" });
 
-    const sum = { added: 0, value: 0, badges: [] as { key: string; title: string }[] };
+    const sum = {
+      added: 0,
+      value: 0,
+      badges: [] as { key: string; title: string }[],
+      photosFailed: 0,
+    };
     for (const batch of toBatches(ready, total)) {
+      const photos = photosToSave(batch.items);
+      for (let i = 0; i < photos.length; i += PHOTO_UPLOADS) {
+        const saved = await Promise.all(
+          photos.slice(i, i + PHOTO_UPLOADS).map((p) => saveCardPhoto(p.lang, p.id, p.photo)),
+        );
+        sum.photosFailed += saved.filter((ok) => !ok).length;
+      }
       const res = await api<{ added: number; totalValueEur: number; badges: typeof sum.badges }>(
         "/api/collection/batch",
         {
@@ -99,6 +128,12 @@ export function SeriesReview({
         <TextBox
           pages={`${state.added} ${state.added === 1 ? "Karte" : "Karten"} gefangen! Gesamtwert: ${formatEur(state.value)}.`}
         />
+        {state.photosFailed > 0 && (
+          <Notice tone="error">
+            {state.photosFailed} {state.photosFailed === 1 ? "Foto konnte" : "Fotos konnten"} nicht
+            gespeichert werden.
+          </Notice>
+        )}
         {state.badges.map((b) => (
           <Notice key={b.key} tone="success">
             Neuer Orden: {b.title}!

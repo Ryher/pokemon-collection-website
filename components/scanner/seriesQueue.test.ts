@@ -4,6 +4,7 @@ import type { ScanOutcome } from "@/lib/scan/types";
 import {
   choose,
   deserializeQueue,
+  photosToSave,
   queueCounts,
   serializeQueue,
   toBatches,
@@ -90,5 +91,21 @@ describe("queue persistence", () => {
       pending: 1,
       ready: 1,
     });
+  });
+});
+
+describe("photosToSave", () => {
+  const done = (imageUrl: string | null, photo?: string) =>
+    withResult({ ...base, photo }, { ...outcome("sure", 1), candidates: [{ ...cand, imageUrl }] });
+
+  it("takes only cards without official image, each card once", () => {
+    expect(photosToSave([done(null, "a"), done(null, "b"), done("https://x", "c")])).toEqual([
+      { lang: "de", id: "sv04.5-110", photo: "b" },
+    ]);
+    expect(photosToSave([done(null), { ...done(null, "a"), chosenIndex: null }])).toEqual([]);
+  });
+
+  it("never writes photos to localStorage", () => {
+    expect(serializeQueue([done(null, "data:image/jpeg;base64,PHOTO")])).not.toContain("PHOTO");
   });
 });

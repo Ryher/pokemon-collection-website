@@ -105,8 +105,8 @@ The website is public on the internet and the repo may be public. Treat both acc
 - **Everything behind login:** Supabase Auth with email + password, sign-up disabled, the 3 accounts exist only in Supabase. `proxy.ts` (Next 16 name for middleware) redirects every page and API route without a session to `/login` (exceptions: `/login`, static assets, cron route with `CRON_SECRET`). Server routes additionally check that the user is in `members`.
 - Supabase RLS on every table: read/write only for authenticated users listed in `members`; nothing for `anon`. `tricount_connection` is service-role only. Use the service role only in cron jobs and Tricount routes.
 - Personal config (team name, members) lives in the database, not in code.
-- Commit/push only when the user asks; work on a branch for larger changes (Vercel builds a preview per PR).
-- Rate-limit `/api/scan`. Discard scan images after recognition unless the user chose to keep them.
+- Commit/push only when the user asks; stage explicit paths (never `git add -A`: the user keeps private files next to the code); work on a branch for larger changes (Vercel builds a preview per PR).
+- Rate-limit `/api/scan`. Discard scan images after recognition. Only exception: `card_photos` keeps the photo of an added card that has no official image (Spec D11, enforced by RLS).
 - Protect cron routes with `CRON_SECRET`.
 
 ## Definition of done (per task)

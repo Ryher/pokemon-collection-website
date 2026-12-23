@@ -62,6 +62,11 @@ test("the photo stays while it is recognized, with status and own photo as card 
       },
     }),
   );
+  const photos: { url: string; image: string }[] = [];
+  await page.route("**/api/card-photos/**", (r) => {
+    photos.push({ url: r.request().url(), image: r.request().postDataJSON().image });
+    return r.fulfill({ status: 201, json: { saved: true } });
+  });
   await page.route("**/api/collection", (r) =>
     r.fulfill({ status: 201, json: { status: "added", badges: [] } }),
   );
@@ -80,17 +85,22 @@ test("the photo stays while it is recognized, with status and own photo as card 
   const dialog = page.getByRole("dialog", { name: "Karte hinzufügen" });
   await expect(dialog.getByText("Erkannt mit")).toBeVisible();
   await expect(dialog.getByText("Claude KI")).toBeVisible();
-  await expect(dialog.getByText("Dein Foto")).toBeVisible();
+  await expect(dialog.getByText("Eigenes Foto")).toBeVisible();
   await expect(dialog.getByRole("img", { name: "Testkarte" })).toHaveAttribute("src", /^data:/);
 
   // not added: the photo and the result stay; added: back to the live camera
   await dialog.getByRole("button", { name: "Schließen" }).click();
   await expect(photo).toBeVisible();
+  expect(photos).toHaveLength(0);
   await expect(steps).toContainText("hat die Karte erkannt");
   await expect(page.getByText("Erkannt mit Claude KI")).toBeVisible();
   await page.getByRole("button", { name: /Testkarte/ }).click();
   await dialog.getByRole("button", { name: "Hinzufügen", exact: true }).click();
   await expect(dialog.getByRole("link", { name: "Zum Pokédex" })).toBeVisible();
+  // no official image: the photo is stored once, only when the card is added
+  expect(photos).toHaveLength(1);
+  expect(photos[0].url).toContain("/api/card-photos/ja/SV2a-001");
+  expect(photos[0].image).toMatch(/^data:image\/jpeg;base64,/);
   await dialog.getByRole("button", { name: "Schließen" }).click();
   await expect(photo).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Karte scannen" })).toBeEnabled();
@@ -118,4 +128,38 @@ test("'Neues Foto' goes back to the camera, the light button only changes its co
   expect(await look()).not.toBe(off);
   await light.click();
   await expect(light).toHaveAttribute("aria-pressed", "false");
+});
+
+test("a card with an official image never stores the photo", async ({ page }) => {
+  const imageUrl = "https://assets.tcgdex.net/ja/sv/SV2a/001/high.webp";
+  const pixel = Buffer.from("R0lGODlhAQABAAAAACwAAAAAAQABAAA=", "base64");
+  await page.route("https://assets.tcgdex.net/**", (r) =>
+    r.fulfill({ contentType: "image/gif", body: pixel }),
+  );
+  await page.route("**/api/scan/vision", (r) =>
+    r.fulfill({
+      json: {
+        stage: "vision",
+        verdict: "sure",
+        candidates: [{ ...card, imageUrl, score: 1, path: "code" }],
+      },
+    }),
+  );
+  await page.route("**/api/cards/ja/**", (r) =>
+    r.fulfill({
+      json: { card: { ...card, imageUrl, owned: 0, wishlisted: false, prices: {} } },
+    }),
+  );
+  let stored = 0;
+  await page.route("**/api/card-photos/**", (r) => {
+    stored++;
+    return r.fulfill({ json: {} });
+  });
+  await page.route("**/api/collection", (r) => r.fulfill({ status: 201, json: {} }));
+  await page.getByLabel("Sprache").selectOption("ja");
+  await page.getByRole("button", { name: "Karte scannen" }).click();
+  const dialog = page.getByRole("dialog", { name: "Karte hinzufügen" });
+  await dialog.getByRole("button", { name: "Hinzufügen", exact: true }).click();
+  await expect(dialog.getByRole("link", { name: "Zum Pokédex" })).toBeVisible();
+  expect(stored).toBe(0);
 });

@@ -133,6 +133,28 @@ export const wishlistItems = pgTable(
   ],
 );
 
+/**
+ * The team's own photo of a card, only for cards without any official image (enforced by RLS in
+ * 0007). Small JPEG as base64; goes away once an official image exists (prune_card_photos).
+ */
+export const cardPhotos = pgTable(
+  "card_photos",
+  {
+    cardLang: text("card_lang").notNull(),
+    cardId: text("card_id").notNull(),
+    image: text("image").notNull(),
+    addedBy: uuid("added_by")
+      .notNull()
+      .references(() => members.userId),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.cardLang, t.cardId] }),
+    foreignKey({ columns: [t.cardLang, t.cardId], foreignColumns: [cards.lang, cards.id] }),
+    check("card_photos_size", sql`length(${t.image}) <= 420000`),
+  ],
+);
+
 export const priceSnapshots = pgTable(
   "price_snapshots",
   {

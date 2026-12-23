@@ -6,7 +6,7 @@ import type { CardLang } from "@/lib/domain";
 import styles from "./CardImage.module.css";
 
 /**
- * Card picture that never stays empty without need: official image, else the photo just taken,
+ * Card picture that never stays empty without need: official image, else the team's own photo,
  * else the placeholder. A small tag says when it is not the official image of this print.
  */
 export function CardImage({
@@ -26,7 +26,7 @@ export function CardImage({
   const shown = official ?? photo;
   if (!shown) return placeholder;
   const tag = !official
-    ? "Dein Foto"
+    ? "Eigenes Foto"
     : lang === "de" && official.includes("/en/")
       ? "Englisches Bild"
       : null;
