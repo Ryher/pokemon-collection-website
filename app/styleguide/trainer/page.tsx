@@ -17,7 +17,7 @@ export default function TrainerPreview() {
     value: Math.round((55 + i * 0.6 + 4 * Math.sin(i / 4)) * 100) / 100,
   }));
   return (
-    <Screen title="Trainer" backHref="/styleguide" variant="party">
+    <Screen title="Trainer" backHref="/styleguide" variant="pass">
       <div className={styles.page}>
         <section id="pass">
           <TeamPass

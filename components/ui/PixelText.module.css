@@ -1,7 +1,7 @@
 .text {
   font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: 0.03em;
+  font-weight: inherit;
+  letter-spacing: 0.02em;
   line-height: 1.05;
   margin: 0;
 }
@@ -15,20 +15,20 @@
   text-shadow: var(--text-shadow-hard);
 }
 
-.dark {
-  color: var(--text-dark);
-  text-shadow: 2px 2px 0 var(--bg-grid-line);
+.ink {
+  color: var(--ink);
+  text-shadow: var(--ink-shadow-hard);
 }
 
 .s {
-  font-size: 18px;
+  font-size: 22px;
 }
 .m {
-  font-size: 24px;
+  font-size: 28px;
 }
 .l {
-  font-size: 32px;
+  font-size: 36px;
 }
 .xl {
-  font-size: 44px;
+  font-size: 48px;
 }

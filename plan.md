@@ -50,7 +50,7 @@
 
 ## Phase 1 – Design-System & Hauptmenü
 
-- [x] Pixel-Schriften (OFL) über `next/font/google` (zur Build-Zeit selbst gehostet): **Jersey 15** für Beschriftungen/Zahlen, **Pixelify Sans** für Fließtext – nach Lesbarkeitsvergleich (Pixelify fett las „SCANNER“ wie „SOANNER“)
+- [x] Pixel-Schriften (OFL) über `next/font/google` (zur Build-Zeit selbst gehostet): **Jersey 15** für Beschriftungen/Zahlen, **Pixelify Sans** für Fließtext – nach Lesbarkeitsvergleich (Pixelify fett las „SCANNER“ wie „SOANNER“); seit der Neugestaltung ersetzt durch **Handjet** (Phase 9)
 - [x] `styles/tokens.css` mit der Palette aus Spec 3.2
 - [x] Hintergrund mit Kästchenraster (weiß für Menüs, dunkelblau für Team-Ansichten)
 - [x] Basiskomponenten in `components/ui/`:
@@ -213,6 +213,7 @@
 - [x] Barrierefreiheit mit axe (WCAG 2 A/AA): keine schweren Verstöße; Kontrast-Fixes (`--text-link`, `--text-good`, `--text-bad`, dunkleres `--text-muted`)
 - [ ] Lighthouse ≥ 90 auf der Live-Seite *(nach Freischaltung messen)*
 - [ ] Test auf echten Geräten: iPhone (Safari) und Android (Chrome)
+- [x] Neugestaltung nach den Referenz-Screenshots (23.12.2026): gemessene Farbpalette, Schrift Handjet, neue Umriss-Icons, Menükacheln, sechseckige Knöpfe, Hintergründe je Bereich, Öffnungsanimation des Pokédex, Optionen als Zeilen; Vorschauen `/styleguide/menu`, `/karte`, `/optionen`
 - [x] Anleitung im README für die zwei Freunde
 - [x] Code-Durchsicht aller Phasen (22.12.2026): Fehler in Erkennung (japanische Karten), Serien-Scan, Tricount-Warteschlange, Set-Fortschritt, Wertverlauf und Login-Weiterleitung behoben; Migration `0005`, Sicherheits-Header, CI auch für `dev`, E2E-Abläufe mit simulierten Server-Antworten
 

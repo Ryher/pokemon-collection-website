@@ -1,102 +1,188 @@
-/* ---------- Button ---------- */
+/*
+ * Hexagon button (YES / NO / CONFIRM): dark rim, light line, indigo fill. The shape is painted on
+ * two pseudo elements, so the focus ring around the button itself is not clipped.
+ * Links use it too: `composes: neutral from "…/forms.module.css"`.
+ */
 .button {
+  --fill: var(--choice);
+  --line: var(--choice-line);
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-height: 44px;
-  padding: 0 var(--space-4);
-  border: var(--px) solid var(--tile-outline);
+  min-height: 50px;
+  padding: 2px var(--space-5) 4px;
+  border: 0;
+  background: none;
   font-family: var(--font-display);
-  font-size: 22px;
-  letter-spacing: 0.06em;
+  font-size: 28px;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
   text-transform: uppercase;
   color: var(--text);
   text-shadow: var(--text-shadow-hard);
   cursor: pointer;
-  box-shadow:
-    inset 0 0 0 var(--px) var(--tile-edge),
-    0 4px 0 var(--tile-outline);
-  transition: transform 60ms ease;
+  filter: drop-shadow(0 2px 0 var(--choice-rim));
+}
+
+.button::before,
+.button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--line);
+  clip-path: var(--hex);
+}
+
+.button::after {
+  inset: 3px;
+  background: var(--fill);
 }
 
 .button:active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow:
-    inset 0 0 0 var(--px) var(--tile-edge),
-    0 1px 0 var(--tile-outline);
+  transform: translateY(2px);
+  filter: none;
 }
 
 .button:disabled {
-  opacity: 0.5;
+  --fill: var(--panel-2);
+  --line: var(--panel-line);
+  color: var(--text-muted);
+  text-shadow: none;
   cursor: not-allowed;
 }
 
-.default {
-  background: linear-gradient(var(--tile-2), var(--tile));
-}
-
-@media (hover: hover) {
-  .default:hover:not(:disabled) {
-    background: linear-gradient(var(--tile-edge), var(--tile-2));
-  }
+.neutral {
+  composes: button;
 }
 
 .primary {
-  background: linear-gradient(var(--select), var(--select-2));
-  box-shadow:
-    inset 0 0 0 var(--px) var(--select-border),
-    0 4px 0 var(--tile-outline);
+  composes: button;
 }
 
-.primary:hover:not(:disabled) {
-  filter: brightness(1.08);
+.primary:not(:disabled) {
+  --fill: var(--select);
+  --line: var(--select-border);
 }
 
 .danger {
-  background: linear-gradient(var(--icon-red), var(--icon-red-dark));
+  composes: button;
+}
+
+.danger:not(:disabled) {
+  --fill: var(--danger);
+  --line: var(--danger-line);
+}
+
+@media (hover: hover) {
+  .neutral:hover:not(:disabled) {
+    --fill: var(--choice-2);
+    --line: var(--select-line);
+  }
+  .primary:hover:not(:disabled) {
+    --line: var(--select-line);
+  }
+  .danger:hover:not(:disabled) {
+    --fill: var(--danger-2);
+  }
+}
+
+@media (max-width: 400px) {
+  .button {
+    padding-inline: 18px;
+    font-size: 26px;
+  }
+}
+
+/* Title-screen button: black slab, white line with grey rims, bright corner at the lower right */
+.slab {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 60px;
+  padding: 2px var(--space-4) 4px;
+  border: 0;
+  background:
+    linear-gradient(135deg, transparent 50%, var(--slab-corner) 50%) right 10px bottom 10px / 16px
+      16px no-repeat,
+    var(--slab);
   box-shadow:
-    inset 0 0 0 var(--px) var(--icon-pink),
-    0 4px 0 var(--tile-outline);
+    inset 0 0 0 2px var(--slab-rim),
+    inset 0 0 0 5px var(--slab-line),
+    inset 0 0 0 7px var(--slab-rim);
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 1;
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--text);
+  text-shadow: var(--text-shadow-hard);
+  cursor: pointer;
+}
+
+.slab:hover,
+.slab:focus-visible {
+  outline: none;
+  background-color: var(--focus-fill);
+  box-shadow:
+    inset 0 0 0 2px var(--focus),
+    inset 0 0 0 5px var(--focus-light),
+    inset 0 0 0 7px var(--focus);
+}
+
+.slab:disabled {
+  color: var(--text-muted);
+  cursor: wait;
 }
 
 /* ---------- Fields ---------- */
 .field {
   display: grid;
-  gap: 6px;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
 }
 
 .label {
   font-family: var(--font-display);
-  font-size: 19px;
-  letter-spacing: 0.08em;
+  font-size: 23px;
+  line-height: 1.1;
   text-transform: uppercase;
-  color: var(--text-dark);
+  color: var(--field-label, var(--text));
+  text-shadow: 0.06em 0.06em 0 var(--field-label-shadow, var(--text-shadow));
 }
 
 .input {
   width: 100%;
-  min-height: 44px;
-  padding: 0 var(--space-3);
-  background: var(--box-bg);
-  border: 3px solid var(--box-border);
+  min-height: 46px;
+  padding: 0 var(--space-3) 2px;
+  background-color: var(--field-bg, var(--slab));
+  border: 2px solid var(--field-line, var(--panel-line));
   border-radius: 0;
-  box-shadow: inset 0 3px 0 var(--bg-grid-line);
-  font-size: 18px;
-  color: var(--text-dark);
+  font-size: 24px;
+  color: var(--text);
   appearance: none;
 }
 
 .input:focus {
-  outline: none;
-  border-color: var(--select);
-  box-shadow:
-    inset 0 3px 0 var(--bg-grid-line),
-    0 0 0 3px var(--select-border);
+  outline: 2px solid var(--focus);
+  border-color: var(--focus-light);
+  background-color: var(--focus-fill);
 }
 
 .input::placeholder {
   color: var(--text-muted);
+  opacity: 0.85;
+}
+
+/* the open list of a select is drawn by the system */
+.input option {
+  background: var(--slab);
+  color: var(--text);
 }
 
 .selectWrap {
@@ -108,20 +194,53 @@
   position: absolute;
   right: var(--space-3);
   top: 50%;
-  width: 12px;
+  width: 14px;
   height: 8px;
   translate: 0 -50%;
-  background: var(--box-border);
+  background: var(--accent-yellow);
   clip-path: polygon(0 0, 100% 0, 50% 100%);
   pointer-events: none;
 }
 
 .selectWrap .input {
   padding-right: var(--space-6);
+  text-overflow: ellipsis;
 }
 
 .hint {
   margin: 0;
-  font-size: 14px;
+  font-size: 18px;
+  line-height: 1.2;
   color: var(--text-muted);
+}
+
+/* Checkbox row: square marker like in the options */
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  font-size: 24px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.check input {
+  flex: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  background: var(--slab);
+  border: 2px solid var(--panel-line);
+}
+
+.check input:checked {
+  background: var(--select-line);
+  border: 4px solid var(--select);
+  outline: 2px solid var(--select-border);
+}
+
+.check input:focus-visible {
+  outline: 3px solid var(--focus);
 }

@@ -16,7 +16,7 @@ export default function StyleguidePage() {
     <Screen title="Styleguide" backHref="/">
       <div className={styles.page}>
         <section className={styles.section}>
-          <PixelText as="h2" size="l" tone="dark">
+          <PixelText as="h2" size="l">
             Schrift
           </PixelText>
           <div className={styles.darkPanel}>
@@ -28,7 +28,7 @@ export default function StyleguidePage() {
         </section>
 
         <section className={styles.section}>
-          <PixelText as="h2" size="l" tone="dark">
+          <PixelText as="h2" size="l">
             Icons
           </PixelText>
           <div className={styles.icons}>
@@ -42,7 +42,7 @@ export default function StyleguidePage() {
         </section>
 
         <section className={styles.section}>
-          <PixelText as="h2" size="l" tone="dark">
+          <PixelText as="h2" size="l">
             Textbox
           </PixelText>
           <TextBox
@@ -54,7 +54,7 @@ export default function StyleguidePage() {
         </section>
 
         <section className={styles.section}>
-          <PixelText as="h2" size="l" tone="dark">
+          <PixelText as="h2" size="l">
             Team-Slots
           </PixelText>
           <div className={styles.partyPanel}>
@@ -88,7 +88,7 @@ export default function StyleguidePage() {
         </section>
 
         <section className={styles.section}>
-          <PixelText as="h2" size="l" tone="dark">
+          <PixelText as="h2" size="l">
             Formulare
           </PixelText>
           <div className={styles.form}>
@@ -104,6 +104,7 @@ export default function StyleguidePage() {
               <PixelButton variant="danger">Löschen</PixelButton>
               <PixelButton disabled>Gesperrt</PixelButton>
             </div>
+            <PixelButton variant="slab">Weiter</PixelButton>
           </div>
         </section>
       </div>

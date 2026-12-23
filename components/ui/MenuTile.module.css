@@ -1,116 +1,138 @@
 /*
- * Folder-tab shape: a raised tab on the top-left, slanted on its right edge.
- * Two clipped layers: .outline (border color) and .inner (fill), inset by 3px.
+ * Folder-tab shape, measured on the main menu: 124×41 units, the tab is a third wide and a sixth
+ * high, its right edge runs at 45°. Three clipped layers: outer rim, bright line, fill.
  */
 .tile {
-  --tab-w: 42%;
-  --tab-h: 12px;
-  --slant: 12px;
-  --shape: polygon(
+  display: block;
+  container-type: size;
+  width: 100%;
+  aspect-ratio: 124 / 41;
+  min-height: clamp(92px, 14dvh, 120px);
+  outline: none;
+}
+
+/* --in: how far a layer sits inside the tile; its 45° edge moves in by the same distance */
+.outline,
+.line,
+.inner,
+.inner::before,
+.inner::after {
+  --tab-h: 15cqh;
+  --p: clamp(2px, 0.8cqw, 3px);
+  --tab-w: calc(32cqw - 1.414 * var(--in) * var(--p));
+  --folder: polygon(
     0 0,
     var(--tab-w) 0,
-    calc(var(--tab-w) + var(--slant)) var(--tab-h),
+    calc(var(--tab-w) + var(--tab-h)) var(--tab-h),
     100% var(--tab-h),
     100% 100%,
     0 100%
   );
+  clip-path: var(--folder);
+}
 
+.outline,
+.line,
+.inner {
   display: block;
-  position: relative;
-  container-type: inline-size;
-  min-height: 96px;
-  outline: none;
-  transition:
-    transform 80ms ease,
-    filter 120ms ease;
-  filter: drop-shadow(0 3px 0 var(--tile-outline));
+  height: 100%;
 }
 
 .outline {
-  position: absolute;
-  inset: 0;
-  padding: 3px;
+  --in: 0;
+  padding: var(--p);
   background: var(--tile-outline);
-  clip-path: var(--shape);
 }
 
+.line {
+  --in: 1;
+  padding: var(--p);
+  background: var(--tile-line);
+}
+
+/* thin dark rim inside the bright line */
 .inner {
+  --in: 2;
   position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  height: 100%;
-  padding: calc(var(--tab-h) + 4px) var(--space-3) var(--space-2) var(--space-3);
-  clip-path: var(--shape);
-  background:
-    linear-gradient(118deg, transparent 0 52%, rgb(255 255 255 / 0.05) 52% 66%, transparent 66%),
-    linear-gradient(var(--tile-2), var(--tile));
-  border-bottom: 3px solid var(--tile-edge);
+  isolation: isolate;
+  background: var(--panel-2);
 }
 
+.inner::before,
+.inner::after {
+  --in: 3;
+  content: "";
+  position: absolute;
+  inset: var(--p);
+  z-index: -1;
+}
+
+.inner::after {
+  z-index: -2;
+  background: var(--tile-2);
+}
+
+/* Dark left part, cut by the diagonal that goes on from the tab */
+.inner::before {
+  background: var(--tile);
+  clip-path: polygon(0 0, var(--tab-w) 0, calc(var(--tab-w) + 100cqh) 100cqh, 0 100cqh);
+}
+
+/* Big line icon, cut off by the left edge like in the menu */
 .icon {
-  flex: none;
-  image-rendering: pixelated;
+  position: absolute;
+  top: 50%;
+  left: -6cqh;
+  width: min(84cqh, 35cqw);
+  height: auto;
+  translate: 0 -48%;
 }
 
 .label {
+  position: absolute;
+  top: 56%;
+  left: 36cqw;
+  right: 2px;
+  translate: 0 -50%;
   font-family: var(--font-display);
-  font-weight: 400;
-  /* scales with the tile width, never breaks inside a word */
-  font-size: clamp(18px, 12.5cqi, 40px);
+  font-size: min(52cqh, 16.5cqw);
   line-height: 1;
-  letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--text);
-  text-shadow: var(--text-shadow-hard);
-  min-width: 0;
   white-space: nowrap;
+  color: var(--text);
+  text-shadow: 0.07em 0.07em 0 var(--item-cap);
 }
 
-/* Selected (keyboard focus, last choice) and hover */
-.selected .outline,
-.tile:hover .outline {
+.selected .outline {
   background: var(--select-border);
 }
 
-.selected .inner,
-.tile:hover .inner {
-  background:
-    linear-gradient(118deg, transparent 0 52%, rgb(255 255 255 / 0.12) 52% 66%, transparent 66%),
-    linear-gradient(var(--select), var(--select-2));
-  border-bottom-color: var(--select-2);
+.selected .line {
+  background: var(--select-line);
 }
 
-.selected {
-  filter: drop-shadow(0 0 0 var(--select-border)) drop-shadow(0 3px 0 var(--tile-outline));
-  animation: pulse 1.6s steps(2) infinite;
+.selected .inner {
+  background: var(--select-border);
+}
+
+.selected .inner::after {
+  background: var(--select-2);
+}
+
+.selected .inner::before {
+  background: var(--select);
+}
+
+.selected .outline {
+  animation: pulse 1.2s steps(1) infinite;
 }
 
 @keyframes pulse {
   50% {
-    filter: drop-shadow(0 0 4px var(--select-border)) drop-shadow(0 3px 0 var(--tile-outline));
+    background: var(--select-line);
   }
 }
 
 .tile:active {
   transform: translateY(2px);
-  filter: drop-shadow(0 1px 0 var(--tile-outline));
-}
-
-@container (max-width: 200px) {
-  .inner {
-    gap: var(--space-2);
-    padding-left: var(--space-2);
-    padding-right: var(--space-2);
-  }
-  .icon {
-    width: 36px;
-    height: 36px;
-  }
-}
-
-@media (min-width: 640px) {
-  .tile {
-    min-height: 116px;
-  }
 }

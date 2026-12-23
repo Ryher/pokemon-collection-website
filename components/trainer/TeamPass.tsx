@@ -57,7 +57,7 @@ export function TeamPass({ data }: { data: TeamPassData }) {
               ))}
             </ul>
           </div>
-          <p className={`${styles.mood} ${styles[m.level]}`}>
+          <p className={`${styles.mood} ${m.level === "happy" ? styles.happy : ""}`}>
             Meine Stimmung ist <strong>{m.word}</strong>
             {data.change7d !== null && <span> ({formatPercent(data.change7d)} in 7 Tagen)</span>}
           </p>
@@ -66,7 +66,7 @@ export function TeamPass({ data }: { data: TeamPassData }) {
               <li key={t.id}>
                 <span className={styles.memberName}>{t.name}</span>
                 <span>{t.cards} Karten</span>
-                <span className={styles.best}>
+                <span>
                   {t.best
                     ? `Bester Zug: ${t.best.name} (${formatEur(t.best.valueEur)})`
                     : "Noch kein Zug"}
@@ -87,7 +87,7 @@ export function TeamPass({ data }: { data: TeamPassData }) {
             {BADGES.map((b) => {
               const at = data.unlocked[b.key];
               return (
-                <li key={b.key} className={at ? styles.badgeOn : styles.badgeOff}>
+                <li key={b.key} className={at ? styles.badgeOn : undefined}>
                   <span className={styles.medal} aria-hidden="true" />
                   <span className={styles.badgeTitle}>{at ? b.title : "???"}</span>
                   <span className={styles.badgeDesc}>{b.description}</span>
@@ -105,7 +105,7 @@ export function TeamPass({ data }: { data: TeamPassData }) {
         aria-pressed={back}
         aria-label={back ? "Vorderseite zeigen" : "Orden zeigen"}
       >
-        ◀ ▶
+        <span className={styles.flipArrow} aria-hidden="true" />
       </button>
     </div>
   );

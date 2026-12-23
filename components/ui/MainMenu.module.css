@@ -1,16 +1,15 @@
 .menu {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: minmax(104px, 132px);
-  gap: var(--space-4) var(--space-3);
-  padding: var(--space-5) var(--space-3);
+  gap: clamp(20px, 4vh, 40px) var(--space-2);
   align-content: center;
   min-height: 100%;
+  padding: var(--space-4) var(--space-2);
 }
 
 @media (min-width: 640px) {
   .menu {
-    gap: var(--space-5) var(--space-5);
-    padding: var(--space-6) var(--space-6);
+    gap: 36px 18px;
+    padding: var(--space-4);
   }
 }

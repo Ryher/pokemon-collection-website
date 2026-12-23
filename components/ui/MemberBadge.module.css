@@ -2,8 +2,8 @@
   display: inline-grid;
   place-items: center;
   flex: none;
-  background: var(--card-blue-light);
-  border: var(--px) solid var(--tile-outline);
+  background: var(--card-blue-dark);
+  border: var(--px) solid var(--card-blue-shine);
 }
 
 .s {

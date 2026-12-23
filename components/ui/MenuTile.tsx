@@ -12,10 +12,11 @@ interface MenuTileProps {
   tabIndex?: number;
   onFocus?: () => void;
   onMouseEnter?: () => void;
+  onClick?: () => void;
   ref?: Ref<HTMLAnchorElement>;
 }
 
-/** Dark menu tile with a folder-tab corner; cyan when selected (Spec 3.3). */
+/** Folder-tab tile of the main menu; blue with a double light-blue line when selected (Spec 3.3). */
 export function MenuTile({
   href,
   label,
@@ -24,6 +25,7 @@ export function MenuTile({
   tabIndex,
   onFocus,
   onMouseEnter,
+  onClick,
   ref,
 }: MenuTileProps) {
   return (
@@ -36,11 +38,14 @@ export function MenuTile({
       tabIndex={tabIndex}
       onFocus={onFocus}
       onMouseEnter={onMouseEnter}
+      onClick={onClick}
     >
       <span className={styles.outline}>
-        <span className={styles.inner}>
-          <PixelIcon name={icon} size={48} className={styles.icon} />
-          <span className={styles.label}>{label}</span>
+        <span className={styles.line}>
+          <span className={styles.inner}>
+            <PixelIcon name={icon} className={styles.icon} />
+            <span className={styles.label}>{label}</span>
+          </span>
         </span>
       </span>
     </Link>

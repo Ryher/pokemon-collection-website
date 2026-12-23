@@ -1,16 +1,17 @@
 .dialog {
-  width: min(560px, calc(100vw - 16px));
+  width: min(600px, calc(100vw - 16px));
   max-height: calc(100dvh - 32px);
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--text-dark);
+  color: var(--text);
   overflow: visible;
 }
 
+/* Horizontal stripes like behind the save panel */
 .dialog::backdrop {
-  background: rgb(8 10 16 / 0.72);
-  backdrop-filter: blur(1px);
+  background: repeating-linear-gradient(var(--stripe) 0 3px, var(--stripe-2) 3px 6px);
+  opacity: 0.88;
 }
 
 .dialog[open] {
@@ -28,48 +29,60 @@
   display: flex;
   flex-direction: column;
   max-height: calc(100dvh - 32px);
-  background: var(--bg-grid);
-  border: 3px solid var(--tile-outline);
-  box-shadow: 0 6px 0 var(--tile-outline);
+  background: var(--panel);
+  border: 3px solid var(--panel-line);
+  border-radius: 10px;
+  overflow: hidden;
 }
 
+/* Title strip: black that brightens towards its lower edge */
 .header {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  background: linear-gradient(var(--bar-black-2), var(--bar-black));
-  color: var(--text);
+  min-height: 52px;
+  padding: 0 var(--space-1) 0 var(--space-4);
+  background: linear-gradient(
+    var(--bottom-3) 0 45%,
+    var(--bar-black) 45% 65%,
+    var(--bottom-2) 65% 82%,
+    var(--bg-grid) 82%
+  );
 }
 
 .title {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 26px;
-  letter-spacing: 0.06em;
+  font-weight: inherit;
+  font-size: 32px;
+  line-height: 1.1;
   text-transform: uppercase;
   text-shadow: var(--text-shadow-hard);
 }
 
 .close {
-  width: 36px;
-  height: 36px;
-  border: var(--px) solid var(--tile-outline);
-  background: var(--tile);
-  color: var(--text);
-  font-family: var(--font-display);
-  font-size: 26px;
-  line-height: 1;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  background: none;
   cursor: pointer;
 }
 
-.close:hover {
-  background: var(--select);
+.close:focus-visible {
+  outline-offset: -4px;
 }
 
 .body {
   overflow-y: auto;
-  padding: var(--space-4) var(--space-3);
+  padding: var(--space-4);
+}
+
+@media (max-width: 480px) {
+  .body {
+    padding: var(--space-4) var(--space-3);
+  }
 }

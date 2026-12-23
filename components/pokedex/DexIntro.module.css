@@ -1,0 +1,76 @@
+.intro {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+  animation: gone 1ms 900ms both;
+}
+
+@keyframes gone {
+  to {
+    visibility: hidden;
+  }
+}
+
+/* Both halves draw the same full picture and are cut along the diagonal */
+.half {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(300vw, 300vh);
+  height: max(300vw, 300vh);
+  margin: calc(max(300vw, 300vh) / -2) 0 0 calc(max(300vw, 300vh) / -2);
+  background:
+    radial-gradient(
+      circle,
+      var(--ball-button) 0 min(12vw, 78px),
+      var(--ball-black) min(12vw, 78px) min(15vw, 98px),
+      transparent min(15vw, 98px)
+    ),
+    linear-gradient(
+      45deg,
+      transparent calc(50% - min(5vw, 32px)),
+      var(--ball-black) calc(50% - min(5vw, 32px)) calc(50% + min(5vw, 32px)),
+      transparent calc(50% + min(5vw, 32px))
+    ),
+    radial-gradient(
+      circle,
+      var(--dex-ball) 0 min(56vw, 400px),
+      var(--ball-black) min(56vw, 400px) min(59vw, 420px),
+      var(--ball-grey-dark) min(59vw, 420px)
+    );
+}
+
+.upper {
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+  animation: open-upper 460ms cubic-bezier(0.7, 0, 0.9, 0.4) 420ms both;
+}
+
+.lower {
+  /* overlaps the upper half by a hair, else the cut shows as a thin line */
+  clip-path: polygon(0 0, 0.2% 0, 100% 99.8%, 100% 100%, 0 100%);
+  animation: open-lower 460ms cubic-bezier(0.7, 0, 0.9, 0.4) 420ms both;
+}
+
+@keyframes open-upper {
+  to {
+    transform: translate(40%, -40%);
+  }
+}
+
+@keyframes open-lower {
+  to {
+    transform: translate(-40%, 40%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro {
+    display: none;
+  }
+}
+
+:global(html[data-reduce-motion="1"]) .intro {
+  display: none;
+}

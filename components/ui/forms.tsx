@@ -7,20 +7,15 @@ import type {
 import { useId } from "react";
 import styles from "./forms.module.css";
 
-type ButtonVariant = "primary" | "default" | "danger";
+/** "slab": wide button of the title screen; the others are the hexagon YES / NO buttons. */
+type ButtonVariant = "primary" | "neutral" | "danger" | "slab";
 
 export function PixelButton({
-  variant = "default",
+  variant = "neutral",
   className,
   ...rest
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant }) {
-  return (
-    <button
-      type="button"
-      {...rest}
-      className={`${styles.button} ${styles[variant]} ${className ?? ""}`}
-    />
-  );
+  return <button type="button" {...rest} className={`${styles[variant]} ${className ?? ""}`} />;
 }
 
 interface FieldProps {

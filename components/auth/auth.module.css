@@ -1,28 +1,87 @@
+.stage {
+  position: relative;
+  display: grid;
+  align-content: center;
+  min-height: 100%;
+  overflow: hidden;
+}
+
+/* Huge ball at the left edge: red above, grey below, black band and button (drawn in CSS) */
+.ball {
+  --d: max(110vmin, 620px);
+  position: absolute;
+  top: 50%;
+  left: calc(var(--d) * -0.62);
+  z-index: -1;
+  width: var(--d);
+  height: var(--d);
+  translate: 0 -50%;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 6px var(--tile-outline),
+    0 0 0 16px var(--ball-red-dark);
+  background:
+    repeating-linear-gradient(transparent 0 3px, rgb(0 0 0 / 0.14) 3px 6px),
+    radial-gradient(
+      circle,
+      var(--ball-grey) 0 11%,
+      var(--ball-black) 11% 11.6%,
+      var(--ball-grey) 11.6% 13%,
+      var(--ball-black) 13% 18%,
+      transparent 18%
+    ),
+    linear-gradient(var(--ball-red) 0 47%, var(--ball-black) 47% 53%, var(--ball-grey) 53%);
+}
+
+/* the two stripes that run on behind the panel */
+.ball::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 26px);
+  left: 100%;
+  width: 60vw;
+  height: 52px;
+  background: linear-gradient(
+    var(--ball-red-dark) 0 10px,
+    transparent 10px 42px,
+    var(--ball-grey-dark) 42px
+  );
+}
+
 .panel {
   display: grid;
   gap: var(--space-4);
-  width: min(440px, 100%);
+  width: min(480px, 100%);
   margin: 0 auto;
-  padding: var(--space-6) var(--space-3);
+  padding: var(--space-5) var(--space-3);
 }
 
+/* "Saved Game" panel */
 .card {
-  display: grid;
-  gap: var(--space-4);
-  padding: var(--space-4);
-  background: var(--box-bg);
-  border: 3px solid var(--box-border);
-  box-shadow:
-    inset 0 0 0 3px var(--box-bg),
-    inset 0 0 0 5px var(--box-border-inner),
-    0 4px 0 var(--tile-outline);
-  border-radius: 6px;
+  background: var(--panel-2);
+  border: 3px solid var(--slab-rim);
+  border-radius: 14px;
+  overflow: hidden;
 }
 
 .heading {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--panel-band);
+  border-bottom: 4px solid var(--stripe);
+}
+
+.intro {
+  margin: 4px 0 0;
+  font-size: 23px;
+  line-height: 1.15;
+  color: var(--text-muted);
+}
+
+.body {
+  padding: var(--space-4);
 }
 
 .form {
@@ -32,8 +91,8 @@
 
 .link {
   justify-self: center;
-  font-size: 16px;
-  color: var(--text-link);
+  font-size: 22px;
+  color: var(--select-border);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -46,7 +105,7 @@
 .colors {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   border: 0;
@@ -55,10 +114,9 @@
 .legend {
   width: 100%;
   margin-bottom: 6px;
-  font-family: var(--font-display);
-  font-size: 19px;
-  letter-spacing: 0.08em;
+  font-size: 23px;
   text-transform: uppercase;
+  text-shadow: var(--text-shadow-hard);
 }
 
 .colorOption {
@@ -77,16 +135,15 @@
   place-items: center;
   width: 52px;
   height: 52px;
-  background: var(--card-blue-light);
-  border: 3px solid var(--tile-outline);
+  background: var(--card-blue-dark);
+  border: 3px solid var(--slab-rim);
 }
 
 .colorOption input:checked + .swatch {
-  outline: 3px solid var(--select-border);
-  outline-offset: 2px;
+  border-color: var(--focus-light);
+  outline: 3px solid var(--focus);
 }
 
 .colorOption input:focus-visible + .swatch {
-  outline: 3px solid var(--select);
-  outline-offset: 2px;
+  outline: 3px solid var(--accent-yellow);
 }

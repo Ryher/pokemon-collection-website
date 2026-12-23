@@ -1,1 +1,2 @@
-npx lint-staged
+# relative paths: Windows limits the length of a command line
+npx lint-staged --relative

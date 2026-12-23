@@ -49,7 +49,7 @@ async function History() {
 
 export default function HistoryPage() {
   return (
-    <Screen title="Historie" backHref="/showroom" variant="party">
+    <Screen title="Historie" backHref="/showroom" variant="hall">
       <Suspense fallback={<p className={styles.loading}>Wird geladen …</p>}>
         <History />
       </Suspense>

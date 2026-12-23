@@ -1,25 +1,24 @@
+/* White message box: square, thick grey frame at the top and bottom, grey text with a shadow */
 .box {
   position: relative;
-  padding: var(--space-3) var(--space-4) var(--space-4);
+  padding: var(--space-3) var(--space-4);
   background: var(--box-bg);
-  border: 3px solid var(--box-border);
-  box-shadow:
-    inset 0 0 0 3px var(--box-bg),
-    inset 0 0 0 5px var(--box-border-inner),
-    0 4px 0 var(--tile-outline);
-  border-radius: 6px;
-  color: var(--text-dark);
+  border: solid var(--box-border);
+  border-width: 5px 3px;
+  outline: 2px solid var(--tile-outline);
+  box-shadow: inset 0 0 0 2px var(--box-border-inner);
+  color: var(--ink);
   cursor: pointer;
   user-select: none;
 }
 
 .text {
   margin: 0;
-  font-size: 20px;
-  font-weight: 500;
-  line-height: 1.45;
-  min-height: 2.9em;
+  font-size: 25px;
+  line-height: 1.25;
+  min-height: 2.5em;
   white-space: pre-line;
+  text-shadow: var(--ink-shadow-hard);
 }
 
 /* Keeps the box from growing while typing */
@@ -27,13 +26,17 @@
   visibility: hidden;
 }
 
+.box:focus-visible {
+  outline: 3px solid var(--focus);
+}
+
 .arrow {
   position: absolute;
-  right: var(--space-3);
-  bottom: var(--space-2);
-  width: 12px;
-  height: 8px;
-  background: var(--hp-red);
+  right: 50%;
+  bottom: 4px;
+  width: 20px;
+  height: 10px;
+  background: var(--box-border);
   clip-path: polygon(0 0, 100% 0, 50% 100%);
   animation: bob 0.8s steps(2) infinite;
 }

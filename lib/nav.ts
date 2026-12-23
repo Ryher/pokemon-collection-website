@@ -10,6 +10,9 @@ export interface MenuItem {
   intro: string;
 }
 
+/** sessionStorage note of the Pokédex tile: play the opening animation once. */
+export const DEX_INTRO_KEY = "pokescan:dex-intro";
+
 /** Main menu, 2×3 in reading order (Spec 2.1). */
 export const MENU: readonly MenuItem[] = [
   {

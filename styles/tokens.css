@@ -1,81 +1,185 @@
 /*
- * Design tokens – Pokémon Black/White inspired palette (Spec 3.2).
- * Components use ONLY these variables, never raw hex values.
+ * Design tokens – palette measured from the Pokémon Black/White 2 screens the UI follows
+ * (Spec 3.2). Components use ONLY these variables, never raw hex values.
  */
 :root {
-  /* Menu screen */
-  --bg-grid: #f4f4f6;
-  --bg-grid-line: #d6d8de;
-  --bar-black: #141418;
-  --bar-black-2: #26262c;
-  --bar-text: #f4f4f6;
-  --bar-dim: #4a4a54;
+  /* Top bar (clock, lamps, battery) */
+  --bar-black: #181818;
+  --bar-line-1: #313139;
+  --bar-line-2: #4a5263;
+  --bar-line-3: #7b8c9c;
+  --bar-line-4: #292929;
+  --bar-text: #ffffff;
+  --bar-dim: #848484; /* lamps that are off; 4.5:1 on the bar */
+  --bar-off: #4a4a4a; /* decorative only (empty dots, track) */
 
-  /* Tiles */
-  --tile: #26262c;
-  --tile-2: #34343c;
-  --tile-edge: #3a3a44;
-  --tile-outline: #101014;
-  --select: #18b8d8;
-  --select-2: #0f8fb0;
-  --select-border: #48d0f8;
+  /* Bottom bar */
+  --bottom-1: #636363;
+  --bottom-2: #292929;
+  --bottom-3: #000000;
+  --glyph-close: #ff3921;
+  --glyph-back: #088cff;
+  --glyph-line: #181818;
 
-  /* Party / Pokédex screen */
-  --party-bg: #0e1622;
-  --party-grid-line: #1a2738;
-  --party-slot: #183a5c;
-  --party-slot-2: #22507a;
-  --party-border: #38c8f0;
+  /* Screen backgrounds */
+  --bg-grid: #4a4a4a; /* main menu */
+  --bg-grid-line: #393939;
+  --night: #313131; /* team pass */
+  --night-line: #525252;
+  --stripe: #292929; /* title screen, dialogs */
+  --stripe-2: #101010;
+  --dex-red: #bd2110; /* Pokédex */
+  --dex-red-line: #841808;
+  --bag-blue: #216bd6; /* purse */
+  --bag-star: #005aad;
+  --bag-band: #00318c;
+  --plus-bg: #000000; /* options */
+  --plus: #183931;
+  --info-bg: #101820; /* card info */
+  --info-bg-line: #303841;
+  --hall-black: #000000; /* hall of fame */
+  --hall-line: #2f6bd8;
+  --hall-line-2: #12295f;
+  --hall-a: #2e74a6;
+  --hall-b: #235b97;
+  --hall-c: #0e2939;
+  --hall-d: #098ceb;
+  --hall-e: #0069ec;
+  --hall-f: #002659;
 
-  /* Trend ("HP") bar */
+  /* Menu tiles */
+  --tile: #212121;
+  --tile-2: #424242;
+  --tile-line: #cecece;
+  --tile-outline: #101010;
+  --select: #215a7b;
+  --select-2: #103952;
+  --select-line: #f7f7f7;
+  --select-border: #84b5ff;
+
+  /* Title-screen buttons and inputs */
+  --slab: #181818;
+  --slab-line: #efefef;
+  --slab-rim: #636363;
+  --slab-corner: #4a4a4a;
+  --focus: #21dec6;
+  --focus-light: #b5ffef;
+  --focus-fill: #39424a;
+
+  /* Choice buttons (YES / NO / CONFIRM) */
+  --choice: #393952;
+  --choice-2: #4a4a6b;
+  --choice-line: #9c9cad;
+  --choice-rim: #212129;
+  --danger: #8c1810;
+  --danger-2: #ad2918;
+  --danger-line: #ff8c7b;
+
+  /* Panels */
+  --panel: #424242;
+  --panel-2: #313131;
+  --panel-band: #181818;
+  --panel-line: #a5a5a5;
+
+  /* Item bars (purse) */
+  --item: #313131;
+  --item-line: #b5b5b5;
+  --item-cap: #9c9c9c;
+
+  /* Pokédex list */
+  --dex-black: #181818;
+  --dex-row: #101010;
+  --dex-row-on: #523121;
+  --dex-text-on: #fff76b;
+  --dex-light: #dedede;
+  --dex-light-ink: #313131;
+  --dex-tab-on: #4a4a4a;
+
+  /* Card info sheet */
+  --paper: #d6dee7;
+  --paper-line: #b5bdc6;
+  --paper-light: #f7ffff;
+  --navy: #202841;
+  --navy-line: #414961;
+  --strip-blue: #1094e7;
+  --strip-blue-dark: #2963c6;
+  --type-tag: #b83214;
+  --type-tag-line: #712008;
+
+  /* Options rows */
+  --row: #293131;
+  --row-label: #4a5252;
+  --row-line: #63b5b5;
+  --row-text: #42dee7;
+  --row-text-shadow: #21636b;
+  --row-dim: #a3aaa6;
+
+  /* Trend ("HP") bar and states */
   --hp-green: #58d058;
   --hp-yellow: #f8c830;
   --hp-red: #f04838;
-  --hp-track: #0b2a1a;
 
   /* Team pass */
-  --card-blue: #8ccaf0;
-  --card-blue-light: #bee2f8;
-  --card-blue-dark: #3a7cb8;
+  --card-blue: #295ade;
+  --card-blue-light: #4284ef;
+  --card-blue-shine: #639cff;
+  --card-blue-dark: #184ace;
+  --card-blue-deep: #0031ad;
+  --card-rim: #1042c6;
 
   /* Accents & text */
-  --accent-yellow: #f8d030;
+  --accent-yellow: #ffce29;
+  --accent-yellow-dark: #b59418;
   --text: #ffffff;
-  --text-shadow: #202028;
-  --text-dark: #202028;
-  --text-muted: #5f5f6b;
-  /* Text colors on light ground with ≥ 4.5:1 contrast (WCAG AA) */
-  --text-link: #1c58b0;
-  --text-good: #17692f;
-  --text-bad: #a8182c;
+  --text-shadow: #848484;
+  --text-muted: #c6c6ce; /* on dark ground */
+  --text-good: #7be77b;
+  --text-bad: #ffa08f;
+  /* on white / paper */
+  --ink: #5a5252;
+  --ink-shadow: #b5b5bd;
+  --ink-link: #0000d6;
+  --ink-good: #17692f;
+  --ink-bad: #c70000;
 
   /* Text box (dialogs) */
-  --box-bg: #fbfbfb;
-  --box-border: #303038;
-  --box-border-inner: #9aa0ac;
+  --box-bg: #ffffff;
+  --box-border: #525252;
+  --box-border-inner: #a5a5ad;
 
-  /* Icon colors (pixel icons) */
+  /* Icon colors (menu line icons, avatars, medals) */
+  --icon-peach: #ffceb5;
+  --icon-crimson: #ff314a;
+  --icon-sky: #08adff;
+  --icon-lemon: #ffd621;
+  --icon-violet: #de31ff;
+  --icon-mint: #18de7b;
   --icon-outline: #181820;
   --icon-red: #e83048;
   --icon-red-dark: #a8182c;
-  --icon-pink: #f05888;
   --icon-orange: #f89820;
   --icon-orange-dark: #c06808;
   --icon-purple: #a890f0;
+  --icon-purple-dark: #6848b8;
   --icon-green: #48d068;
   --icon-green-dark: #208840;
   --icon-gold: #f8c030;
   --icon-gold-dark: #c08810;
   --icon-gold-light: #fff0a0;
   --icon-blue: #3890f8;
-  --icon-blue-light: #a8d8ff;
   --icon-blue-dark: #1c58b0;
-  --icon-purple-dark: #6848b8;
   --icon-skin: #f8c8a0;
   --icon-hair: #6a4020;
   --icon-white: #f8f8f8;
-  --icon-screen: #a8f0b8;
-  --icon-brown: #885830;
+
+  /* Ball motif (title screen, shutter, catch and opening animation) */
+  --ball-red: #d63939;
+  --ball-red-dark: #7b2121;
+  --ball-grey: #84949c;
+  --ball-grey-dark: #4a525a;
+  --ball-black: #212121;
+  --ball-button: #e7efef;
+  --dex-ball: #f73921;
 
   /* Desktop backdrop */
   --backdrop: #0b0b10;
@@ -89,16 +193,18 @@
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 32px;
-  --statusbar-h: 30px;
+  --statusbar-h: 40px;
   --bottombar-h: 56px;
   --screen-max: 960px;
   --grid-cell: 16px;
 
-  /* Type */
-  --font-pixel: var(--font-pixelify), "Courier New", monospace;
-  /* Condensed bold pixel font for labels, titles and numbers (closest to the B/W menus) */
-  --font-display: var(--font-jersey), var(--font-pixel);
-  --text-shadow-hard: 2px 2px 0 var(--text-shadow);
+  /* Type: one narrow pixel font for everything, like the games (Handjet, see app/layout.tsx) */
+  --font-display: var(--font-zero), var(--font-handjet), "Courier New", monospace;
+  --text-shadow-hard: 0.06em 0.06em 0 var(--text-shadow);
+  --ink-shadow-hard: 0.06em 0.06em 0 var(--ink-shadow);
+
+  /* Shapes */
+  --hex: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%);
 
   /* Motion */
   --ease-snap: cubic-bezier(0.2, 0.9, 0.3, 1);

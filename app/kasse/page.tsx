@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Kasse · PokéScan" };
 
 export default function KassePage() {
   return (
-    <Screen title="Kasse" backHref="/">
+    <Screen title="Kasse" backHref="/" variant="bag">
       <KasseView />
     </Screen>
   );

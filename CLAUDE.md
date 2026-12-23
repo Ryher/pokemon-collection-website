@@ -79,12 +79,14 @@ data/                   private test images (gitignored)
 
 ## Design rules (important)
 
-- **Inspired by, never copied:** Do not use sprites, fonts, music or other assets from the Pokémon games. Draw all icons, avatars and sounds yourself (SVG pixel art on a 16 px or 32 px grid). Card images from the TCGdex API are fine.
-- Use only the tokens in `styles/tokens.css`. No hard-coded hex values in components.
-- Pixel look: `image-rendering: pixelated`, integer scaling, hard shadows (no blur), no rounded corners on tiles. Tiles get the folder-tab corner via `clip-path`.
-- Fonts: `--font-display` (Jersey 15, weight 400 only – never bold) for labels, titles, numbers; `--font-pixel` (Pixelify Sans 400/500) for running text. Labels uppercase, white, 2 px hard shadow.
+- **As close as possible to the reference screens, but self-drawn:** the user keeps screenshots of Pokémon Black/White 2 in `design/` (gitignored, private: never commit or edit). Match their colors, proportions and patterns (Spec 3.1 maps screens to pages). Do not use sprites, fonts, music or other assets from the games: draw all icons, avatars, patterns and sounds yourself. Card images from the TCGdex API are fine.
+- Use only the tokens in `styles/tokens.css` (measured from the screenshots). No hard-coded hex values in components.
+- All screens are dark or colored, so default text is `--text` (white, grey hard shadow); on white/paper use `--ink`. Pick the background with `<Screen variant>` (menu, title, dex, info, hall, pass, bag, options).
+- Font: Handjet for everything (`--font-display`, weight 500), plus our one-glyph font for an open zero (`app/fonts/`). It is narrow: 22–28 px for normal text, never below 17 px.
+- Buttons: `PixelButton` (hexagon; `variant="slab"` for the title screen). Links that look like buttons: `composes: neutral from "…/ui/forms.module.css"` (`default` is not a valid name there).
+- Clipped shapes (`clip-path`) go on pseudo elements, so the focus ring stays visible.
 - Building blocks live in `components/ui/` (see `/styleguide`). Every page renders `<Screen>` in its `page.tsx` (not a layout) so the slide transition works; forward links use `transitionTypes={["nav-forward"]}`, back links `["nav-back"]`.
-- Pixel icons are 16×16 maps in `components/icons/pixelIcons.ts` (test checks size and palette).
+- Menu icons are 32×32 single-color maps, bar symbols small maps in `components/icons/pixelIcons.ts` (test checks size and pixels).
 - Check UI changes visually: `npm run build && npx next start -p 3100`, then `npx tsx scripts/screenshots.ts http://localhost:3100` (phone + desktop PNGs in `scripts/out/shots/`). Stop the server afterwards (find it by port 3100).
 - Every interactive screen must work with the keyboard (arrows / Enter / Escape) and touch.
 - Respect `prefers-reduced-motion` in every animation.

@@ -12,30 +12,34 @@
   gap: var(--space-3);
   align-items: end;
   padding: var(--space-3);
-  background: var(--box-bg);
-  border: 3px solid var(--box-border);
+  background: var(--panel-2);
+  border: 3px solid var(--panel-line);
+  border-radius: 10px;
 }
 
 .modes {
   display: flex;
-  border: var(--px) solid var(--tile-outline);
+  gap: 4px;
 }
 
+/* Tabs like the lists of the Pokédex */
 .mode {
-  min-height: 44px;
-  padding: 0 var(--space-3);
-  border: 0;
-  background: var(--tile);
-  color: var(--text);
-  font-family: var(--font-display);
-  font-size: 20px;
+  min-height: 46px;
+  padding: 0 var(--space-3) 2px;
+  background: var(--slab);
+  border: 3px solid var(--slab-rim);
+  font-size: 25px;
+  line-height: 1;
   text-transform: uppercase;
-  text-shadow: var(--text-shadow-hard);
+  color: var(--text-muted);
   cursor: pointer;
 }
 
 .modeActive {
-  background: linear-gradient(var(--select), var(--select-2));
+  background: var(--select);
+  border-color: var(--select-border);
+  color: var(--text);
+  text-shadow: var(--text-shadow-hard);
 }
 
 /* ---------- Camera ---------- */
@@ -47,12 +51,13 @@
 .viewfinder {
   position: relative;
   aspect-ratio: 3 / 4;
-  height: 46dvh;
+  height: 42dvh;
   width: auto;
   max-width: 100%;
   justify-self: center;
   background: var(--bar-black);
-  border: 3px solid var(--tile-outline);
+  border: 3px solid var(--tile-line);
+  outline: 3px solid var(--tile-outline);
   overflow: hidden;
 }
 
@@ -65,7 +70,7 @@
 /* Card-shaped frame with dimmed surroundings */
 .frame {
   position: absolute;
-  border: 3px solid var(--select-border);
+  border: 3px solid var(--focus);
   border-radius: 10px;
   box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.45);
   pointer-events: none;
@@ -103,8 +108,7 @@
   padding: var(--space-2);
   background: var(--bar-black);
   color: var(--text);
-  font-family: var(--font-display);
-  font-size: 20px;
+  font-size: 25px;
   line-height: 1.1;
   text-align: center;
 }
@@ -134,46 +138,33 @@
 }
 
 .uploadButton {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 var(--space-4);
-  background: linear-gradient(var(--tile-2), var(--tile));
-  border: var(--px) solid var(--tile-outline);
-  box-shadow: 0 4px 0 var(--tile-outline);
-  font-family: var(--font-display);
-  font-size: 22px;
-  text-transform: uppercase;
-  color: var(--text);
-  text-shadow: var(--text-shadow-hard);
-  cursor: pointer;
+  composes: neutral from "../ui/forms.module.css";
 }
 
 .uploadButton:focus-within {
-  outline: 3px solid var(--select-border);
+  outline: 3px solid var(--focus);
 }
 
 /* Big round shutter like a ball button */
 .shutter {
-  width: 76px;
-  height: 76px;
+  width: 80px;
+  height: 80px;
+  border: 5px solid var(--ball-black);
   border-radius: 50%;
-  border: 5px solid var(--tile-outline);
   background:
     radial-gradient(
       circle,
-      var(--icon-white) 0 12px,
-      var(--tile-outline) 12px 17px,
+      var(--ball-button) 0 12px,
+      var(--ball-black) 12px 17px,
       transparent 17px
     ),
-    linear-gradient(var(--icon-red) 0 45%, var(--tile-outline) 45% 55%, var(--icon-white) 55%);
-  box-shadow: 0 5px 0 var(--tile-outline);
+    linear-gradient(var(--dex-ball) 0 45%, var(--ball-black) 45% 55%, var(--ball-button) 55%);
+  box-shadow: 0 0 0 2px var(--tile-line);
   cursor: pointer;
 }
 
 .shutter:active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow: 0 2px 0 var(--tile-outline);
+  transform: scale(0.94);
 }
 
 .shutter:disabled {
@@ -199,9 +190,9 @@
   margin: 0;
   padding: var(--space-2) var(--space-3);
   list-style: none;
-  background: var(--box-bg);
-  border: 3px solid var(--box-border);
-  color: var(--text-dark);
+  background: var(--panel-2);
+  border: 3px solid var(--panel-line);
+  border-radius: 10px;
 }
 
 .step {
@@ -209,26 +200,26 @@
   grid-template-columns: auto auto minmax(0, 1fr);
   align-items: center;
   gap: var(--space-2);
-  font-size: 16px;
+  font-size: 22px;
+  line-height: 1.1;
 }
 
 .stepLabel {
-  font-family: var(--font-display);
-  font-size: 19px;
+  color: var(--row-text);
 }
 
 .stepLamp {
   width: 12px;
   height: 12px;
-  border: 2px solid var(--box-border);
+  border: 2px solid var(--panel-line);
 }
 
 .lamp-idle {
-  background: var(--bg-grid-line);
+  background: var(--slab);
 }
 
 .lamp-running {
-  background: var(--select);
+  background: var(--row-text);
   animation: pulse 1s steps(2) infinite;
 }
 
@@ -261,21 +252,23 @@
 
 .candidate {
   display: grid;
+  align-content: start;
   gap: 4px;
   width: 100%;
+  height: 100%;
   padding: var(--space-2);
   text-align: left;
-  background: var(--tile);
-  border: 3px solid var(--tile-outline);
-  box-shadow: 0 3px 0 var(--tile-outline);
+  background: var(--slab);
+  border: 3px solid var(--tile-line);
   color: var(--text);
   cursor: pointer;
 }
 
 .candidate:hover,
 .candidate:focus-visible {
-  border-color: var(--select-border);
-  background: var(--select-2);
+  outline: 2px solid var(--focus);
+  border-color: var(--focus-light);
+  background: var(--focus-fill);
 }
 
 .candidate img,
@@ -292,15 +285,15 @@
 }
 
 .candidateName {
-  font-family: var(--font-display);
-  font-size: 20px;
-  line-height: 1.05;
+  font-size: 25px;
+  line-height: 1;
   text-shadow: var(--text-shadow-hard);
 }
 
 .candidateMeta {
-  font-size: 13px;
-  color: var(--card-blue-light);
+  font-size: 19px;
+  line-height: 1.1;
+  color: var(--text-muted);
 }
 
 /* ---------- Series ---------- */
@@ -317,8 +310,8 @@
   padding: var(--space-2);
   overflow-x: auto;
   list-style: none;
-  background: var(--party-bg);
-  border: 3px solid var(--tile-outline);
+  background: var(--slab);
+  border: 3px solid var(--panel-line);
 }
 
 .stripItem {
@@ -326,7 +319,7 @@
   flex: none;
   width: 44px;
   height: 60px;
-  border: 3px solid var(--bar-dim);
+  border: 3px solid var(--slab-rim);
   background: var(--tile);
 }
 
@@ -343,13 +336,12 @@
   padding: 0 3px;
   background: var(--bar-black);
   color: var(--text);
-  font-family: var(--font-display);
-  font-size: 13px;
-  line-height: 1.2;
+  font-size: 17px;
+  line-height: 1.1;
 }
 
 .pending {
-  border-color: var(--bar-dim);
+  border-color: var(--slab-rim);
   animation: pulse 1s steps(2) infinite;
 }
 
@@ -379,15 +371,16 @@
 }
 
 .counter {
-  font-family: var(--font-display);
-  font-size: 22px;
-  color: var(--text-dark);
+  font-size: 26px;
+  line-height: 1.1;
+  text-shadow: var(--text-shadow-hard);
 }
 
 .runningNow {
   display: block;
-  font-size: 17px;
+  font-size: 21px;
   color: var(--text-muted);
+  text-shadow: none;
 }
 
 /* ---------- Review ---------- */
@@ -410,9 +403,21 @@
   gap: var(--space-3);
   align-items: start;
   padding: var(--space-2);
-  background: var(--box-bg);
-  border: 3px solid var(--box-border);
-  border-left-width: 8px;
+  background: var(--panel-2);
+  border: 3px solid var(--panel-line);
+  border-left-width: 10px;
+}
+
+.reviewRow.sure {
+  border-left-color: var(--hp-green);
+}
+
+.reviewRow.unsure {
+  border-left-color: var(--hp-yellow);
+}
+
+.reviewRow.none {
+  border-left-color: var(--hp-red);
 }
 
 .reviewThumb {
@@ -429,24 +434,24 @@
 }
 
 .reviewStatus {
-  font-family: var(--font-display);
-  font-size: 18px;
+  font-size: 24px;
+  line-height: 1.1;
   text-transform: uppercase;
 }
 
 .reviewHint {
-  font-size: 15px;
+  font-size: 20px;
+  line-height: 1.15;
   color: var(--text-muted);
 }
 
 .remove {
-  width: 36px;
-  height: 36px;
-  border: var(--px) solid var(--tile-outline);
-  background: var(--tile);
-  color: var(--text);
-  font-family: var(--font-display);
-  font-size: 24px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
   cursor: pointer;
 }
 

@@ -1,0 +1,48 @@
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+}
+
+.streaks {
+  animation: sweep 700ms var(--ease-snap) both;
+}
+
+@keyframes sweep {
+  from {
+    transform: translate(-40%, 40%);
+  }
+}
+
+.discs circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: grow 600ms var(--ease-snap) both;
+}
+
+@keyframes grow {
+  from {
+    transform: scale(0);
+  }
+}
+
+.a {
+  fill: var(--hall-a);
+}
+.b {
+  fill: var(--hall-b);
+}
+.c {
+  fill: var(--hall-c);
+}
+.d {
+  fill: var(--hall-d);
+}
+.e {
+  fill: var(--hall-e);
+}
+.f {
+  fill: var(--hall-f);
+}

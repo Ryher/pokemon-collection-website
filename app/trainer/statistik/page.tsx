@@ -36,7 +36,7 @@ async function Stats() {
 
 export default function StatisticsPage() {
   return (
-    <Screen title="Statistik" backHref="/trainer" variant="party">
+    <Screen title="Statistik" backHref="/trainer" variant="pass">
       <Suspense fallback={<p style={{ padding: 24, color: "white" }}>Statistik wird geladen …</p>}>
         <Stats />
       </Suspense>

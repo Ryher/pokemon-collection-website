@@ -1,36 +1,96 @@
 "use client";
 
-import { useState } from "react";
-import { PixelButton, PixelInput, PixelSelect } from "@/components/ui/forms";
+import { useId, useState, type KeyboardEvent } from "react";
+import { PixelButton, PixelInput } from "@/components/ui/forms";
 import { Notice } from "@/components/ui/Notice";
 import type { TextSpeed } from "@/components/ui/TextBox";
 import { api } from "@/lib/apiClient";
 import { useSettings, writeSettings } from "@/lib/settings";
 import styles from "./options.module.css";
 
+/** One settings row like the options of the games: label, then all choices side by side. */
+function ChoiceRow<T extends string>({
+  label,
+  value,
+  choices,
+  onChange,
+}: {
+  label: string;
+  value: T;
+  choices: Record<T, string>;
+  onChange: (value: T) => void;
+}) {
+  const keys = Object.keys(choices) as T[];
+  const labelId = useId();
+
+  /** Radio group keys: arrows move the choice, only the active one is in the tab order. */
+  function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+    const step =
+      e.key === "ArrowRight" || e.key === "ArrowDown"
+        ? 1
+        : e.key === "ArrowLeft" || e.key === "ArrowUp"
+          ? -1
+          : 0;
+    if (!step) return;
+    e.preventDefault();
+    const next = (keys.indexOf(value) + step + keys.length) % keys.length;
+    onChange(keys[next]);
+    (e.currentTarget.children[next] as HTMLElement).focus();
+  }
+
+  return (
+    <div className={styles.row}>
+      <span id={labelId} className={styles.rowLabel}>
+        {label}
+      </span>
+      <div
+        role="radiogroup"
+        aria-labelledby={labelId}
+        className={styles.choices}
+        onKeyDown={onKeyDown}
+      >
+        {keys.map((k) => (
+          <button
+            key={k}
+            type="button"
+            role="radio"
+            aria-checked={value === k}
+            tabIndex={value === k ? 0 : -1}
+            className={styles.choice}
+            onClick={() => onChange(k)}
+          >
+            {choices[k]}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const TEXT_SPEEDS: Record<TextSpeed, string> = {
+  slow: "Langsam",
+  normal: "Normal",
+  fast: "Schnell",
+  instant: "Sofort",
+};
+
 /** Text speed and reduced motion for this device (Spec 2.7). */
 export function DeviceSettingsForm() {
   const settings = useSettings();
   return (
-    <div className={styles.fields}>
-      <PixelSelect
-        label="Textgeschwindigkeit"
+    <div className={styles.rows}>
+      <ChoiceRow
+        label="Texttempo"
         value={settings.textSpeed}
-        onChange={(e) => writeSettings({ textSpeed: e.target.value as TextSpeed })}
-      >
-        <option value="slow">Langsam</option>
-        <option value="normal">Normal</option>
-        <option value="fast">Schnell</option>
-        <option value="instant">Sofort</option>
-      </PixelSelect>
-      <label className={styles.check}>
-        <input
-          type="checkbox"
-          checked={settings.reduceMotion}
-          onChange={(e) => writeSettings({ reduceMotion: e.target.checked })}
-        />
-        Animationen reduzieren
-      </label>
+        choices={TEXT_SPEEDS}
+        onChange={(textSpeed) => writeSettings({ textSpeed })}
+      />
+      <ChoiceRow
+        label="Animationen"
+        value={settings.reduceMotion ? "off" : "on"}
+        choices={{ on: "An", off: "Reduziert" }}
+        onChange={(v) => writeSettings({ reduceMotion: v === "off" })}
+      />
     </div>
   );
 }

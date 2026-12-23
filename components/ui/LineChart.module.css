@@ -3,29 +3,30 @@
   gap: var(--space-2);
   margin: 0;
   padding: var(--space-3);
-  background: rgb(0 0 0 / 0.25);
-  border: 3px solid var(--party-border);
+  background: var(--navy);
+  border: 2px solid var(--navy-line);
   color: var(--text);
 }
 
 .caption {
   font-family: var(--font-display);
-  font-size: 20px;
+  font-size: 24px;
   text-shadow: var(--text-shadow-hard);
 }
 
 .empty {
   margin: 0;
   padding: var(--space-3);
-  border: 3px dashed var(--party-border);
-  color: var(--card-blue-light);
+  background: var(--navy);
+  border: 2px dashed var(--navy-line);
+  color: var(--text-muted);
 }
 
 .plot {
   position: relative;
   height: 180px;
   margin-top: 30px; /* room for the tooltip above the plot */
-  margin-left: 64px;
+  margin-left: 72px;
 }
 
 .svg {
@@ -38,18 +39,18 @@
 }
 
 .svg:focus-visible {
-  outline: 3px solid var(--select-border);
+  outline: 3px solid var(--focus);
   outline-offset: 4px;
 }
 
 .grid {
-  stroke: var(--party-grid-line);
+  stroke: var(--navy-line);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
 
 .area {
-  fill: var(--select);
+  fill: var(--select-border);
   opacity: 0.14;
 }
 
@@ -61,7 +62,7 @@
 }
 
 .crosshair {
-  stroke: var(--card-blue-light);
+  stroke: var(--text-muted);
   stroke-width: 1;
   stroke-dasharray: 3 3;
   vector-effect: non-scaling-stroke;
@@ -73,7 +74,7 @@
   height: 10px;
   margin: -5px 0 0 -5px;
   background: var(--select-border);
-  border: 2px solid var(--party-bg);
+  border: 2px solid var(--navy);
   border-radius: 50%;
   pointer-events: none;
 }
@@ -85,21 +86,21 @@
   padding: 2px 8px;
   background: var(--box-bg);
   border: var(--px) solid var(--box-border);
-  color: var(--text-dark);
+  color: var(--ink);
   font-family: var(--font-display);
-  font-size: 17px;
+  font-size: 22px;
   white-space: nowrap;
   pointer-events: none;
 }
 
 .yAxis {
   position: absolute;
-  left: -64px;
+  left: -72px;
   top: 0;
   bottom: 0;
-  width: 58px;
-  font-size: 13px;
-  color: var(--card-blue-light);
+  width: 66px;
+  font-size: 18px;
+  color: var(--text-muted);
   text-align: right;
 }
 
@@ -112,21 +113,21 @@
 .xAxis {
   display: flex;
   justify-content: space-between;
-  margin-left: 64px;
-  font-size: 13px;
-  color: var(--card-blue-light);
+  margin-left: 72px;
+  font-size: 18px;
+  color: var(--text-muted);
 }
 
 .table summary {
   cursor: pointer;
-  font-size: 15px;
-  color: var(--card-blue-light);
+  font-size: 19px;
+  color: var(--text-muted);
 }
 
 .table table {
   margin-top: var(--space-2);
   border-collapse: collapse;
-  font-size: 15px;
+  font-size: 19px;
 }
 
 .table th,

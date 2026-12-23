@@ -32,7 +32,7 @@ async function Pass() {
 
 export default function TrainerPage() {
   return (
-    <Screen title="Trainer" backHref="/" variant="party">
+    <Screen title="Trainer" backHref="/" variant="pass">
       <div className={styles.page}>
         <Suspense fallback={<p>Team-Pass wird geladen …</p>}>
           <Pass />

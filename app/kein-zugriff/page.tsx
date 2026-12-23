@@ -14,7 +14,7 @@ export default function NoAccessPage() {
       intro="Dieses Konto gehört nicht zum Team. Melde dich mit einem anderen Konto an."
     >
       <form action={signOut}>
-        <PixelButton type="submit" variant="primary">
+        <PixelButton type="submit" variant="slab">
           Abmelden
         </PixelButton>
       </form>

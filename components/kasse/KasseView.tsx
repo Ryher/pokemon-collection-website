@@ -267,7 +267,7 @@ function NewExpense({
         <fieldset className={styles.people}>
           <legend>Beteiligt</legend>
           {members.map((m) => (
-            <label key={m.uuid}>
+            <label key={m.uuid} className={styles.person}>
               <input
                 type="checkbox"
                 checked={included.includes(m.uuid)}

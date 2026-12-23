@@ -128,43 +128,57 @@ Preisalarme, Tauschliste, Booster-Bilanz, PWA/Offline-Modus, Soundeffekte, gegra
 
 ### 3.1 Leitbild
 
-Eigene Oberfläche **im Stil von** Pokémon Schwarz/Weiß, also keine Kopie. Alle Icons und Avatare werden selbst erstellt. Sprites, Schriften und Musik aus den Spielen werden nicht übernommen. Kartenbilder kommen über die TCGdex-API.
+Eigene Oberfläche, die den Bildschirmen von Pokémon Schwarz/Weiß 2 **so nah wie möglich** kommt: gemessene Farben, gleiche Proportionen der Kacheln, Knöpfe und Leisten, gleiche Hintergrundmuster. Referenz sind die privaten Screenshots in `design/` (gitignored). Alle Icons, Avatare, Muster und Formen werden selbst gezeichnet (SVG/CSS). Sprites, Schriften und Musik aus den Spielen werden nicht übernommen. Kartenbilder kommen über die TCGdex-API.
 
-### 3.2 Farbpalette (aus den Screenshots abgeleitet)
+| Bereich | Vorbild | Merkmale |
+|---|---|---|
+| Hauptmenü | Menü (C-Gear) | graues Raster, Aktenreiter-Kacheln 124:41, einfarbige schräge Umriss-Icons, Auswahl blau mit hellblau-weißer Linie |
+| Login, Profil | Startbildschirm | dunkle Zeilen, großer Ball links, „Spielstand“-Feld, Balken-Knopf mit weißer Linie (aktiv türkis) |
+| Pokédex, Sets | Pokédex | rotes Raster, schwarzer Kopf mit gelber Stufenlinie, Zähler auf Hellgrau, schwarze schräge Zeilen mit gelber Klammer, Auswahl braun mit gelber Schrift; Öffnungsanimation mit Ball |
+| Karte (Detail, Dialog) | Pokémon-Info | blauer Titelstreifen, dunkelblaue Beschriftungen, Werte auf liniertem Papier |
+| Showroom | Ruhmeshalle | schwarze Bühne, blaue Zacken und Kreise im Wechsel, Titel und Name zwischen doppelten blauen Linien |
+| Team-Pass | Trainerpass | kräftiges Blau, schwarzer Rahmen, gelbe Marken, Ring-Emblem, Knopf mit Doppelpfeil |
+| Kasse | Beutel | blaues Sternmuster, Einträge als Item-Balken mit Ball-Kappe |
+| Optionen | Optionen | schwarz mit grünen Pluszeichen, türkis umrandete Zeilen, alle Möglichkeiten nebeneinander |
+| Dialoge, Textboxen | Speichern | weiße Textbox mit grauem Rahmen, dunkles Feld, sechseckige JA/NEIN-Knöpfe |
+
+### 3.2 Farbpalette (an den Screenshots gemessen)
+
+Alle Werte stehen in `styles/tokens.css`. Die wichtigsten:
 
 | Token | Hex | Verwendung |
 |---|---|---|
-| `--bg-grid` | `#F4F4F6` | Menü-Hintergrund |
-| `--bg-grid-line` | `#D6D8DE` | Kästchenraster |
-| `--bar-black` | `#141418` | Statusleiste, Fußleiste |
-| `--tile` | `#26262C` | Menükachel |
-| `--tile-edge` | `#3A3A44` | Kachelkante / Reiter |
-| `--select` | `#18B8D8` | Ausgewählte Kachel |
-| `--select-border` | `#48D0F8` | Auswahlrahmen |
-| `--party-bg` | `#0E1622` | Team-/Pokédex-Hintergrund |
-| `--party-slot` | `#183A5C` → `#22507A` | Slot-Verlauf |
-| `--party-border` | `#38C8F0` | Slot-Rahmen |
-| `--hp-green` | `#58D058` | Trend steigt |
-| `--hp-yellow` | `#F8C830` | Trend stabil |
-| `--hp-red` | `#F04838` | Trend fällt |
-| `--card-blue` | `#8CCAF0` / `#BEE2F8` | Team-Pass |
-| `--accent-yellow` | `#F8D030` | Hervorhebungen |
-| `--text` | `#FFFFFF` + Schatten `#202028` | Pixeltext |
+| `--bg-grid` / `--bg-grid-line` | `#4A4A4A` / `#393939` | Menü-Raster |
+| `--bar-black`, `--bar-line-1…4` | `#181818`, … | Statusleiste mit Metallkante |
+| `--tile` / `--tile-2` / `--tile-line` | `#212121` / `#424242` / `#CECECE` | Menükachel |
+| `--select` / `--select-2` / `--select-border` | `#215A7B` / `#103952` / `#84B5FF` | Auswahl |
+| `--choice` / `--choice-line` | `#393952` / `#9C9CAD` | sechseckige Knöpfe |
+| `--focus` / `--focus-light` | `#21DEC6` / `#B5FFEF` | Fokus, aktiver Balken |
+| `--dex-red` / `--accent-yellow` | `#BD2110` / `#FFCE29` | Pokédex |
+| `--paper` / `--navy` / `--strip-blue` | `#D6DEE7` / `#202841` / `#1094E7` | Karten-Info |
+| `--card-blue` / `--card-blue-light` | `#295ADE` / `#4284EF` | Team-Pass |
+| `--bag-blue` / `--bag-star` | `#216BD6` / `#005AAD` | Kasse |
+| `--row-text` / `--row-line` / `--plus` | `#42DEE7` / `#63B5B5` / `#183931` | Optionen |
+| `--hall-a…f`, `--hall-line` | Blautöne | Ruhmeshalle |
+| `--hp-green/yellow/red` | `#58D058` / `#F8C830` / `#F04838` | Trend |
 
-Icon-Farben: Rot `#E83048`, Pink `#F05888`, Orange `#F89820`, Lila `#A890F0`, Grün `#48D068`, Gold `#F8C030`.
+Menü-Icons in Kachel-Reihenfolge: Pfirsich, Rot, Blau, Gelb, Violett, Grün. Wo das Original zu wenig Kontrast hat (z. B. ausgeschaltete Lämpchen), ist die Farbe heller, damit WCAG AA eingehalten wird.
 
 ### 3.3 Typografie & Formen
 
-- **Pixel-Schriften** (OFL-lizenziert): *Jersey 15* (schmal, fett) für Beschriftungen, Titel und Zahlen; *Pixelify Sans* für Fließtext. Labels in Großbuchstaben, weiß, mit 2 px hartem Schatten unten rechts.
-- **Kacheln:** abgeschrägte Reiter-Ecke oben links (wie ein Aktenreiter), 2 px Rahmen, keine Rundungen; nur der äußere „Bildschirm“ hat runde Ecken.
-- **Pixelgrafik:** `image-rendering: pixelated`, Icons auf 16er- oder 32er-Raster, ganzzahlig skaliert.
-- **Textboxen** für Dialoge: weiße Box mit dunklem Doppelrahmen, Text erscheint Zeichen für Zeichen (abschaltbar), ▼-Pfeil blinkt zum Weiterklicken.
+- **Eine Pixel-Schrift für alles:** *Handjet* (OFL), schmal und hoch wie in den Spielen. Ihre durchgestrichene Null liest sich wie eine 8, darum kommt die „0“ aus einer eigenen Ein-Zeichen-Schrift (`app/fonts/`, aus Handjet abgeleitet). Titel und Knöpfe in Großbuchstaben, weiß mit hartem grauem Schatten; auf Weiß grau mit hellem Schatten.
+- **Kacheln:** Reiter-Ecke oben links, 45°-Schräge, die als Diagonale in der Kachel weiterläuft.
+- **Knöpfe:** Sechseck mit heller Linie; auf dem Startbildschirm breite Balken.
+- **Fußleiste:** Titel links, rechts rotes Kreuz (Hauptmenü, auf Unterseiten) und blauer Pfeil (zurück).
+- **Pixelgrafik:** Menü-Icons auf 32er-Raster, Avatare und Symbole auf kleinem Raster, harte Schatten.
+- **Textboxen** für Dialoge: Text erscheint Zeichen für Zeichen (abschaltbar), ▼-Pfeil wippt zum Weiterklicken.
 
 ### 3.4 Animation
 
 - Menü: Auswahlrahmen pulsiert leicht; Seitenwechsel mit horizontalem Wisch-Übergang.
 - Scan-Erfolg: Fang-Animation (Ball wackelt 3×).
-- Showroom: Lichtkegel, Holo-Glanz (CSS-Verlauf + `mix-blend-mode`), Konfetti beim Champ.
+- Pokédex: Beim Öffnen aus dem Hauptmenü teilt sich ein großer Ball entlang der Diagonale.
+- Showroom: blaue Formen fahren ein, Holo-Glanz (CSS-Verlauf + `mix-blend-mode`), Konfetti beim Champ.
 - `prefers-reduced-motion` und die Option „Animationen reduzieren“ werden respektiert (dann nur Überblendungen).
 
 ### 3.5 Responsiveness

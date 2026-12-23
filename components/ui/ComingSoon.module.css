@@ -9,7 +9,6 @@
 
 .icon {
   align-self: center;
-  filter: drop-shadow(4px 4px 0 var(--bg-grid-line));
 }
 
 .box {

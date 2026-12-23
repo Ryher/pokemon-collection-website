@@ -1,24 +1,26 @@
 import type { Metadata, Viewport } from "next";
-import { Jersey_15, Pixelify_Sans } from "next/font/google";
+import { Handjet } from "next/font/google";
+import localFont from "next/font/local";
 import { SettingsApplier } from "@/components/ui/SettingsApplier";
 import { StatusBar } from "@/components/ui/StatusBar";
 import styles from "./layout.module.css";
 import "./globals.css";
 
-// OFL-licensed pixel fonts, self-hosted by next/font at build time (no request to Google at runtime).
-// Jersey 15: labels, titles, numbers. Pixelify Sans: running text.
-const jersey = Jersey_15({
+// OFL-licensed pixel font, self-hosted by next/font at build time (no request to Google at runtime).
+const handjet = Handjet({
   subsets: ["latin", "latin-ext"],
-  weight: "400",
-  variable: "--font-jersey",
+  variable: "--font-handjet",
   display: "swap",
 });
 
-const pixelify = Pixelify_Sans({
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500"],
-  variable: "--font-pixelify",
+// Handjet only has a slashed zero, which reads like an 8 in prices: take an open one from our own
+// one-glyph font (derived from Handjet, see app/fonts/OFL.txt).
+const zero = localFont({
+  src: "./fonts/zero.woff2",
+  variable: "--font-zero",
   display: "swap",
+  adjustFontFallback: false,
+  declarations: [{ prop: "unicode-range", value: "U+30" }],
 });
 
 export const metadata: Metadata = {
@@ -29,7 +31,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#141418",
+  themeColor: "#181818",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -37,7 +39,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="de" className={`${jersey.variable} ${pixelify.variable}`}>
+    <html lang="de" className={`${handjet.variable} ${zero.variable}`}>
       <body>
         <SettingsApplier />
         <div className={styles.frame}>

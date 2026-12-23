@@ -1,58 +1,123 @@
 .page {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-5);
   max-width: 760px;
   margin: 0 auto;
-  padding: var(--space-4) var(--space-3) var(--space-6);
+  padding: var(--space-5) var(--space-3);
 }
 
 .loading {
   padding: var(--space-5) var(--space-3);
   text-align: center;
+  font-size: 26px;
+  text-shadow: var(--text-shadow-hard);
 }
 
 .panel {
   display: grid;
   gap: var(--space-3);
-  padding: var(--space-4);
-  background: var(--box-bg);
-  border: 3px solid var(--box-border);
-  box-shadow: 0 4px 0 var(--tile-outline);
+  justify-items: start;
+}
+
+.panel > * {
+  width: 100%;
+}
+
+.panel > button {
+  width: auto;
+}
+
+/* The form sits on a dark panel, lists lie directly on the blue bag screen */
+form.panel {
+  padding: var(--space-4) var(--space-3);
+  background: var(--panel-2);
+  border: 3px solid var(--item-line);
+  border-radius: 10px;
 }
 
 .title {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 28px;
-  font-weight: 400;
+  font-size: 32px;
+  font-weight: inherit;
+  line-height: 1.1;
   text-transform: uppercase;
+  text-shadow: var(--text-shadow-hard);
 }
 
 .balances,
 .entries {
   display: grid;
-  gap: 4px;
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.balances li {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  background: var(--bg-grid);
-  border-left: 6px solid var(--bar-dim);
-  font-family: var(--font-display);
-  font-size: 22px;
+/*
+ * Item bar of the bag: light rim with cut corners, grey cap with a ball at the left, dark body.
+ */
+.balances li,
+.entries li {
+  --bar: polygon(
+    8px 0,
+    calc(100% - 8px) 0,
+    100% 10px,
+    100% calc(100% - 10px),
+    calc(100% - 8px) 100%,
+    8px 100%,
+    0 calc(100% - 10px),
+    0 10px
+  );
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 var(--space-3);
+  min-height: 56px;
+  padding: 5px var(--space-4) 7px 56px;
+  font-size: 28px;
+  line-height: 1;
+  text-shadow: var(--text-shadow-hard);
 }
 
-.balances .me {
-  border-left-color: var(--select);
+.balances li::before,
+.entries li::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: var(--item-line);
+  clip-path: var(--bar);
 }
 
-.who {
+.balances li::after,
+.entries li::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  z-index: -1;
+  clip-path: var(--bar);
+  background:
+    radial-gradient(
+        circle,
+        var(--item-line) 0 3px,
+        var(--ball-black) 3px 5px,
+        transparent 5px 10px,
+        var(--ball-black) 10px 12px,
+        transparent 12px
+      )
+      0 50% / 40px 40px no-repeat,
+    linear-gradient(var(--ball-black), var(--ball-black)) 9px 50% / 22px 3px no-repeat,
+    linear-gradient(90deg, var(--item-cap) 0 40px, var(--slab) 40px 43px, var(--item) 43px);
+}
+
+.balances .me::before {
+  background: var(--accent-yellow);
+}
+
+.who,
+.entryTitle {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -60,38 +125,24 @@
 
 .plus {
   color: var(--text-good);
+  text-shadow: none;
 }
 
 .minus {
   color: var(--text-bad);
-}
-
-.entries li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0 var(--space-3);
-  padding: var(--space-2) 0;
-  border-bottom: 2px solid var(--bg-grid-line);
-}
-
-.entryTitle {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-shadow: none;
 }
 
 .entryMeta {
   grid-row: 2;
-  font-size: 14px;
+  font-size: 20px;
   color: var(--text-muted);
+  text-shadow: none;
 }
 
 .entries li > :last-child {
   grid-row: 1 / span 2;
   grid-column: 2;
-  align-self: center;
-  font-family: var(--font-display);
-  font-size: 20px;
 }
 
 .grid {
@@ -103,34 +154,28 @@
 .people {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  gap: 0 var(--space-5);
   margin: 0;
   padding: 0;
   border: 0;
 }
 
 .people legend {
-  margin-bottom: 6px;
-  font-family: var(--font-display);
-  font-size: 19px;
+  font-size: 23px;
   text-transform: uppercase;
+  text-shadow: var(--text-shadow-hard);
 }
 
-.people label {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 44px;
-}
-
-.people input {
-  width: 22px;
-  height: 22px;
-  accent-color: var(--select);
+.person {
+  composes: check from "../ui/forms.module.css";
 }
 
 @media (max-width: 480px) {
   .grid {
     grid-template-columns: 1fr;
+  }
+  .balances li,
+  .entries li {
+    font-size: 25px;
   }
 }

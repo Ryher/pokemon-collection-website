@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
+import { PixelGlyph } from "@/components/icons/PixelIcon";
 import styles from "./BottomBar.module.css";
 
 interface BottomBarProps {
@@ -11,7 +12,10 @@ interface BottomBarProps {
   actions?: ReactNode;
 }
 
-/** Bottom bar like the DS touch screen: back button left, title, actions right. Escape = back. */
+/**
+ * Bottom bar like the DS touch screen: title left; at the right the red cross (main menu) and the
+ * blue arrow (one step back). Escape = back.
+ */
 export function BottomBar({ title, backHref, actions }: BottomBarProps) {
   const router = useRouter();
 
@@ -29,21 +33,38 @@ export function BottomBar({ title, backHref, actions }: BottomBarProps) {
 
   return (
     <footer className={styles.bar}>
-      {backHref ? (
-        <Link
-          href={backHref}
-          transitionTypes={["nav-back"]}
-          className={styles.back}
-          aria-keyshortcuts="Escape"
-        >
-          <span className={styles.arrow} aria-hidden="true" />
-          Zurück
-        </Link>
+      {title ? (
+        <h1 className={styles.title}>{title}</h1>
       ) : (
         <span className={styles.brand}>PokéScan</span>
       )}
-      {title && <h1 className={styles.title}>{title}</h1>}
-      <div className={styles.actions}>{actions}</div>
+      <div className={styles.actions}>
+        {actions}
+        {/* one step back already is the main menu on first-level screens */}
+        {backHref && backHref !== "/" && (
+          <Link
+            href="/"
+            transitionTypes={["nav-back"]}
+            className={styles.symbol}
+            aria-label="Hauptmenü"
+            title="Hauptmenü"
+          >
+            <PixelGlyph name="close" />
+          </Link>
+        )}
+        {backHref && (
+          <Link
+            href={backHref}
+            transitionTypes={["nav-back"]}
+            className={styles.symbol}
+            aria-label="Zurück"
+            aria-keyshortcuts="Escape"
+            title="Zurück"
+          >
+            <PixelGlyph name="back" />
+          </Link>
+        )}
+      </div>
     </footer>
   );
 }

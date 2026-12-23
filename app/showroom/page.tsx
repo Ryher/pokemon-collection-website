@@ -30,7 +30,7 @@ export default function ShowroomPage() {
     <Screen
       title="Showroom"
       backHref="/"
-      variant="party"
+      variant="hall"
       actions={
         <Link href="/showroom/historie" transitionTypes={["nav-forward"]} className={styles.action}>
           Historie

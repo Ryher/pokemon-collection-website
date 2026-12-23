@@ -5,13 +5,13 @@ interface PixelTextProps {
   children: ReactNode;
   as?: ElementType;
   size?: "s" | "m" | "l" | "xl";
-  /** "light": white with hard shadow (on dark/colored ground); "dark": for light ground */
-  tone?: "light" | "dark";
+  /** "light": white with a grey shadow (dark/colored ground); "ink": grey for white boxes */
+  tone?: "light" | "ink";
   upper?: boolean;
   className?: string;
 }
 
-/** Pixel font text with the hard 2px drop shadow of the B/W menus. */
+/** Pixel font text with the hard shadow of the B/W menus. */
 export function PixelText({
   children,
   as: Tag = "span",

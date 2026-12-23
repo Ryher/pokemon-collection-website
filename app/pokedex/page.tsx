@@ -29,7 +29,7 @@ async function Collection() {
 
 export default function PokedexPage() {
   return (
-    <Screen title="Pokédex" backHref="/" variant="party">
+    <Screen title="Pokédex" backHref="/" variant="dex">
       <Suspense fallback={<p className={styles.empty}>Sammlung wird geladen …</p>}>
         <Collection />
       </Suspense>

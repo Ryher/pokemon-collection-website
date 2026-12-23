@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { MENU } from "@/lib/nav";
+import { DEX_INTRO_KEY, MENU } from "@/lib/nav";
 import { GRID_KEYS, moveIndex } from "./gridNavigation";
 import { MenuTile } from "./MenuTile";
 import styles from "./MainMenu.module.css";
@@ -54,6 +54,9 @@ export function MainMenu() {
           tabIndex={i === selected ? 0 : -1}
           onFocus={() => select(i)}
           onMouseEnter={() => select(i)}
+          onClick={
+            item.key === "pokedex" ? () => sessionStorage.setItem(DEX_INTRO_KEY, "1") : undefined
+          }
         />
       ))}
     </nav>

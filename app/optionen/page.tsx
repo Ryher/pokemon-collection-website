@@ -23,7 +23,7 @@ async function Account() {
   return (
     <div className={styles.account}>
       <MemberBadge name={ctx.member.display_name} avatar={ctx.member.avatar} size="m" />
-      <PixelText size="m" tone="dark" upper={false}>
+      <PixelText size="m" upper={false}>
         {ctx.member.display_name ?? "Ohne Namen"}
       </PixelText>
     </div>
@@ -39,12 +39,10 @@ async function Team() {
 
 export default function OptionsPage() {
   return (
-    <Screen title="Optionen" backHref="/">
+    <Screen title="Optionen" backHref="/" variant="options">
       <div className={styles.page}>
         <section className={styles.section}>
-          <PixelText as="h2" size="l" tone="dark">
-            Konto
-          </PixelText>
+          <h2 className={styles.title}>Konto</h2>
           <Suspense>
             <Account />
           </Suspense>
@@ -72,32 +70,24 @@ export default function OptionsPage() {
         </section>
 
         <section className={styles.section}>
-          <PixelText as="h2" size="l" tone="dark">
-            Dieses Gerät
-          </PixelText>
+          <h2 className={styles.title}>Dieses Gerät</h2>
           <DeviceSettingsForm />
         </section>
 
         <section className={styles.section}>
-          <PixelText as="h2" size="l" tone="dark">
-            Team
-          </PixelText>
+          <h2 className={styles.title}>Team</h2>
           <Suspense>
             <Team />
           </Suspense>
         </section>
 
         <section className={styles.section}>
-          <PixelText as="h2" size="l" tone="dark">
-            Tricount
-          </PixelText>
+          <h2 className={styles.title}>Tricount</h2>
           <TricountLinkForm />
         </section>
 
         <section className={styles.section}>
-          <PixelText as="h2" size="l" tone="dark">
-            Daten
-          </PixelText>
+          <h2 className={styles.title}>Daten</h2>
           <p className={styles.text}>Lade die ganze Sammlung als JSON-Datei herunter (Backup).</p>
           <a href="/api/export" className={styles.linkButton} download>
             JSON-Export

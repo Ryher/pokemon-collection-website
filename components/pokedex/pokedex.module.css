@@ -1,116 +1,106 @@
 .page {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-4);
   max-width: 1100px;
   margin: 0 auto;
-  padding: var(--space-4) var(--space-3) var(--space-6);
-  color: var(--text);
+  padding: var(--space-3) var(--space-3) var(--space-6);
 }
 
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.summary,
 .filtered {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 22px;
-  text-shadow: var(--text-shadow-hard);
-}
-
-.filtered {
-  font-size: 18px;
-  color: var(--card-blue-light);
+  font-size: 26px;
+  line-height: 1.15;
+  text-shadow: 0.06em 0.06em 0 var(--tile-outline);
 }
 
 .empty {
-  padding: var(--space-5) 0;
+  margin: 0;
+  padding: var(--space-5) var(--space-3);
+  font-size: 26px;
   text-align: center;
+  text-shadow: 0.06em 0.06em 0 var(--tile-outline);
 }
 
-.setsLink,
-.toggle {
+.setsLink {
+  composes: neutral from "../ui/forms.module.css";
+  justify-self: center;
+}
+
+/* ---------- Tabs and filters ---------- */
+.filterBar {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.tabs,
+.viewSwitch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* List tabs of the Pokédex: black with a white line and a grey right edge */
+.tab {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
-  padding: 0 var(--space-3);
-  background: linear-gradient(var(--tile-2), var(--tile));
-  border: var(--px) solid var(--tile-outline);
-  box-shadow: 0 3px 0 var(--tile-outline);
-  font-family: var(--font-display);
-  font-size: 20px;
+  min-height: 46px;
+  padding: 0 var(--space-4) 2px;
+  background: var(--dex-black);
+  border: 3px solid var(--slab-line);
+  border-right: 6px solid var(--panel-line);
+  border-radius: 4px;
+  outline: 2px solid var(--stripe);
+  font-size: 26px;
+  line-height: 1;
   text-transform: uppercase;
   color: var(--text);
   text-shadow: var(--text-shadow-hard);
   cursor: pointer;
 }
 
-.setsLink:hover,
-.toggle:hover,
-.toggleOn {
-  background: linear-gradient(var(--select), var(--select-2));
+.tab:focus-visible {
+  outline: 3px solid var(--focus);
 }
 
-/* ---------- Filters (light panel on the dark party screen) ---------- */
-.filters {
+.tabOn {
+  background: var(--dex-tab-on);
+}
+
+@media (hover: hover) {
+  .tab:hover {
+    background: var(--dex-tab-on);
+    color: var(--dex-text-on);
+  }
+}
+
+.filterRow,
+.filterGrid {
   display: grid;
   gap: var(--space-3);
+  align-items: end;
   padding: var(--space-3);
-  background: var(--bg-grid);
-  border: 3px solid var(--tile-outline);
-  color: var(--text-dark);
+  background: var(--dex-black);
+  border: solid var(--accent-yellow);
+  border-width: 3px 0;
 }
 
 .filterRow {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(140px, 220px);
-  gap: var(--space-3);
-  align-items: end;
-}
-
-.filterActions {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.viewSwitch {
-  display: flex;
-  gap: var(--space-2);
+  grid-template-columns: minmax(0, 1fr) minmax(140px, 240px);
 }
 
 .filterGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: var(--space-3);
-  align-items: end;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
 }
 
 .check {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 44px;
-  font-family: var(--font-display);
-  font-size: 19px;
-  text-transform: uppercase;
+  composes: check from "../ui/forms.module.css";
 }
 
-.check input {
-  width: 22px;
-  height: 22px;
-  accent-color: var(--select);
-}
-
-/* ---------- List (party slots) ---------- */
+/* ---------- List ---------- */
 .slots {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  gap: 6px var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -120,7 +110,7 @@
 .slotItem,
 .gridItem {
   content-visibility: auto;
-  contain-intrinsic-size: auto 96px;
+  contain-intrinsic-size: auto 68px;
 }
 
 .gridItem {
@@ -132,15 +122,27 @@
   min-width: 0;
 }
 
+.slotLink:focus-visible,
+.slotLink:hover {
+  outline: none;
+}
+
+/* The row under the cursor turns brown with yellow text, like the selected entry */
 .slotLink:hover article,
 .slotLink:focus-visible article {
-  filter: brightness(1.12);
+  --row: var(--dex-row-on);
+  --row-ink: var(--dex-text-on);
+}
+
+.slotLink:focus-visible article {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
 }
 
 /* ---------- Grid (card images) ---------- */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
   gap: var(--space-3);
   margin: 0;
   padding: 0;
@@ -150,11 +152,10 @@
 .gridLink {
   position: relative;
   display: block;
-  border: 3px solid var(--party-border);
-  border-radius: 8px;
+  border: 3px solid var(--dex-black);
+  border-radius: 6px;
   overflow: hidden;
-  background: var(--party-slot);
-  box-shadow: 0 3px 0 rgb(0 0 0 / 0.5);
+  background: var(--dex-black);
 }
 
 .gridLink:hover,
@@ -175,71 +176,82 @@
   display: grid;
   place-items: center;
   padding: var(--space-2);
+  font-size: 20px;
+  line-height: 1.1;
+  color: var(--text);
   text-align: center;
 }
 
-.qty,
-.gridValue {
-  position: absolute;
-  padding: 0 6px;
-  background: var(--tile-outline);
-  font-family: var(--font-display);
-  font-size: 18px;
-  color: var(--text);
-}
-
 .qty {
-  top: 4px;
-  right: 4px;
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 0 8px;
+  background: var(--dex-black);
+  font-size: 24px;
   color: var(--accent-yellow);
 }
 
+/* Caption bar under the picture, slanted like the list rows */
 .gridValue {
-  left: 4px;
-  bottom: 4px;
+  display: block;
+  padding: 2px 8px 4px;
+  border-top: 3px solid var(--accent-yellow);
+  background: var(--dex-row);
+  font-size: 22px;
+  line-height: 1.1;
+  text-shadow: var(--text-shadow-hard);
 }
 
 /* ---------- Sets ---------- */
 .setList {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .setLink {
+  position: relative;
   display: grid;
-  gap: var(--space-2);
-  padding: var(--space-3);
-  background: linear-gradient(var(--party-slot-2), var(--party-slot));
-  border: 3px solid var(--party-border);
+  gap: 6px;
+  padding: var(--space-2) var(--space-6) var(--space-3) var(--space-4);
+  background: var(--dex-row);
+  border-left: 5px solid var(--accent-yellow);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 20px) 100%, 0 100%);
 }
 
 .setLink:hover,
 .setLink:focus-visible {
-  border-color: var(--accent-yellow);
+  outline: none;
+  background: var(--dex-row-on);
+  color: var(--dex-text-on);
 }
 
 .setName {
-  font-family: var(--font-display);
-  font-size: 24px;
-  text-shadow: var(--text-shadow-hard);
+  font-size: 28px;
+  line-height: 1.05;
 }
 
 .setMeta {
   display: flex;
   justify-content: space-between;
   gap: var(--space-2);
-  font-size: 15px;
-  color: var(--card-blue-light);
+  font-size: 21px;
+  line-height: 1.1;
+  color: var(--text-muted);
+}
+
+.setLink:hover .setMeta,
+.setLink:focus-visible .setMeta {
+  color: inherit;
 }
 
 .progress {
-  height: 14px;
+  height: 12px;
   padding: 2px;
-  background: var(--tile-outline);
-  border: var(--px) solid var(--text);
+  background: var(--slab-corner);
 }
 
 .progressFill {
@@ -262,10 +274,10 @@
   display: block;
   width: 100%;
   padding: 0;
-  border: 3px solid transparent;
+  border: 3px solid var(--dex-black);
   border-radius: 6px;
   overflow: hidden;
-  background: var(--party-slot);
+  background: var(--dex-black);
   cursor: pointer;
 }
 
@@ -298,10 +310,10 @@
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 1px 4px;
-  background: rgb(0 0 0 / 0.7);
-  font-family: var(--font-display);
-  font-size: 15px;
+  padding: 1px 6px;
+  background: var(--dex-row);
+  font-size: 20px;
+  line-height: 1.1;
   color: var(--text);
   text-align: left;
 }
@@ -309,9 +321,12 @@
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  gap: var(--space-2) var(--space-4);
   margin: 0;
-  font-size: 15px;
+  padding: 4px var(--space-3) 6px;
+  background: var(--dex-black);
+  font-size: 22px;
+  line-height: 1.1;
 }
 
 .legend span::before {
@@ -320,7 +335,6 @@
   width: 12px;
   height: 12px;
   margin-right: 6px;
-  vertical-align: -1px;
 }
 
 .legendCaught::before {
@@ -330,11 +344,15 @@
   background: var(--hp-yellow);
 }
 .legendMissing::before {
-  background: var(--bar-dim);
+  background: var(--slab-rim);
 }
 
 @media (max-width: 480px) {
+  .tab {
+    padding-inline: 10px;
+    font-size: 24px;
+  }
   .filterRow {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

@@ -1,17 +1,44 @@
 .page {
+  /* fields in the turquoise of the options rows */
+  --field-label: var(--row-text);
+  --field-label-shadow: var(--row-text-shadow);
+  --field-line: var(--row-line);
+  --field-bg: var(--row);
   display: grid;
   gap: var(--space-5);
-  max-width: 640px;
+  max-width: 720px;
   margin: 0 auto;
-  padding: var(--space-5) var(--space-3);
+  padding: var(--space-4) var(--space-3) var(--space-5);
 }
 
 .section {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
-  padding: var(--space-4);
-  background: var(--box-bg);
-  border: 3px solid var(--box-border);
+  padding-bottom: var(--space-3);
+  background: var(--bar-black);
+  border: 2px solid var(--bar-line-1);
+}
+
+.section > :not(.title) {
+  margin-inline: var(--space-2);
+}
+
+/* Header strip: black that brightens towards its lower edge */
+.title {
+  margin: 0;
+  padding: 2px var(--space-3) 14px;
+  background: linear-gradient(
+    var(--bottom-3) 0 60%,
+    var(--bar-black) 60% 74%,
+    var(--bottom-2) 74% 88%,
+    var(--bg-grid) 88%
+  );
+  font-size: 32px;
+  font-weight: inherit;
+  line-height: 1.15;
+  text-transform: uppercase;
+  text-shadow: var(--text-shadow-hard);
 }
 
 .account {
@@ -28,27 +55,12 @@
 
 /* Link styled like the default PixelButton */
 .linkButton {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 var(--space-4);
-  background: linear-gradient(var(--tile-2), var(--tile));
-  border: var(--px) solid var(--tile-outline);
-  box-shadow:
-    inset 0 0 0 var(--px) var(--tile-edge),
-    0 4px 0 var(--tile-outline);
-  font-family: var(--font-display);
-  font-size: 22px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text);
-  text-shadow: var(--text-shadow-hard);
-}
-
-.linkButton:hover {
-  background: linear-gradient(var(--select), var(--select-2));
+  composes: neutral from "../../components/ui/forms.module.css";
+  justify-self: start;
 }
 
 .text {
   margin: 0;
+  font-size: 23px;
+  line-height: 1.2;
 }

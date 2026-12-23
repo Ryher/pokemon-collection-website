@@ -16,7 +16,7 @@ async function Sets() {
 
 export default function SetsPage() {
   return (
-    <Screen title="Sets" backHref="/pokedex" variant="party">
+    <Screen title="Sets" backHref="/pokedex" variant="dex">
       <div className={styles.page}>
         <Suspense fallback={<p className={styles.empty}>Sets werden geladen …</p>}>
           <Sets />

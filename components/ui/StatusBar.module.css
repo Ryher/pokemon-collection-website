@@ -1,26 +1,35 @@
+/* Black bar with the clock, dim service lamps, an upright battery and a metallic edge */
 .bar {
   height: var(--statusbar-h);
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: var(--space-3);
-  padding: 0 var(--space-3);
-  background: linear-gradient(var(--bar-black-2), var(--bar-black) 40%);
-  border-bottom: var(--px) solid var(--tile-edge);
+  padding: 0 var(--space-4) 10px;
+  background:
+    linear-gradient(
+        var(--bar-line-1) 0 2px,
+        var(--bar-line-2) 2px 4px,
+        var(--bar-line-3) 4px 6px,
+        var(--bar-line-4) 6px 8px,
+        var(--bar-black) 8px
+      )
+      bottom / 100% 10px no-repeat,
+    var(--bar-black);
   color: var(--bar-text);
   font-family: var(--font-display);
-  font-size: 18px;
-  letter-spacing: 0.12em;
 }
 
 .clock {
-  font-size: 22px;
+  font-size: 28px;
+  line-height: 1;
+  letter-spacing: 0.12em;
   font-variant-numeric: tabular-nums;
 }
 
 .colon {
   display: inline-block;
-  padding: 0 0.15em;
+  padding: 0 0.1em;
   animation: blink 2s steps(1) infinite;
 }
 
@@ -33,24 +42,26 @@
 .lamps {
   display: flex;
   justify-content: center;
-  gap: var(--space-3);
+  gap: var(--space-5);
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 15px;
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: 0.14em;
 }
 
 .lamp {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   color: var(--bar-dim);
 }
 
 .dot {
-  width: 6px;
-  height: 6px;
-  background: var(--bar-dim);
+  width: 8px;
+  height: 8px;
+  background: var(--bar-off);
 }
 
 .on {
@@ -58,34 +69,35 @@
 }
 .on .dot {
   background: var(--select-border);
-  box-shadow: 0 0 6px var(--select-border);
 }
 
 .error {
-  color: var(--hp-red);
+  color: var(--text-bad);
 }
 .error .dot {
   background: var(--hp-red);
 }
 
-/* Battery: outline with 3 cells and a nub */
+/* Upright battery: outline with 3 cells and a nub on top */
 .battery {
   position: relative;
   display: flex;
+  flex-direction: column-reverse;
   gap: 2px;
+  width: 16px;
+  height: 22px;
+  margin-top: 4px;
   padding: 2px;
-  height: 18px;
-  width: 30px;
   border: var(--px) solid var(--bar-text);
 }
 
-.battery::after {
+.battery::before {
   content: "";
   position: absolute;
-  right: -6px;
-  top: 4px;
-  width: 3px;
-  height: 6px;
+  top: -6px;
+  left: 2px;
+  right: 2px;
+  height: 4px;
   background: var(--bar-text);
 }
 
@@ -97,9 +109,16 @@
   background: var(--bar-text);
 }
 
-@media (max-width: 380px) {
+@media (max-width: 480px) {
+  .bar {
+    padding-inline: var(--space-3);
+  }
+  .clock {
+    font-size: 24px;
+  }
   .lamps {
-    gap: var(--space-2);
-    font-size: 13px;
+    gap: var(--space-3);
+    font-size: 16px;
+    letter-spacing: 0.08em;
   }
 }

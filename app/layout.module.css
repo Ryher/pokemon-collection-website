@@ -17,12 +17,13 @@
 @media (min-width: 720px) and (min-height: 640px) {
   .frame {
     width: min(var(--screen-max), calc(100vw - 48px));
-    height: min(860px, calc(100dvh - 48px));
+    /* close to the 4:3 of the DS screens */
+    height: min(800px, calc(100dvh - 48px));
     margin: 24px auto;
     border: 10px solid var(--frame);
     border-radius: 22px;
     box-shadow:
-      0 0 0 2px var(--tile-edge),
+      0 0 0 2px var(--bar-line-1),
       0 24px 60px rgb(0 0 0 / 0.6);
   }
 }

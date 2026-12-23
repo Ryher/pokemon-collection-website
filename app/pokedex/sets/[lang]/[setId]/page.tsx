@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { DexHeader } from "@/components/pokedex/DexHeader";
 import { SetGrid } from "@/components/pokedex/SetGrid";
-import { PixelText } from "@/components/ui/PixelText";
 import { Screen } from "@/components/ui/Screen";
 import { getMemberContext } from "@/lib/auth/member";
 import { getSetDetail } from "@/lib/collection/sets";
@@ -20,32 +20,34 @@ async function Detail({ params }: { params: Promise<{ lang: string; setId: strin
   if (!set) notFound();
   return (
     <>
-      <PixelText as="h1" size="l" upper={false}>
-        {set.name}
-      </PixelText>
-      <p className={styles.summary}>
-        Gefangen {set.caught} / {set.official}
-        {set.bonus > 0 && ` (+${set.bonus} Bonus)`}
-        {set.missing > 0 ? ` · Dir fehlen noch ${set.missing} Karten` : " · Komplett!"}
-      </p>
-      <p className={styles.legend}>
-        <span className={styles.legendCaught}>Gefangen</span>
-        <span className={styles.legendSeen}>Gesehen</span>
-        <span className={styles.legendMissing}>Fehlt</span>
-      </p>
-      <SetGrid lang={set.lang} cards={set.cards} />
+      <DexHeader
+        title={set.name}
+        stats={[
+          {
+            label: "Gefangen",
+            value: `${set.caught} / ${set.official}${set.bonus > 0 ? ` (+${set.bonus})` : ""}`,
+          },
+          { label: "Fehlen", value: set.missing > 0 ? set.missing : "Komplett!" },
+        ]}
+      />
+      <div className={styles.page}>
+        <p className={styles.legend}>
+          <span className={styles.legendCaught}>Gefangen</span>
+          <span className={styles.legendSeen}>Gesehen</span>
+          <span className={styles.legendMissing}>Fehlt</span>
+        </p>
+        <SetGrid lang={set.lang} cards={set.cards} />
+      </div>
     </>
   );
 }
 
 export default function SetPage(props: PageProps<"/pokedex/sets/[lang]/[setId]">) {
   return (
-    <Screen title="Set" backHref="/pokedex/sets" variant="party">
-      <div className={styles.page}>
-        <Suspense fallback={<p className={styles.empty}>Set wird geladen …</p>}>
-          <Detail params={props.params} />
-        </Suspense>
-      </div>
+    <Screen title="Set" backHref="/pokedex/sets" variant="dex">
+      <Suspense fallback={<p className={styles.empty}>Set wird geladen …</p>}>
+        <Detail params={props.params} />
+      </Suspense>
     </Screen>
   );
 }

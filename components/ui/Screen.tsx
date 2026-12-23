@@ -2,10 +2,16 @@ import { ViewTransition, type ReactNode } from "react";
 import { BottomBar } from "./BottomBar";
 import styles from "./Screen.module.css";
 
+/**
+ * Backgrounds of the reference screens: grey grid (main menu), title-screen stripes, red grid
+ * (Pokédex), dark tech grid (card info), black (hall of fame), dark grid (team pass), blue star
+ * pattern (purse), black with green plus signs (options).
+ */
+export type ScreenVariant = "menu" | "title" | "dex" | "info" | "hall" | "pass" | "bag" | "options";
+
 interface ScreenProps {
   children: ReactNode;
-  /** Background: white grid (menus) or dark blue grid (party/collection screens). */
-  variant?: "menu" | "party";
+  variant?: ScreenVariant;
   /** Screen title in the bottom bar; omitted on the main menu. */
   title?: string;
   /** Where the back button leads; none on the main menu. */

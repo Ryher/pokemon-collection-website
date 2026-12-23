@@ -6,7 +6,7 @@ const M = ["aaaaaaaa-1", "bbbbbbbb-2", "cccccccc-3"];
 /** Dev preview of the purse with invented data (public only under `next dev`). */
 export default function KassePreview() {
   return (
-    <Screen title="Kasse" backHref="/styleguide">
+    <Screen title="Kasse" backHref="/styleguide" variant="bag">
       <KasseView
         initial={{
           connected: true,

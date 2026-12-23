@@ -211,7 +211,7 @@ export function CameraView({
         )}
         {torch !== null ? (
           <PixelButton
-            variant={torch ? "primary" : "default"}
+            variant={torch ? "primary" : "neutral"}
             onClick={toggleTorch}
             aria-pressed={torch}
           >

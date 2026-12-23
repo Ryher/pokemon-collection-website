@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- local thumbnails and TCGdex images */
 import { useEffect, useState } from "react";
+import { PixelGlyph } from "@/components/icons/PixelIcon";
 import { PixelButton, PixelInput, PixelSelect } from "@/components/ui/forms";
 import { Notice } from "@/components/ui/Notice";
 import { TextBox } from "@/components/ui/TextBox";
@@ -222,7 +223,7 @@ export function SeriesReview({
                 onClick={() => onRemove(item.id)}
                 aria-label="Entfernen"
               >
-                ×
+                <PixelGlyph name="close" size={22} />
               </button>
             </li>
           );

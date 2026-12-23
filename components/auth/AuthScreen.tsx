@@ -6,7 +6,7 @@ import { PixelText } from "@/components/ui/PixelText";
 import { Screen } from "@/components/ui/Screen";
 import styles from "./auth.module.css";
 
-/** Centered card on the grid for login, password and profile screens. */
+/** Title screen for login, password and profile: big ball at the left, save-game panel in front. */
 export function AuthScreen({
   title,
   icon,
@@ -21,19 +21,24 @@ export function AuthScreen({
   children: ReactNode;
 }) {
   return (
-    <Screen title={backHref ? title : undefined} backHref={backHref}>
-      <div className={styles.panel}>
-        <div className={styles.card}>
-          <div className={styles.heading}>
-            <PixelIcon name={icon} size={48} />
-            <PixelText as="h1" size="l" tone="dark">
-              {title}
-            </PixelText>
+    <Screen variant="title" title={backHref ? title : undefined} backHref={backHref}>
+      <div className={styles.stage}>
+        <span className={styles.ball} aria-hidden="true" />
+        <div className={styles.panel}>
+          <div className={styles.card}>
+            <div className={styles.heading}>
+              <PixelIcon name={icon} size={64} />
+              <div>
+                <PixelText as="h1" size="l">
+                  {title}
+                </PixelText>
+                {intro && <p className={styles.intro}>{intro}</p>}
+              </div>
+            </div>
+            <div className={styles.body}>{children}</div>
           </div>
-          {intro && <p style={{ margin: 0 }}>{intro}</p>}
-          {children}
+          <LegalNote />
         </div>
-        <LegalNote />
       </div>
     </Screen>
   );

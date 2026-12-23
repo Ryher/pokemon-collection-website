@@ -26,7 +26,7 @@ async function Entry({ params }: { params: Promise<{ id: string }> }) {
 
 export default function HallOfFameEntryPage(props: PageProps<"/showroom/historie/[id]">) {
   return (
-    <Screen title="Eintrag" backHref="/showroom/historie" variant="party">
+    <Screen title="Eintrag" backHref="/showroom/historie" variant="hall">
       <Suspense fallback={<p className={styles.loading}>Wird geladen …</p>}>
         <Entry params={props.params} />
       </Suspense>

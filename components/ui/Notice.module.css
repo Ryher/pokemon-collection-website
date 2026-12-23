@@ -2,13 +2,15 @@
   padding: var(--space-2) var(--space-3);
   background: var(--box-bg);
   border: 3px solid var(--box-border);
-  border-left-width: 8px;
-  font-size: 17px;
-  color: var(--text-dark);
+  border-left-width: 10px;
+  outline: 2px solid var(--tile-outline);
+  font-size: 22px;
+  line-height: 1.2;
+  color: var(--ink);
 }
 
 .info {
-  border-left-color: var(--select);
+  border-left-color: var(--strip-blue);
 }
 
 .error {

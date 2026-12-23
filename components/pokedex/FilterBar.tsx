@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { PixelInput, PixelSelect } from "@/components/ui/forms";
 import { VARIANT_LABELS } from "@/lib/collection/schema";
@@ -35,7 +36,34 @@ export function FilterBar({
     ].filter((v) => v !== undefined).length + (query.dupes ? 1 : 0);
 
   return (
-    <div className={styles.filters}>
+    <div className={styles.filterBar}>
+      <div className={styles.tabs}>
+        <div className={styles.viewSwitch} role="radiogroup" aria-label="Ansicht">
+          {(["list", "grid"] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              role="radio"
+              aria-checked={query.view === v}
+              className={`${styles.tab} ${query.view === v ? styles.tabOn : ""}`}
+              onClick={() => setParam("view", v === "list" ? undefined : v)}
+            >
+              {v === "list" ? "Liste" : "Raster"}
+            </button>
+          ))}
+        </div>
+        <Link href="/pokedex/sets" transitionTypes={["nav-forward"]} className={styles.tab}>
+          Sets
+        </Link>
+        <button
+          type="button"
+          className={`${styles.tab} ${open ? styles.tabOn : ""}`}
+          aria-expanded={open}
+          onClick={() => setOpen((o) => !o)}
+        >
+          Filter{active > 0 ? ` (${active})` : ""}
+        </button>
+      </div>
       <div className={styles.filterRow}>
         <PixelInput
           label="Suchen"
@@ -57,30 +85,6 @@ export function FilterBar({
             </option>
           ))}
         </PixelSelect>
-      </div>
-      <div className={styles.filterActions}>
-        <button
-          type="button"
-          className={styles.toggle}
-          aria-expanded={open}
-          onClick={() => setOpen((o) => !o)}
-        >
-          Filter{active > 0 ? ` (${active})` : ""}
-        </button>
-        <div className={styles.viewSwitch} role="radiogroup" aria-label="Ansicht">
-          {(["list", "grid"] as const).map((v) => (
-            <button
-              key={v}
-              type="button"
-              role="radio"
-              aria-checked={query.view === v}
-              className={`${styles.toggle} ${query.view === v ? styles.toggleOn : ""}`}
-              onClick={() => setParam("view", v === "list" ? undefined : v)}
-            >
-              {v === "list" ? "Liste" : "Raster"}
-            </button>
-          ))}
-        </div>
       </div>
 
       {open && (

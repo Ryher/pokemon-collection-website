@@ -1,16 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { ICON_PALETTE, ICON_SIZE, PIXEL_ICONS, toRuns } from "./pixelIcons";
+import { ICON_COLORS, ICON_SIZE, PIXEL_GLYPHS, PIXEL_ICONS, toRuns } from "./pixelIcons";
 
 describe("PIXEL_ICONS", () => {
   for (const [name, rows] of Object.entries(PIXEL_ICONS)) {
-    it(`${name} is ${ICON_SIZE}×${ICON_SIZE} and uses only palette colors`, () => {
+    it(`${name} is ${ICON_SIZE}×${ICON_SIZE}, single-colored and has a color`, () => {
       expect(rows).toHaveLength(ICON_SIZE);
-      rows.forEach((row, y) => {
-        expect(row.length, `${name} row ${y}: "${row}"`).toBe(ICON_SIZE);
-        for (const ch of row) {
-          if (ch !== ".") expect(ICON_PALETTE, `${name} row ${y} char "${ch}"`).toHaveProperty(ch);
-        }
-      });
+      for (const row of rows) expect(row).toMatch(new RegExp(`^[.x]{${ICON_SIZE}}$`));
+      expect(ICON_COLORS).toHaveProperty(name);
+    });
+  }
+});
+
+describe("PIXEL_GLYPHS", () => {
+  for (const [name, rows] of Object.entries(PIXEL_GLYPHS)) {
+    it(`${name} is a rectangle of known pixels`, () => {
+      for (const row of rows) {
+        expect(row).toMatch(/^[.xk]+$/);
+        expect(row).toHaveLength(rows[0].length);
+      }
     });
   }
 });

@@ -195,7 +195,7 @@ export function AddCardDialog({
           width={180}
           height={251}
         />
-        <dl className={styles.facts}>
+        <dl className={styles.sheet}>
           {scanStage !== "manual" && (
             <>
               <dt>Erkannt mit</dt>
@@ -209,7 +209,9 @@ export function AddCardDialog({
           {card.rarity && (
             <>
               <dt>Seltenheit</dt>
-              <dd>{card.rarity}</dd>
+              <dd>
+                <span className={styles.tag}>{card.rarity}</span>
+              </dd>
             </>
           )}
           {card.hp && (

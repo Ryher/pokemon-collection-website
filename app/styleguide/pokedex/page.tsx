@@ -22,7 +22,7 @@ export default function PokedexPreview() {
     };
   });
   return (
-    <Screen title="Pokédex" backHref="/styleguide" variant="party">
+    <Screen title="Pokédex" backHref="/styleguide" variant="dex">
       <Suspense>
         <PokedexView entries={FIXTURE_ENTRIES} />
       </Suspense>

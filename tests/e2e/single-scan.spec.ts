@@ -120,7 +120,8 @@ test("'Neues Foto' goes back to the camera, the light button only changes its co
   await expect(page.getByRole("button", { name: "Karte scannen" })).toBeEnabled();
 
   const light = page.getByRole("button", { name: "Licht", exact: true });
-  const look = () => light.evaluate((el) => getComputedStyle(el).backgroundImage);
+  // the hexagon is painted on ::after
+  const look = () => light.evaluate((el) => getComputedStyle(el, "::after").backgroundColor);
   await expect(light).toHaveAttribute("aria-pressed", "false");
   const off = await look();
   await light.click();
@@ -128,6 +129,8 @@ test("'Neues Foto' goes back to the camera, the light button only changes its co
   expect(await look()).not.toBe(off);
   await light.click();
   await expect(light).toHaveAttribute("aria-pressed", "false");
+  await page.mouse.move(0, 0);
+  expect(await look()).toBe(off);
 });
 
 test("a card with an official image never stores the photo", async ({ page }) => {

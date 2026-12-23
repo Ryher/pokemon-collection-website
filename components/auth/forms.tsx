@@ -52,7 +52,7 @@ export function LoginForm() {
         </Notice>
       )}
       <Messages state={state} />
-      <PixelButton type="submit" variant="primary" disabled={pending}>
+      <PixelButton type="submit" variant="slab" disabled={pending}>
         {pending ? "Einen Moment …" : "Los geht's"}
       </PixelButton>
       <Link href="/passwort-vergessen" className={styles.link}>
@@ -68,7 +68,7 @@ export function ResetForm() {
     <form action={action} className={styles.form}>
       <PixelInput label="E-Mail" name="email" type="email" autoComplete="email" required />
       <Messages state={state} />
-      <PixelButton type="submit" variant="primary" disabled={pending}>
+      <PixelButton type="submit" variant="slab" disabled={pending}>
         {pending ? "Wird gesendet …" : "Link senden"}
       </PixelButton>
       <Link href="/login" className={styles.link}>
@@ -100,7 +100,7 @@ export function PasswordForm() {
         required
       />
       <Messages state={state} />
-      <PixelButton type="submit" variant="primary" disabled={pending}>
+      <PixelButton type="submit" variant="slab" disabled={pending}>
         {pending ? "Speichert …" : "Speichern"}
       </PixelButton>
     </form>
@@ -153,7 +153,7 @@ export function ProfileForm({
         ))}
       </fieldset>
       <Messages state={state} />
-      <PixelButton type="submit" variant="primary" disabled={pending}>
+      <PixelButton type="submit" variant="slab" disabled={pending}>
         {pending ? "Speichert …" : "Speichern"}
       </PixelButton>
     </form>

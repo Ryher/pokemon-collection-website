@@ -2,10 +2,12 @@
 
 /* eslint-disable @next/next/no-img-element -- TCGdex card images */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { PixelButton } from "@/components/ui/forms";
 import { HoloCard } from "@/components/ui/HoloCard";
 import { TextBox } from "@/components/ui/TextBox";
 import { formatEur } from "@/lib/format";
 import { showOrder, totalValue, type FameEntry } from "@/lib/showroom/ranking";
+import { HallBackdrop } from "./HallBackdrop";
 import styles from "./showroom.module.css";
 
 const STEP_MS = 4000;
@@ -14,7 +16,7 @@ const CHAMP_MS = 6500;
 type OrientationPermission = { requestPermission?: () => Promise<"granted" | "denied"> };
 
 /**
- * Hall of fame sequence (Spec 2.4): place 10 → 2 in the spotlight, the champ with confetti,
+ * Hall of fame sequence (Spec 2.4): place 10 → 2 in front of blue streaks and discs, the champ with confetti,
  * then the group photo. Auto-play, arrows/swipe, pause; tilt on phones.
  */
 export function HallOfFame({
@@ -89,6 +91,10 @@ export function HallOfFame({
   if (order.length === 0) {
     return (
       <div className={styles.stage}>
+        <HallBackdrop kind="streaks" />
+        <div className={styles.banner}>
+          <span>Die Ruhmeshalle!</span>
+        </div>
         <div className={styles.emptyBox}>
           <TextBox pages="Die Ruhmeshalle ist noch leer. Sobald eure Karten Preise haben, ziehen die wertvollsten hier ein!" />
         </div>
@@ -102,7 +108,7 @@ export function HallOfFame({
 
   return (
     <div
-      className={`${styles.stage} ${isChamp ? styles.champStage : ""}`}
+      className={styles.stage}
       onPointerDown={(e) => (swipeX.current = e.clientX)}
       onPointerUp={(e) => {
         if (swipeX.current === null) return;
@@ -111,7 +117,10 @@ export function HallOfFame({
         if (Math.abs(dx) > 40) go(step + (dx < 0 ? 1 : -1));
       }}
     >
-      <div className={styles.spotlight} aria-hidden="true" />
+      <HallBackdrop kind={step % 2 === 0 ? "streaks" : "discs"} />
+      <div className={styles.banner}>
+        <span>Die Ruhmeshalle!</span>
+      </div>
 
       {isGroup ? (
         <div key="group" className={styles.group}>
@@ -151,9 +160,6 @@ export function HallOfFame({
             ) : (
               <div className={styles.noImage}>{current.name}</div>
             )}
-            {current.imageUrl && (
-              <img src={current.imageUrl} alt="" aria-hidden="true" className={styles.reflection} />
-            )}
           </div>
           {isChamp && (
             <div className={styles.confetti} aria-hidden="true">
@@ -163,37 +169,29 @@ export function HallOfFame({
             </div>
           )}
           <div className={styles.caption}>
-            <TextBox
-              pages={`${current.name} · ${current.setName} ${current.number} · ${formatEur(current.valueEur)}`}
-              speed="fast"
-            />
+            <span className={styles.captionName}>{current.name}</span>
+            <span className={styles.captionValue}>{formatEur(current.valueEur)}</span>
+            <span className={styles.captionSet}>
+              {current.setName} · {current.number}
+            </span>
           </div>
         </div>
       )}
 
       <div className={styles.controls}>
-        <button
-          type="button"
-          onClick={() => go(step - 1)}
-          disabled={step === 0}
-          aria-label="Zurück"
-        >
+        <PixelButton onClick={() => go(step - 1)} disabled={step === 0} aria-label="Zurück">
           ◀
-        </button>
-        <button type="button" onClick={togglePlay}>
+        </PixelButton>
+        <PixelButton onClick={togglePlay}>
           {playing && !isGroup ? "Pause" : "Abspielen"}
-        </button>
-        <button type="button" onClick={() => go(0)} aria-label="Von vorn">
+        </PixelButton>
+        <PixelButton onClick={() => go(0)} aria-label="Von vorn">
           ⟲
-        </button>
-        <button type="button" onClick={() => go(step + 1)} disabled={isGroup} aria-label="Weiter">
+        </PixelButton>
+        <PixelButton onClick={() => go(step + 1)} disabled={isGroup} aria-label="Weiter">
           ▶
-        </button>
-        {gyro === "ask" && (
-          <button type="button" onClick={allowTilt}>
-            Neigen
-          </button>
-        )}
+        </PixelButton>
+        {gyro === "ask" && <PixelButton onClick={allowTilt}>Neigen</PixelButton>}
       </div>
       <ol className={styles.dots} aria-label="Fortschritt">
         {[...order, null].map((e, i) => (

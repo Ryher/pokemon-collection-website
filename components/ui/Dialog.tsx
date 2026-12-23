@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { PixelGlyph } from "@/components/icons/PixelIcon";
 import styles from "./Dialog.module.css";
 
 /** Modal on top of the screen (native <dialog>: focus trap and Escape for free). */
@@ -39,7 +40,7 @@ export function Dialog({
         <header className={styles.header}>
           <h2 className={styles.title}>{title}</h2>
           <button type="button" className={styles.close} onClick={onClose} aria-label="Schließen">
-            ×
+            <PixelGlyph name="close" size={22} />
           </button>
         </header>
         <div className={styles.body}>{open && children}</div>
