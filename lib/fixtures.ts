@@ -2,7 +2,8 @@
  * Invented example data for the dev styleguide (visual checks without a database).
  * Card images come from TCGdex; names of people are made up.
  */
-import type { CollectionEntry } from "@/lib/collection/queries";
+import type { CollectionEntry, CollectionEntryDetail } from "@/lib/collection/queries";
+import { buildProfiles, type ProfileRow } from "@/lib/trainer/profile";
 import type { SetProgress } from "@/lib/collection/setProgress";
 
 const img = (set: string, n: string) => `https://assets.tcgdex.net/de/sv/${set}/${n}`;
@@ -81,6 +82,55 @@ export const FIXTURE_ENTRIES: CollectionEntry[] = [
   }),
   entry("8", "sv03.5", "151", "006", 165, "Glurak-ex", null),
 ];
+
+/** One played copy with all Cardmarket prices, for the card info screen. */
+export const FIXTURE_DETAIL: CollectionEntryDetail = {
+  ...FIXTURE_ENTRIES[0],
+  condition: "EX",
+  valueEur: 41.57,
+  prices: {
+    standard: { avg30: 48.9, avg7: 51.2, avg1: 49.99, trend: 50.35, low: 32 },
+    reverse: { avg30: null, avg7: null, avg1: null, trend: null, low: null },
+  },
+};
+
+const member = (
+  n: number,
+  name: string,
+  avatar: string,
+  extra: Partial<ProfileRow>,
+): ProfileRow => ({
+  user_id: `member-${n}`,
+  display_name: name,
+  avatar,
+  created_at: "2026-12-15T10:00:00Z",
+  motto: null,
+  favorite_type: null,
+  pass_color: null,
+  pass_pattern: null,
+  ...extra,
+});
+
+/** Three invented trainers: complete, half filled and untouched. */
+export const FIXTURE_PROFILES = buildProfiles(
+  [
+    member(0, "Ash", "red", {
+      motto: "Ich will der Allerbeste sein",
+      favorite_type: "fire",
+      pass_color: "red",
+      pass_pattern: "rays",
+    }),
+    member(1, "Misty", "blue", { pass_pattern: "zigzag", favorite_type: "water" }),
+    member(2, "Rocko", "green", {}),
+  ],
+  FIXTURE_ENTRIES,
+  [
+    { user_id: "member-0", slot: 1, item_id: FIXTURE_ENTRIES[0].id },
+    { user_id: "member-0", slot: 2, item_id: FIXTURE_ENTRIES[1].id },
+    { user_id: "member-0", slot: 3, item_id: FIXTURE_ENTRIES[2].id },
+    { user_id: "member-1", slot: 1, item_id: FIXTURE_ENTRIES[3].id },
+  ],
+);
 
 export const FIXTURE_SETS: SetProgress[] = [
   {

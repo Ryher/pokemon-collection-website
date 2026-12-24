@@ -3,6 +3,8 @@
 import { PixelInput, PixelSelect } from "@/components/ui/forms";
 import { CONDITION_LABELS, VARIANT_LABELS } from "@/lib/collection/schema";
 import { CONDITIONS, type Condition, type Variant } from "@/lib/domain";
+import { formatEur } from "@/lib/format";
+import { CONDITION_FACTORS, copyValue, marketPrice, type PrintPrices } from "@/lib/tcgdex/pricing";
 import styles from "./collection.module.css";
 
 export interface CopyValues {
@@ -27,13 +29,19 @@ export function CopyFields({
   values,
   onChange,
   variants,
+  prices,
 }: {
   values: CopyValues;
   onChange: (v: CopyValues) => void;
   variants: Variant[];
+  /** Shows what the copy is worth with the chosen condition and variant */
+  prices?: { standard: PrintPrices; reverse: PrintPrices };
 }) {
   const set = <K extends keyof CopyValues>(key: K, value: CopyValues[K]) =>
     onChange({ ...values, [key]: value });
+
+  const print = values.variant === "reverse" ? prices?.reverse : prices?.standard;
+  const market = print ? marketPrice(print) : null;
 
   return (
     <div className={styles.fields}>
@@ -68,6 +76,18 @@ export function CopyFields({
           </option>
         ))}
       </PixelSelect>
+      {print && (
+        <p className={styles.worth} aria-live="polite">
+          <span>Wert im Zustand {values.condition}</span>
+          <strong>{formatEur(copyValue(print, values.condition))}</strong>
+          {market !== null && values.condition !== "NM" && (
+            <span className={styles.worthNote}>
+              geschätzt: {Math.round(CONDITION_FACTORS[values.condition] * 100)} % von{" "}
+              {formatEur(market)}
+            </span>
+          )}
+        </p>
+      )}
       <PixelInput
         label="Kaufpreis (€)"
         inputMode="decimal"

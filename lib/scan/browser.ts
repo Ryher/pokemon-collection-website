@@ -1,12 +1,16 @@
 "use client";
 
 /**
- * Browser-side scan helpers: crop/prepare images with canvas and run Tesseract OCR
- * in a web worker (Spec 4.2, stage 1). Nothing here leaves the device except the
- * recognized texts (and, for the AI fallback, a downscaled JPEG).
+ * Browser-side scan helpers: straighten the photographed card, read it with Tesseract OCR in web
+ * workers and compare it with official pictures (Spec 4.2, stage 1). Nothing here leaves the
+ * device except the recognized texts (and, for the AI fallback, a downscaled JPEG).
  */
 import type { Worker as TesseractWorker } from "tesseract.js";
-import { cardFrame, REGIONS, type Region } from "./regions";
+import type { CardTexts } from "./catalog";
+import { fingerprint, similarity } from "./fingerprint";
+import type { Raster } from "./geometry";
+import { readCard, readCardAgain, straightenCard } from "./readCard";
+import { cardFrame } from "./regions";
 
 export function makeCanvas(w: number, h: number) {
   const c = document.createElement("canvas");
@@ -15,52 +19,56 @@ export function makeCanvas(w: number, h: number) {
   return c;
 }
 
-/** Crops the card frame out of the current video frame. */
+const context = (c: HTMLCanvasElement) => c.getContext("2d", { willReadFrequently: true })!;
+
+const toRaster = (c: HTMLCanvasElement): Raster =>
+  context(c).getImageData(0, 0, c.width, c.height) as Raster;
+
+function toCanvas(r: Raster): HTMLCanvasElement {
+  const c = makeCanvas(r.width, r.height);
+  context(c).putImageData(new ImageData(new Uint8ClampedArray(r.data), r.width, r.height), 0, 0);
+  return c;
+}
+
+/** Around the overlay: nobody hits the frame exactly, and the card edges must be visible. */
+const MARGIN = 0.14;
+
+/** Takes the current video frame and returns the straightened card. */
 export function captureCardFromVideo(video: HTMLVideoElement): HTMLCanvasElement {
-  const f = cardFrame(video.videoWidth, video.videoHeight);
-  const c = makeCanvas(f.w, f.h);
-  c.getContext("2d")!.drawImage(video, f.x, f.y, f.w, f.h, 0, 0, c.width, c.height);
-  return c;
+  const { videoWidth: vw, videoHeight: vh } = video;
+  const f = cardFrame(vw, vh);
+  const x = Math.max(0, Math.floor(f.x - f.w * MARGIN));
+  const y = Math.max(0, Math.floor(f.y - f.h * MARGIN));
+  const w = Math.min(vw, Math.ceil(f.x + f.w * (1 + MARGIN))) - x;
+  const h = Math.min(vh, Math.ceil(f.y + f.h * (1 + MARGIN))) - y;
+  const scale = Math.min(1, MAX_EDGE / Math.max(w, h));
+  const c = makeCanvas(w * scale, h * scale);
+  context(c).drawImage(video, x, y, w, h, 0, 0, c.width, c.height);
+  const frame = {
+    x: (f.x - x) * scale,
+    y: (f.y - y) * scale,
+    w: f.w * scale,
+    h: f.h * scale,
+  };
+  return toCanvas(straightenCard(toRaster(c), frame));
 }
 
-/** Loads an uploaded photo; assumes the card roughly fills the picture. */
-export async function canvasFromFile(file: File): Promise<HTMLCanvasElement> {
+/** Larger photos bring no extra detail for a card, but phones run out of memory. */
+const MAX_EDGE = 2200;
+
+/** Loads an uploaded photo and returns the straightened card. */
+export async function cardFromFile(file: File): Promise<HTMLCanvasElement> {
   const bitmap = await createImageBitmap(file);
-  const c = makeCanvas(bitmap.width, bitmap.height);
-  c.getContext("2d")!.drawImage(bitmap, 0, 0);
-  bitmap.close();
-  return c;
-}
-
-/** Cuts a region, scales it ×3, converts to contrast-stretched grayscale, optionally inverted. */
-export function regionCanvas(src: HTMLCanvasElement, r: Region, invert = false): HTMLCanvasElement {
-  const sx = r.x * src.width;
-  const sy = r.y * src.height;
-  const sw = r.w * src.width;
-  const sh = r.h * src.height;
-  const c = makeCanvas(sw * 3, sh * 3);
-  const ctx = c.getContext("2d", { willReadFrequently: true })!;
+  const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
+  const c = makeCanvas(bitmap.width * scale, bitmap.height * scale);
+  const ctx = context(c);
   ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(src, sx, sy, sw, sh, 0, 0, c.width, c.height);
-
-  const img = ctx.getImageData(0, 0, c.width, c.height);
-  const d = img.data;
-  let min = 255;
-  let max = 0;
-  for (let i = 0; i < d.length; i += 4) {
-    const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-    d[i] = g;
-    if (g < min) min = g;
-    if (g > max) max = g;
-  }
-  const range = Math.max(1, max - min);
-  for (let i = 0; i < d.length; i += 4) {
-    let v = ((d[i] - min) / range) * 255;
-    if (invert) v = 255 - v;
-    d[i] = d[i + 1] = d[i + 2] = v;
-  }
-  ctx.putImageData(img, 0, 0);
-  return c;
+  // transparent corners of a cut-out card must not turn black
+  ctx.fillStyle = "white";
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.drawImage(bitmap, 0, 0, c.width, c.height);
+  bitmap.close();
+  return toCanvas(straightenCard(toRaster(c)));
 }
 
 /** Downscaled JPEG data URL (long edge ≤ maxEdge) for the AI fallback or previews. */
@@ -78,13 +86,16 @@ let workers: Promise<{ info: TesseractWorker; name: TesseractWorker }> | null = 
 function getWorkers() {
   workers ??= (async () => {
     const { createWorker, PSM } = await import("tesseract.js");
-    const info = await createWorker("eng");
+    const [info, name] = await Promise.all([createWorker("eng"), createWorker("deu")]);
     await info.setParameters({
       tessedit_pageseg_mode: PSM.SINGLE_LINE,
-      tessedit_char_whitelist: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789/ ",
+      tessedit_char_whitelist: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/ ",
+      user_defined_dpi: "300",
     });
-    const name = await createWorker("deu");
-    await name.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_LINE });
+    await name.setParameters({
+      tessedit_pageseg_mode: PSM.SINGLE_LINE,
+      user_defined_dpi: "300",
+    });
     return { info, name };
   })().catch((e) => {
     workers = null;
@@ -98,25 +109,57 @@ export function preloadOcr() {
   void getWorkers().catch(() => {});
 }
 
-export interface OcrResult {
-  infoText: string;
-  infoInvText: string;
-  nameText: string;
+const clean = (t: string) => t.replace(/\s+/g, " ").trim().slice(0, 200);
+
+/**
+ * Reads name and collector number of a straightened card. With the texts of a `first` reading it
+ * looks again, more thoroughly.
+ */
+export async function ocrCard(card: HTMLCanvasElement, first?: CardTexts): Promise<CardTexts> {
+  const { info, name } = await getWorkers();
+  const read = (worker: TesseractWorker) => async (line: Raster) =>
+    clean((await worker.recognize(toCanvas(line))).data.text);
+  const engines = { name: read(name), number: read(info) };
+  return first ? readCardAgain(toRaster(card), engines, first) : readCard(toRaster(card), engines);
 }
 
-const clean = (t: string) => t.replace(/\s+/g, " ").trim().slice(0, 300);
+// ---------- comparison with the official pictures ----------
 
-/** Two passes over the info line (normal + inverted for the white-on-black set code) + the name. */
-export async function ocrCard(card: HTMLCanvasElement): Promise<OcrResult> {
-  const { info, name } = await getWorkers();
-  const [a, b, n] = [
-    regionCanvas(card, REGIONS.info),
-    regionCanvas(card, REGIONS.info, true),
-    regionCanvas(card, REGIONS.name),
-  ];
-  // one worker handles one job at a time; the two info passes run one after the other
-  const infoText = clean((await info.recognize(a)).data.text);
-  const infoInvText = clean((await info.recognize(b)).data.text);
-  const nameText = clean((await name.recognize(n)).data.text);
-  return { infoText, infoInvText, nameText };
+/** Pictures loaded at the same time */
+const PARALLEL = 16;
+const LOAD_TIMEOUT_MS = 8000;
+
+async function loadPicture(url: string): Promise<Raster | null> {
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(LOAD_TIMEOUT_MS) });
+    if (!res.ok) return null;
+    const bitmap = await createImageBitmap(await res.blob());
+    const c = makeCanvas(bitmap.width, bitmap.height);
+    context(c).drawImage(bitmap, 0, 0);
+    bitmap.close();
+    return toRaster(c);
+  } catch {
+    return null; // offline or a broken picture: this card is judged by its texts
+  }
+}
+
+/** How much the card looks like each picture (null: no picture), same order as `urls`. */
+export async function compareLooks(
+  card: HTMLCanvasElement,
+  urls: (string | null)[],
+): Promise<(number | null)[]> {
+  const own = fingerprint(toRaster(card));
+  const looks = new Array<number | null>(urls.length).fill(null);
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(PARALLEL, urls.length) }, async () => {
+      while (next < urls.length) {
+        const i = next++;
+        const url = urls[i];
+        const picture = url ? await loadPicture(url) : null;
+        if (picture) looks[i] = similarity(own, fingerprint(picture));
+      }
+    }),
+  );
+  return looks;
 }

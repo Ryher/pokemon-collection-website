@@ -48,11 +48,11 @@ export default function OptionsPage() {
           </Suspense>
           <div className={styles.actions}>
             <Link
-              href="/willkommen?next=/optionen"
+              href="/trainer/bearbeiten"
               transitionTypes={["nav-forward"]}
               className={styles.linkButton}
             >
-              Name & Avatar
+              Mein Profil
             </Link>
             <Link
               href="/konto/passwort"

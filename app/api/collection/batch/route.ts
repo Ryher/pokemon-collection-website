@@ -3,6 +3,7 @@ import { z } from "zod";
 import { readJson, serverError } from "@/lib/api";
 import { requireMemberApi } from "@/lib/auth/member";
 import { getCardCached, pricesFor } from "@/lib/cards/repository";
+import { copyValue } from "@/lib/tcgdex";
 import { afterCollectionChange } from "@/lib/collection/afterChange";
 import { CARD_LANGS, CONDITIONS, SCAN_STAGES, VARIANTS } from "@/lib/domain";
 
@@ -66,8 +67,8 @@ export async function POST(request: Request) {
     const byKey = new Map(unique.map((i, idx) => [`${i.cardLang}:${i.cardId}`, cards[idx]!]));
     const totalValueEur = body.items.reduce((sum, i) => {
       const prices = pricesFor(byKey.get(`${i.cardLang}:${i.cardId}`)!);
-      const value = i.variant === "reverse" ? prices.reverse : prices.normal;
-      return sum + (value ?? 0) * i.quantity;
+      const print = i.variant === "reverse" ? prices.reverse : prices.standard;
+      return sum + (copyValue(print, body.condition) ?? 0) * i.quantity;
     }, 0);
     return NextResponse.json(
       {

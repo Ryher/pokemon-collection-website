@@ -41,7 +41,7 @@ export const MENU: readonly MenuItem[] = [
     label: "Trainer",
     href: "/trainer",
     phase: 7,
-    intro: "Euer Team-Pass mit Orden und Statistik kommt bald.",
+    intro: "Eure Trainerpässe und die Statistik kommen bald.",
   },
   {
     key: "kasse",

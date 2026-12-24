@@ -181,6 +181,58 @@
   color: var(--ink-link);
 }
 
+/* Heading inside the sheet: the prices below are all from Cardmarket */
+.sheet dt.sheetHead,
+.sheet dd.sheetHead {
+  background: var(--navy-line);
+  color: var(--text);
+}
+
+.sheet dt.sheetHead {
+  grid-column: 1 / -1;
+}
+
+.sheet dt.sheetHead::before {
+  background: var(--accent-yellow);
+}
+
+.sheet dd.sheetHead {
+  display: none;
+}
+
+.estimate {
+  margin-left: var(--space-2);
+  font-size: 21px;
+}
+
+/* Value of the copy, follows condition and variant while they are chosen */
+.worth {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-3);
+  margin: 0;
+  padding: var(--space-2) var(--space-3) 10px;
+  background: var(--navy);
+  border-left: 8px solid var(--accent-yellow);
+  font-size: 23px;
+  line-height: 1.15;
+}
+
+.worth strong {
+  margin-left: auto;
+  font-size: 29px;
+  font-weight: inherit;
+  color: var(--dex-text-on);
+}
+
+.worthNote {
+  flex-basis: 100%;
+  font-size: 20px;
+  color: var(--text-muted);
+}
+
 .fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -319,6 +371,12 @@
 
 .sheet .loss {
   color: var(--ink-bad);
+}
+
+.adder a {
+  color: var(--ink-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .adder {

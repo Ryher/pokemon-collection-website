@@ -119,13 +119,44 @@
   --hp-yellow: #f8c830;
   --hp-red: #f04838;
 
-  /* Team pass */
+  /* Trainer pass */
   --card-blue: #295ade;
   --card-blue-light: #4284ef;
   --card-blue-shine: #639cff;
   --card-blue-dark: #184ace;
   --card-blue-deep: #0031ad;
   --card-rim: #1042c6;
+  /* Trainer pass in the colors members can choose (blue is the original) */
+  --pass-red: #b8283a;
+  --pass-red-light: #cf4152;
+  --pass-red-shine: #f07a86;
+  --pass-red-dark: #991c2e;
+  --pass-red-deep: #6e0f1e;
+  --pass-red-rim: #8a1626;
+  --pass-green: #1f7a45;
+  --pass-green-light: #2a8a52;
+  --pass-green-shine: #6cc28c;
+  --pass-green-dark: #176338;
+  --pass-green-deep: #0b4324;
+  --pass-green-rim: #14592f;
+  --pass-gold: #8f600a;
+  --pass-gold-light: #a47012;
+  --pass-gold-shine: #e6b84a;
+  --pass-gold-dark: #754d06;
+  --pass-gold-deep: #523503;
+  --pass-gold-rim: #684502;
+  --pass-violet: #6b3fc0;
+  --pass-violet-light: #8258d8;
+  --pass-violet-shine: #b394f5;
+  --pass-violet-dark: #5730a3;
+  --pass-violet-deep: #391b78;
+  --pass-violet-rim: #4a2790;
+  --pass-black: #35353d;
+  --pass-black-light: #53535f;
+  --pass-black-shine: #8e8e9c;
+  --pass-black-dark: #26262c;
+  --pass-black-deep: #101014;
+  --pass-black-rim: #1c1c22;
 
   /* Accents & text */
   --accent-yellow: #ffce29;

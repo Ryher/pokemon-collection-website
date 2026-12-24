@@ -1,10 +1,12 @@
+import Link from "next/link";
 import { HoloCard } from "@/components/ui/HoloCard";
 import { LineChart } from "@/components/ui/LineChart";
 import { MemberBadge } from "@/components/ui/MemberBadge";
-import type { CollectionEntry } from "@/lib/collection/queries";
+import type { CollectionEntryDetail } from "@/lib/collection/queries";
 import { CONDITION_LABELS, VARIANT_LABELS } from "@/lib/collection/schema";
 import { formatEur } from "@/lib/format";
 import { EditItemForm } from "./EditItemForm";
+import { PriceRows } from "./PriceRows";
 import styles from "./collection.module.css";
 
 /** Card info screen (Spec 2.3): title strip, sheet with values, price history and edit form. */
@@ -12,7 +14,7 @@ export function CardDetailView({
   entry,
   history,
 }: {
-  entry: CollectionEntry;
+  entry: CollectionEntryDetail;
   history: { date: string; value: number }[];
 }) {
   const gain =
@@ -53,8 +55,6 @@ export function CardDetailView({
             <dd>
               {entry.quantity}× {VARIANT_LABELS[entry.variant]}, {CONDITION_LABELS[entry.condition]}
             </dd>
-            <dt>Wert pro Stück</dt>
-            <dd className={styles.price}>{formatEur(entry.valueEur)}</dd>
             <dt>Kaufpreis</dt>
             <dd>{formatEur(entry.purchasePriceEur)}</dd>
             {gain !== null && (
@@ -71,12 +71,19 @@ export function CardDetailView({
                 <dt>Hinzugefügt von</dt>
                 <dd className={styles.adder}>
                   <MemberBadge name={entry.addedBy.name} avatar={entry.addedBy.avatar} size="s" />
-                  {entry.addedBy.name}
+                  <Link href={`/trainer/${entry.addedBy.id}`} transitionTypes={["nav-forward"]}>
+                    {entry.addedBy.name}
+                  </Link>
                 </dd>
               </>
             )}
+            <PriceRows
+              prices={entry.variant === "reverse" ? entry.prices.reverse : entry.prices.standard}
+              condition={entry.condition}
+              variant={entry.variant}
+            />
           </dl>
-          <LineChart points={history} label="Preis pro Stück" />
+          <LineChart points={history} label="Wert pro Stück" />
           <div className={styles.editPanel}>
             <EditItemForm
               id={entry.id}
@@ -88,6 +95,7 @@ export function CardDetailView({
                 notes: entry.notes,
               }}
               cardVariants={entry.card.variants}
+              prices={entry.prices}
             />
           </div>
         </div>

@@ -28,7 +28,7 @@ Wie Screenshot 1: 2×3 Kacheln auf grauem Kästchenraster, darüber eine schwarz
 | **SCANNER** | Kamera mit großem Objektiv | Kamera öffnen, Karte scannen |
 | **POKÉDEX** | rotes Handheld-Gerät mit Bildschirm und Linse | Die gemeinsame Sammlung |
 | **SHOWROOM** | blauer Pokal | Ruhmeshalle der Top 10 |
-| **TRAINER** | gelber Ausweis mit Porträt | Team-Pass, Orden, Statistik |
+| **TRAINER** | gelber Ausweis mit Porträt | Trainerpässe von euch dreien, Statistik, Orden |
 | **KASSE** | violette Geldbörse mit Scheinen | Tricount: Ausgaben und Salden |
 | **OPTIONS** | grüne, aufgeklappte Handheld-Konsole | Einstellungen |
 
@@ -40,16 +40,16 @@ Bedienung: Touch/Klick sowie Pfeiltasten + Enter/Escape. Die ausgewählte Kachel
 
 **Ablauf:**
 1. Kamera öffnen (Rückkamera, `getUserMedia`). Ein Rahmen-Overlay im Kartenformat 63×88 mm hilft beim Ausrichten. Alternativ: Bild aus der Galerie hochladen.
-2. Auslösen → Bild wird auf den Rahmen zugeschnitten. Beim Einzel-Scan bleibt das Foto stehen, bis die Karte gespeichert ist oder „Neues Foto“ gedrückt wird; das Kamerabild läuft so lange nicht sichtbar weiter.
+2. Auslösen → die Karte wird im Bild gesucht, ausgeschnitten und gerade gezogen. Beim Einzel-Scan bleibt das Foto stehen, bis die Karte gespeichert ist oder „Neues Foto“ gedrückt wird; das Kamerabild läuft so lange nicht sichtbar weiter.
 3. **Erkennung in Stufen** (Details in 4.2):
-   1. **OCR im Browser (kostenlos):** liest die Zeile unten links (Set-Kürzel, Sprache, Nummer, z. B. `PAL DE 123/193`) und den Kartennamen oben.
+   1. **OCR im Browser (kostenlos):** liest Namen und Kartennummer und vergleicht die besten Treffer mit den offiziellen Bildern.
    2. **KI-Fallback (Claude Vision):** nur wenn die OCR nichts Eindeutiges liefert.
    3. **Manuelle Suche:** Name, Set oder Nummer eintippen.
    - Die App zeigt live, welche Stufe gerade läuft, und danach, ob die OCR gereicht hat oder Claude gefragt wurde (auf dem Foto, als Statusliste, im Bestätigungsdialog und je Karte im Serien-Scan).
-4. **Abgleich** mit TCGdex → bis zu 3 Treffer mit Bild zur Auswahl. Fehlt das deutsche Bild, erscheint das Bild der englischen Ausgabe, sonst das eben gemachte Foto (jeweils beschriftet). Nur in diesem letzten Fall wird das Foto beim Hinzufügen gespeichert und danach überall als Kartenbild gezeigt (D11).
+4. **Abgleich** mit TCGdex → bis zu 4 Treffer mit Bild zur Auswahl. Fehlt das deutsche Bild, erscheint das Bild der englischen Ausgabe, sonst das eben gemachte Foto (jeweils beschriftet). Nur in diesem letzten Fall wird das Foto beim Hinzufügen gespeichert und danach überall als Kartenbild gezeigt (D11).
 5. **Bestätigungsdialog** im B/W-Textbox-Stil („Wildes GLURAK-ex erscheint! Zur Sammlung hinzufügen?“) mit:
    - Kartenbild, Name, Set, Nummer, Seltenheit, Typ, KP
-   - **Preise:** Cardmarket Trend, 30-Tage-Schnitt, Tiefstpreis (EUR), passend zur gewählten Variante (Standarddruck oder Reverse Holo)
+   - **Wert** (30-Tage-Schnitt), der sich beim Ändern von Zustand und Variante sofort anpasst, dazu alle Cardmarket-Preise (30-, 7-, 1-Tages-Schnitt, Trend, günstigstes Angebot)
    - editierbar: Anzahl, Zustand (NM/EX/GD/LP/PL), Variante (Normal/Holo/Reverse), Sprache, Kaufpreis, Notiz
    - optional: „Gehört zu Ausgabe …“ (Verknüpfung mit einer Tricount-Ausgabe, siehe 2.5)
 6. „Hinzufügen“ → kurze Fang-Animation (Ball wackelt 3×, *klick*) → Karte ist in der Sammlung.
@@ -75,7 +75,7 @@ Bedienung: Touch/Klick sowie Pfeiltasten + Enter/Escape. Die ausgewählte Kachel
 - Alternative Rasteransicht (nur Kartenbilder).
 - **Suche** und **Filter**: Set, Typ, Seltenheit, Preisspanne, Sprache, Variante, Duplikate, hinzugefügt von.
 - **Sortierung:** Wert, Name, Nummer, zuletzt hinzugefügt, Preisänderung.
-- **Detailseite** je Karte: großes Bild mit Holo-Effekt, Metadaten, Preisverlauf als Diagramm, Kaufpreis vs. aktueller Wert (Gewinn/Verlust), Exemplare mit Zustand, Bearbeiten/Löschen.
+- **Detailseite** je Karte: großes Bild mit Holo-Effekt, Metadaten, Wert im eingetragenen Zustand, alle Cardmarket-Preise, Preisverlauf als Diagramm, Kaufpreis vs. aktueller Wert (Gewinn/Verlust), Exemplare mit Zustand, Bearbeiten/Löschen.
 - **Gesehen / Gefangen:** *Gefangen* = in der Sammlung, *Gesehen* = auf der Wunschliste (Karte merken, ohne sie zu besitzen). Pro Set eine Fortschrittsanzeige („Gefangen 87 / 193“) und eine Lückenansicht („Dir fehlen noch 11 Karten“). Für den Fortschritt zählen nur die regulär nummerierten Karten; Secret Rares erscheinen als Bonus („87 / 193 (+2)“) und machen ein Set nicht voll.
 
 ### 2.4 Showroom – die Ruhmeshalle
@@ -105,19 +105,19 @@ Ihr habt schon einen gemeinsamen Tricount; die App wird **mit ihm verbunden**. D
 - Ausgaben, die nicht gesendet werden konnten, bleiben in der Datenbank vorgemerkt und lassen sich erneut senden. Vor jedem erneuten Senden prüft die App, ob der Eintrag schon im Tricount steht, damit nichts doppelt gebucht wird.
 - Der Teilen-Link gibt **Schreibzugriff** auf euren Tricount; er wird nur serverseitig gespeichert und nie an den Browser gegeben.
 
-### 2.6 Trainer – Team-Pass, Orden & Statistik
+### 2.6 Trainer – Profile, Statistik & Orden
 
-Wie Screenshot 3 als hellblauer Pass, aber für euer **Team**:
-- Teamname, die drei Avatare (eigene Pixel-Avatare, jede:r wählt einen), „Sammler seit“
-- **GELD** = Gesamtwert der Sammlung in €, **POKÉDEX** = Anzahl einzigartiger Karten
-- Pro Person eine kleine Zeile: hinzugefügte Karten und „bester Zug“ (wertvollste Karte, die diese Person hinzugefügt hat)
-- Zeile „Meine Stimmung ist …“ → Wertentwicklung der Sammlung in den letzten 7 Tagen (z. B. „HAPPY! +12,4 %“)
-- Umdrehen (↔-Button) → Rückseite mit **Orden** (Erfolge), z. B.: erste Karte, 100 Karten, erstes komplettes Set, Karte über 100 €, 10 Illustration Rares, 50 Scans an einem Tag
-- **Statistikseite:** Sammlungswert über Zeit (Liniendiagramm), Verteilung nach Typ/Set/Seltenheit, Gewinner/Verlierer der Woche.
+Jede:r hat einen **eigenen Trainerpass** (wie Screenshot 3). Alle Mitglieder können alle Pässe ansehen; ändern kann man nur den eigenen.
+
+- **Übersicht:** Teamname und die drei Pässe klein (Avatar, Name, Spruch, Lieblingskarten). Tippen öffnet den Pass. Auch der Name unter „Hinzugefügt von“ im Pokédex führt dorthin.
+- **Vorderseite:** Name, dabei seit, hinzugefügte Karten und deren Wert, Lieblingstyp, „bester Zug“ (wertvollste selbst hinzugefügte Karte), „Meine Stimmung ist …“ (Wertentwicklung der Sammlung in 7 Tagen).
+- **Rückseite** (↔-Knopf): die **drei Lieblingskarten** (die erste groß) und der eigene Spruch.
+- **Anpassen:** 3 Lieblingskarten aus der gemeinsamen Sammlung, Spruch (bis 60 Zeichen), 6 Farben, 5 Muster, Avatar, Name, Lieblingstyp; der Pass zeigt jede Änderung sofort. Verlässt eine Karte die Sammlung, wird ihr Platz frei.
+- **Statistikseite:** Sammlungswert über Zeit (Liniendiagramm), Verteilung nach Typ/Set/Seltenheit, Gewinner/Verlierer der Woche und die gemeinsamen **Orden** (Erfolge), z. B. erste Karte, 100 Karten, erstes komplettes Set, Karte über 100 €.
 
 ### 2.7 Optionen (im Menü „OPTIONS“ wie im Vorbild)
 
-Tricount-Verbindung (Teilen-Link, Zuordnung der Mitglieder), Teamname, eigener Anzeigename und Avatar, Passwort ändern, Textgeschwindigkeit der Textboxen, Animationen reduzieren, JSON-Export der Sammlung (als Backup), Abmelden.
+Tricount-Verbindung (Teilen-Link, Zuordnung der Mitglieder), Teamname, Link zum eigenen Profil, Passwort ändern, Textgeschwindigkeit der Textboxen, Animationen reduzieren, JSON-Export der Sammlung (als Backup), Abmelden.
 
 ### 2.8 Bewusst nicht im Umfang (vorerst)
 
@@ -138,7 +138,7 @@ Eigene Oberfläche, die den Bildschirmen von Pokémon Schwarz/Weiß 2 **so nah w
 | Pokédex, Sets | Pokédex | rotes Raster, schwarzer Kopf mit gelber Stufenlinie, Zähler auf Hellgrau, schwarze schräge Zeilen mit gelber Klammer, Auswahl braun mit gelber Schrift; Öffnungsanimation mit Ball |
 | Karte (Detail, Dialog) | Pokémon-Info | blauer Titelstreifen, dunkelblaue Beschriftungen, Werte auf liniertem Papier |
 | Showroom | Ruhmeshalle | schwarze Bühne, blaue Formen passend zum Typ der Karte (2.4), Titel und Name zwischen doppelten blauen Linien |
-| Team-Pass | Trainerpass | kräftiges Blau, schwarzer Rahmen, gelbe Marken, Ring-Emblem, Knopf mit Doppelpfeil |
+| Trainerpässe | Trainerpass | kräftiges Blau (oder eine von fünf anderen Farben), schwarzer Rahmen, gelbe Marken, Ring-Emblem (oder anderes Muster), Knopf mit Doppelpfeil |
 | Kasse | Beutel | blaues Sternmuster, Einträge als Item-Balken mit Ball-Kappe |
 | Optionen | Optionen | schwarz mit grünen Pluszeichen, türkis umrandete Zeilen, alle Möglichkeiten nebeneinander |
 | Dialoge, Textboxen | Speichern | weiße Textbox mit grauem Rahmen, dunkles Feld, sechseckige JA/NEIN-Knöpfe |
@@ -157,7 +157,7 @@ Alle Werte stehen in `styles/tokens.css`. Die wichtigsten:
 | `--focus` / `--focus-light` | `#21DEC6` / `#B5FFEF` | Fokus, aktiver Balken |
 | `--dex-red` / `--accent-yellow` | `#BD2110` / `#FFCE29` | Pokédex |
 | `--paper` / `--navy` / `--strip-blue` | `#D6DEE7` / `#202841` / `#1094E7` | Karten-Info |
-| `--card-blue` / `--card-blue-light` | `#295ADE` / `#4284EF` | Team-Pass |
+| `--card-blue` / `--card-blue-light` | `#295ADE` / `#4284EF` | Trainerpass (weitere Farben: `--pass-*`) |
 | `--bag-blue` / `--bag-star` | `#216BD6` / `#005AAD` | Kasse |
 | `--row-text` / `--row-line` / `--plus` | `#42DEE7` / `#63B5B5` / `#183931` | Optionen |
 | `--hall-a…f`, `--hall-line` | Blautöne | Ruhmeshalle |
@@ -221,12 +221,12 @@ Menü-Icons in Kachel-Reihenfolge: Pfirsich, Rot, Blau, Gelb, Violett, Grün. Wo
 | Japanische Karten | Set-Code, z. B. `SV2a 001/165` | Code entspricht direkt der TCGdex-Set-ID unter `/v2/ja/` (z. B. `S9`) |
 | Secret Rares | `201/193` (Nummer > Gesamtzahl) | wie oben, Nummer ist trotzdem gültig |
 
-**Pipeline:**
-1. **Client:** Bild auf den Rahmen zuschneiden, zwei Ausschnitte bilden (Namenszeile oben, Infozeile unten links), vergrößern und kontrastverstärken.
-2. **Stufe 1 – OCR (Tesseract.js, `deu+eng`):** Infozeile mit Regex parsen, z. B. `([A-Z0-9]{2,5})\s*(DE|EN|JP)?\s*(\d{1,3})\s*/\s*(\d{1,3})`, Name grob lesen.
-   - Set-Kürzel + Nummer gefunden und der Name passt unscharf zum TCGdex-Treffer → **Treffer**.
-   - Sonst: Name + Nummer + Gesamtzahl → Kandidatenliste.
-3. **Stufe 2 – KI-Fallback** (`POST /api/scan`), wenn Stufe 1 keinen sicheren Treffer liefert: Bild an Claude Vision, Antwort als strukturiertes JSON `{ name, setCode?, number, total?, language, variant, confidence }`, mit Zod validiert → gleicher Abgleich wie in Stufe 1.
+**Pipeline** (Details und Messwerte: `docs/decisions/002-recognition.md`):
+1. **Karte finden:** Die vier Kanten der Karte werden im Foto gesucht, die Karte wird entzerrt und auf eine feste Größe gebracht. So stehen Name und Nummer immer an derselben Stelle.
+2. **Stufe 1 – OCR (Tesseract.js, `deu+eng`, im Browser):** einzelne Zeilen (Name oben, Nummer unten links oder rechts) werden ausgeschnitten, vereinheitlicht und in zwei Fassungen gelesen.
+   - `POST /api/scan/match` vergleicht die Texte unscharf mit **allen** Karten der Sprache (Liste im Speicher des Servers) und liefert die besten Treffer; steht offensichtlich eine englische Karte im Bild, wird dort gesucht.
+   - Der Browser vergleicht die Bilder dieser Treffer mit dem Foto. Sicher ist ein Treffer nur, wenn Text **und** Bild passen und kein anderer Treffer nah dran ist. Sonst wird gründlicher gelesen.
+3. **Stufe 2 – KI-Fallback** (`POST /api/scan/vision`), wenn Stufe 1 nichts Sicheres liefert: Bild an Claude Vision, Antwort als strukturiertes JSON, mit Zod validiert → derselbe Abgleich wie in Stufe 1.
 4. **Stufe 3 – manuelle Suche**, wenn alles scheitert.
 5. Die Nutzerin bzw. der Nutzer bestätigt **immer** den Treffer. Gespeichert wird, welche Stufe getroffen hat (für Statistik und Feinjustierung).
 
@@ -246,7 +246,8 @@ Menü-Icons in Kachel-Reihenfolge: Pfirsich, Rot, Blau, Gelb, Violett, Grün. Wo
 ### 4.3 Preise
 
 - Quelle: TCGdex `pricing.cardmarket` (`trend`, `avg1/7/30`, `low`, jeweils auch als `-holo`-Variante) und, falls vorhanden, `pricing.tcgplayer`.
-- Preis je Exemplar: Normal und Holo → `trend` (Fallback `avg30`); **Reverse Holo** → `trend-holo` (Fallback `avg30-holo`). Laut Spike gilt der Basispreis für den Standarddruck der Karte, egal ob holo; die `-holo`-Felder sind der Reverse-Druck (Beispiel: Glutexo `sv04.5-110`, nur holo, Preis in `trend`).
+- Marktpreis je Exemplar: der **30-Tage-Schnitt**. Normal und Holo → `avg30` (Fallback `trend`); **Reverse Holo** → `avg30-holo` (Fallback `trend-holo`). Laut Spike gilt der Basispreis für den Standarddruck der Karte, egal ob holo; die `-holo`-Felder sind der Reverse-Druck (Beispiel: Glutexo `sv04.5-110`, nur holo, Preis in `trend`).
+- **Wert nach Zustand:** Cardmarket liefert über TCGdex keine Preise je Zustand. Der Wert ist darum eine **Schätzung**: Marktpreis × Faktor (NM 100 %, EX 85 %, GD 70 %, LP 50 %, PL 35 %), mindestens 1 Cent. Dieselbe Rechnung gilt überall: Dialog, Pokédex, Showroom, Statistik, Verlauf. Die Faktoren stehen in `lib/tcgdex/pricing.ts` und in der Datenbankfunktion `condition_factor` (ein Test vergleicht beide).
 - **Täglicher Snapshot** (Vercel Cron) aller Karten der Sammlung → Tabelle `price_snapshots` → Grundlage für Verlauf, Trend-Balken, Showroom-Ranking und Statistik.
 - Fehlt ein Preis (`null`), erscheint „—“, und die Karte zählt nicht zum Ranking.
 
@@ -269,6 +270,7 @@ Es gibt **eine** Sammlung. `user_id`-Felder bedeuten nur „wer hat das gemacht�
 
 ```
 members           user_id PK (Supabase Auth), display_name, avatar, tricount_member_uuid?,
+                  motto?, favorite_type?, pass_color?, pass_pattern?,
                   created_at                     -- genau 3 Einträge = wer Zugriff hat
 team              id PK (eine Zeile), name, created_at
 cards             id (tcgdex_id) PK, lang, name, set_id, set_name, set_code?, number,
@@ -282,6 +284,8 @@ price_snapshots   card_id, date, trend, trend_holo, avg30, avg30_holo, low
                   (PK: card_id + date)
 card_photos       card_lang + card_id PK, image (JPEG, Base64), added_by, updated_at
                   -- nur Karten ohne offizielles Bild
+profile_favorites user_id + slot (1–3) PK, item_id → collection_items
+                  -- Lieblingskarten; alle Mitglieder lesen, nur die eigenen ändern
 hall_of_fame      id, created_at, total_value, entries jsonb (10 × card_id + wert)
 expenses          id, created_by, title, amount_eur, paid_by_member_uuid, split jsonb,
                   tricount_entry_id?, sync_status (pending|synced|failed), created_at
@@ -355,6 +359,8 @@ Privates, nicht-kommerzielles Fanprojekt. „Pokémon“ ist eine Marke von Nint
 | D9 | Tricount: Sitzung wird gespeichert und wiederverwendet; eine beigetretene Installation kann sich nicht neu registrieren, bei Ablauf entsteht eine neue Installation | entschieden (Befund Phase 8) |
 | D10 | Wertverlauf der Sammlung rechnet mit den heutigen Stückzahlen (keine Historie der Stückzahlen). Fehlt für einen Tag ein Preis, gilt der nächstliegende bekannte, damit neue Karten nicht wie ein Kurssprung aussehen | entschieden |
 | D11 | Eigene Kartenfotos werden nur dauerhaft gespeichert, wenn es weder ein Bild in der Kartensprache noch ein englisches gibt (per RLS erzwungen). Erscheint später ein offizielles Bild oder verlässt die Karte die Sammlung, löscht der tägliche Job das Foto. Ablage in Postgres (ca. 100 KB je Karte), damit dieselben Zugriffsregeln gelten | entschieden |
+| D12 | Kein Team-Pass: jede:r hat ein eigenes, für alle Mitglieder sichtbares Profil. Die Orden gehören der gemeinsamen Sammlung und stehen auf der Statistikseite | entschieden |
+| D13 | Kartenwert = 30-Tage-Schnitt × geschätzter Faktor für den Zustand (4.3) | entschieden, Faktoren jederzeit anpassbar |
 | D2 | Tricount über inoffiziellen Zugang, bestehender Tricount wird verbunden | entschieden |
 | D3 | Erkennung: OCR zuerst (kostenlos), Claude Vision nur als Fallback, Standardmodell `claude-haiku-5-5` | Vorschlag, Modell jederzeit per Env-Variable änderbar |
 | D4 | Hosting: Code auf GitHub, Auto-Deploy auf Vercel | Vorschlag |

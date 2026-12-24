@@ -14,7 +14,7 @@
 | 4 | Pokédex | Sammlung durchsuchen, filtern, Details, Gesehen/Gefangen |
 | 5 | Preise & Verlauf | Tägliche Snapshots, Trends, Diagramme |
 | 6 | Showroom | Ruhmeshalle der Top 10 |
-| 7 | Team-Pass & Orden | Team, Statistik, Erfolge |
+| 7 | Trainer | Profile, Statistik, Erfolge |
 | 8 | Kasse / Tricount | Verbundener Tricount, Ausgaben, Salden |
 | 9 | Optionen & Feinschliff | Einstellungen, Tests, Qualität |
 
@@ -123,6 +123,7 @@
 - [x] Tests: Parser, Matching, Auflösung, Warteschlange (Fixtures aus den Spikes)
 - [x] Rückmeldungen aus dem ersten Test (23.12.2026): Foto bleibt beim Einzel-Scan stehen, Status OCR/Claude sichtbar, Ersatzbilder (englisch, eigenes Foto), Licht-Knopf nur blau/nicht blau
 - [ ] Eigenes Foto dauerhaft als Kartenbild, nur ohne offizielles Bild (Migration `0007`, Spec D11) *(live; Test mit echter Karte offen)*
+- [x] Erkennung neu gebaut (24.12.2026, `docs/decisions/002-recognition.md`): Karte im Foto finden und entzerren, unscharfer Vergleich mit allen Karten, Bildvergleich. Vorher 0 von 70, jetzt 119 von 120 simulierten Handyfotos sicher und richtig, keine falsch; dazu `npm run scan:photos` und `scan:check`
 - [ ] **Echtfoto-Test** mit 15–20 Handyfotos und Ende-zu-Ende mit Login *(braucht euch + Datenbank)*
 
 **Fertig, wenn:** 10 echte deutsche Karten hintereinander gescannt werden, mindestens 9 ohne manuelle Korrektur richtig erkannt sind und mindestens die Hälfte schon in Stufe 1 (OCR). Ein Pack mit 10 Karten lässt sich im Serien-Scan in unter 2 Minuten erfassen.
@@ -156,6 +157,7 @@
 - [x] Umgang mit `null`-Preisen („—“, aus dem Ranking ausschließen)
 - [x] Abfragen über 1 000 Zeilen werden seitenweise geladen (`fetchAll`)
 - [ ] `CRON_SECRET` in Vercel setzen und 3 echte Cron-Läufe abwarten *(braucht euch + Datenbank)*
+- [x] Wert = 30-Tage-Schnitt × Faktor für den Zustand (24.12.2026, Spec 4.3, Migration `0008`); alle Cardmarket-Preise in Dialog und Kartendetail
 
 **Fertig, wenn:** Nach 3 Cron-Läufen Verlauf und Trend sichtbar sind.
 
@@ -178,16 +180,17 @@
 
 ---
 
-## Phase 7 – Team-Pass & Orden
+## Phase 7 – Trainer: Profile, Statistik & Orden
 
-- [x] Team-Pass-Komponente (Vorder- und Rückseite, Umdrehen per ↔ mit 3D-Drehung)
+- [x] Pass-Komponente (Vorder- und Rückseite, Umdrehen per ↔ mit 3D-Drehung)
 - [x] Werte: Teamname, 3 Avatare, Sammler seit, GELD (Gesamtwert), POKÉDEX (einzigartige Karten), Stimmung (7-Tage-Trend), pro Person hinzugefügte Karten und „bester Zug“
 - [x] Selbst gezeichneter Pixel-Avatar (Trainer mit Kappe) in 6 Farben; ersetzt die Initialen-Abzeichen
 - [x] Orden-System: 9 Orden in `lib/trainer/stats.ts` (getestet), Prüfung nach dem Hinzufügen (Einzel und Serie) und im Cron, Hinweis „Neuer Orden“
 - [x] Statistikseite: Wertverlauf (90 Tage), Verteilung nach Typ/Set/Seltenheit, Gewinner/Verlierer der Woche
+- [x] Eigene Profile statt Team-Pass (24.12.2026, Spec 2.6, Migration `0009`): Übersicht, Pass je Mitglied, Rückseite mit 3 Lieblingskarten und Spruch, Editor (Farbe, Muster, Avatar, Lieblingstyp); Orden auf der Statistikseite; RLS-Tests
 - [ ] Mit echten Daten prüfen *(Vorschau unter `/styleguide/trainer` geprüft)*
 
-**Fertig, wenn:** Der Team-Pass echte Daten zeigt und mindestens 6 Orden freischaltbar sind.
+**Fertig, wenn:** Die Trainerpässe echte Daten zeigen, alle drei die Pässe der anderen sehen und mindestens 6 Orden freischaltbar sind.
 
 ---
 
@@ -211,7 +214,7 @@
 
 - [x] Optionen-Seite: Name/Avatar, Passwort ändern, Abmelden, Textgeschwindigkeit + Animationen reduzieren (pro Gerät), Teamname, Tricount-Link ändern, JSON-Export
 - [x] Rechtlicher Hinweis (Spec 6) auf Login- und Optionen-Seite
-- [x] E2E-Tests (Playwright, Handy + Desktop): Login-Schutz, 401 der API, Cron-Secret, Vorschauen aller Bereiche, Filter-URL, Showroom per Tastatur, Team-Pass; voller Ablauf Login → Suche → Hinzufügen → Bearbeiten → Löschen → Showroom (läuft mit `E2E_EMAIL`/`E2E_PASSWORD`)
+- [x] E2E-Tests (Playwright, Handy + Desktop): Login-Schutz, 401 der API, Cron-Secret, Vorschauen aller Bereiche, Filter-URL, Showroom per Tastatur, Trainerpässe und Profil-Editor; voller Ablauf Login → Suche → Hinzufügen → Bearbeiten → Löschen → Showroom (läuft mit `E2E_EMAIL`/`E2E_PASSWORD`)
 - [x] Barrierefreiheit mit axe (WCAG 2 A/AA): keine schweren Verstöße; Kontrast-Fixes (`--text-link`, `--text-good`, `--text-bad`, dunkleres `--text-muted`)
 - [x] Lighthouse auf der Live-Seite, Login-Seite (23.12.2026): Leistung 90 (Handy) / 100 (Desktop), Barrierefreiheit 100, Best Practices 96; SEO 63 ist gewollt (Suchmaschinen sind ausgesperrt)
 - [ ] Lighthouse für die Seiten hinter dem Login *(braucht euer Konto: Chrome → Entwicklertools → Lighthouse)*

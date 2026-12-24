@@ -1,4 +1,5 @@
 import type { CardLang, Variant } from "@/lib/domain";
+import type { PrintPrices } from "@/lib/tcgdex/pricing";
 
 /** Response shape of GET /api/cards/[lang]/[id] (client-safe). */
 export interface CardDetails {
@@ -19,13 +20,9 @@ export interface CardDetails {
   photoUrl: string | null;
   variants: Variant[];
   prices: {
-    normal: number | null;
-    holo: number | null;
-    reverse: number | null;
-    avg30: number | null;
-    low: number | null;
-    reverseAvg30: number | null;
-    reverseLow: number | null;
+    /** Normal and holo-only cards */
+    standard: PrintPrices;
+    reverse: PrintPrices;
     updated: string | null;
   };
   /** Copies already in the collection (all variants) */

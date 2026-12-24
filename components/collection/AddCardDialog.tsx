@@ -9,11 +9,10 @@ import { TextBox } from "@/components/ui/TextBox";
 import { api } from "@/lib/apiClient";
 import { saveCardPhoto } from "@/lib/cards/savePhoto";
 import { printedNumber, type CardDetails } from "@/lib/cards/types";
-import { VARIANT_LABELS } from "@/lib/collection/schema";
 import type { CardLang, ScanStage } from "@/lib/domain";
-import { formatEur } from "@/lib/format";
 import { STAGE_LABELS } from "@/lib/scan/progress";
 import { CopyFields, parsePrice, type CopyValues } from "./CopyFields";
+import { PriceRows } from "./PriceRows";
 import styles from "./collection.module.css";
 
 type Phase =
@@ -149,9 +148,6 @@ export function AddCardDialog({
     );
   }
 
-  const reverse = values.variant === "reverse";
-  const value = reverse ? card.prices.reverse : card.prices.normal;
-
   if (phase.kind === "done") {
     return (
       <div className={styles.done}>
@@ -220,18 +216,17 @@ export function AddCardDialog({
               <dd>{card.hp}</dd>
             </>
           )}
-          <dt>Wert ({VARIANT_LABELS[values.variant]})</dt>
-          <dd className={styles.price}>{formatEur(value)}</dd>
-          <dt>30-Tage-Schnitt</dt>
-          <dd>{formatEur(reverse ? card.prices.reverseAvg30 : card.prices.avg30)}</dd>
-          <dt>Ab</dt>
-          <dd>{formatEur(reverse ? card.prices.reverseLow : card.prices.low)}</dd>
           {card.owned > 0 && (
             <>
               <dt>Schon da</dt>
               <dd>{card.owned}×</dd>
             </>
           )}
+          <PriceRows
+            prices={values.variant === "reverse" ? card.prices.reverse : card.prices.standard}
+            condition={values.condition}
+            variant={values.variant}
+          />
         </dl>
       </div>
 
@@ -250,7 +245,12 @@ export function AddCardDialog({
         </div>
       ) : (
         <>
-          <CopyFields values={values} onChange={setValues} variants={card.variants} />
+          <CopyFields
+            values={values}
+            onChange={setValues}
+            variants={card.variants}
+            prices={card.prices}
+          />
           {formError && <Notice tone="error">{formError}</Notice>}
           <PixelButton
             variant="primary"

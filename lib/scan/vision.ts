@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
+import type { CardTexts } from "./catalog";
 
 /**
  * Stage 2 of card recognition (Spec 4.2): ask Claude Vision to read a card photo.
@@ -26,12 +27,22 @@ export const VisionCardSchema = z.object({
 
 export type VisionCard = z.infer<typeof VisionCardSchema>;
 
+/** What Claude read, in the form the catalog search expects. */
+export function visionTexts(card: VisionCard): CardTexts {
+  return {
+    names: [card.name],
+    numbers: [card.total ? `${card.number}/${card.total}` : card.number],
+    code: card.setCode ?? undefined,
+  };
+}
+
 const PROMPT = `You see a photo of one Pokémon trading card (most are German).
 Read what is printed on the card:
 - name: the card name at the top, exactly as printed (keep suffixes like "-ex", "V", "VMAX").
 - setCode, number, total: from the small line at the bottom left, e.g. "G PAF DE 110/091"
   means setCode "PAF", number "110", total "091". The single letter (G, H, ...) is the
-  regulation mark, not the set code. Older cards have no set code: use null.
+  regulation mark, not the set code. Older cards have no set code (use null) and print the
+  number at the bottom right.
 - language, variant, confidence as described in the schema.
 Only report what you can read. If a field is unreadable, give your best guess and lower confidence.`;
 

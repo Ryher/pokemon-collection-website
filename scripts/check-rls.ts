@@ -19,6 +19,7 @@ const TABLES = [
   "tricount_connection",
   "scan_log",
   "card_photos",
+  "profile_favorites",
 ];
 
 async function main() {

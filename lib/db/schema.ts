@@ -33,6 +33,11 @@ export const members = pgTable("members", {
   avatar: text("avatar"),
   tricountMemberUuid: text("tricount_member_uuid"),
   createdAt: createdAt(),
+  /** Trainer profile (Spec 2.6); allowed values in lib/trainer/profile.ts */
+  motto: text("motto"),
+  favoriteType: text("favorite_type"),
+  passColor: text("pass_color"),
+  passPattern: text("pass_pattern"),
 });
 
 /** Single row with team settings. */
@@ -230,4 +235,23 @@ export const scanLog = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index("scan_log_user_day_idx").on(t.userId, t.createdAt)],
+);
+
+/** The up to three cards a member shows on the back of their trainer pass (Spec 2.6). */
+export const profileFavorites = pgTable(
+  "profile_favorites",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => members.userId, { onDelete: "cascade" }),
+    slot: integer("slot").notNull(),
+    itemId: uuid("item_id")
+      .notNull()
+      .references(() => collectionItems.id, { onDelete: "cascade" }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.slot] }),
+    uniqueIndex("profile_favorites_item_uq").on(t.userId, t.itemId),
+    check("profile_favorites_slot", sql`${t.slot} between 1 and 3`),
+  ],
 );

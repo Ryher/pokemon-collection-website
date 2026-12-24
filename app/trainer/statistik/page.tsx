@@ -5,7 +5,7 @@ import { Screen } from "@/components/ui/Screen";
 import { getMemberContext } from "@/lib/auth/member";
 import { fetchAll } from "@/lib/supabase/fetchAll";
 import { movers } from "@/lib/trainer/movers";
-import { loadTeam } from "@/lib/trainer/server";
+import { loadStats } from "@/lib/trainer/server";
 import { distribution } from "@/lib/trainer/stats";
 
 export const metadata: Metadata = { title: "Statistik · PokéScan" };
@@ -14,7 +14,7 @@ async function Stats() {
   const ctx = await getMemberContext();
   if (!ctx) return null;
   const [team, trends] = await Promise.all([
-    loadTeam(ctx.supabase),
+    loadStats(ctx.supabase),
     fetchAll<{ item_id: string; change_pct: string | null }>((from, to) =>
       ctx.supabase.rpc("price_trends", { days: 7 }).order("item_id").range(from, to),
     ),
@@ -29,6 +29,7 @@ async function Stats() {
         bySet: distribution(team.entries, (e) => [e.card.setName]),
         byRarity: distribution(team.entries, (e) => (e.card.rarity ? [e.card.rarity] : [])),
         ...week,
+        unlocked: Object.fromEntries(team.unlocked),
       }}
     />
   );

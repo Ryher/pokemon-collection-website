@@ -1,15 +1,26 @@
 "use client";
 
+/* eslint-disable @next/next/no-img-element -- local picture */
 import { useState } from "react";
-import { canvasFromFile, ocrCard, type OcrResult } from "@/lib/scan/browser";
-import { parseInfoLine } from "@/lib/scan/parseInfoLine";
+import { cardFromFile, compareLooks, ocrCard, toJpegDataUrl } from "@/lib/scan/browser";
+import type { CardTexts } from "@/lib/scan/catalog";
 
-/** Dev tool: runs the browser OCR on an uploaded photo and shows the raw texts. */
+type Result = CardTexts & { ms: number; look?: number | null; card: string };
+
+/** Dev tool: straightens an uploaded photo, reads it and shows the raw texts. */
 export function OcrTester() {
-  const [result, setResult] = useState<(OcrResult & { ms: number }) | null>(null);
+  const [result, setResult] = useState<Result | null>(null);
   const [busy, setBusy] = useState(false);
+  const [picture, setPicture] = useState("");
   return (
     <div style={{ display: "grid", gap: 12 }}>
+      <input
+        type="url"
+        value={picture}
+        onChange={(e) => setPicture(e.target.value)}
+        aria-label="Vergleichsbild (URL)"
+        placeholder="https://assets.tcgdex.net/…/low.webp"
+      />
       <input
         type="file"
         accept="image/*"
@@ -19,16 +30,22 @@ export function OcrTester() {
           if (!file) return;
           setBusy(true);
           const start = performance.now();
-          const texts = await ocrCard(await canvasFromFile(file));
-          setResult({ ...texts, ms: Math.round(performance.now() - start) });
+          const card = await cardFromFile(file);
+          const texts = await ocrCard(card);
+          const ms = Math.round(performance.now() - start);
+          const look = picture ? (await compareLooks(card, [picture]))[0] : undefined;
+          setResult({ ...texts, ms, look, card: toJpegDataUrl(card, 500) });
           setBusy(false);
         }}
       />
       {busy && <p>OCR läuft …</p>}
       {result && (
-        <pre data-testid="ocr-result" style={{ whiteSpace: "pre-wrap" }}>
-          {JSON.stringify({ ...result, parsed: parseInfoLine(result.infoText) }, null, 2)}
-        </pre>
+        <>
+          <pre data-testid="ocr-result" style={{ whiteSpace: "pre-wrap" }}>
+            {JSON.stringify({ ...result, card: undefined }, null, 2)}
+          </pre>
+          <img src={result.card} alt="Geradegezogene Karte" width={250} />
+        </>
       )}
     </div>
   );

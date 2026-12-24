@@ -8,9 +8,9 @@
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
-import { candidateSets, nameScore, verdictFor } from "../lib/scan/match";
-import { DEFAULT_VISION_MODEL, readCardWithVision } from "../lib/scan/vision";
-import { findInSet, type SetIndexEntry } from "../lib/tcgdex";
+import { buildCatalog, rankCatalog } from "../lib/scan/catalog";
+import { DEFAULT_VISION_MODEL, readCardWithVision, visionTexts } from "../lib/scan/vision";
+import { listCards, setIdOfCard, type SetIndexEntry } from "../lib/tcgdex";
 
 /** USD per 1M tokens (input, output) – Spec 4.2 table. */
 const PRICES: Record<string, [number, number]> = {
@@ -22,6 +22,8 @@ const PRICES: Record<string, [number, number]> = {
 async function main() {
   const model = process.argv[2] ?? process.env.VISION_MODEL ?? DEFAULT_VISION_MODEL;
   const index: SetIndexEntry[] = JSON.parse(await readFile("scripts/out/sets-de.json", "utf8"));
+  const cards = (await listCards("de")).map((c) => ({ ...c, setId: setIdOfCard(c.id) }));
+  const catalog = buildCatalog(cards, index);
   const files = (await readdir("data")).filter((f) => /\.(png|jpe?g|webp)$/i.test(f));
   console.log(`Model: ${model}, ${files.length} images\n`);
 
@@ -46,18 +48,10 @@ async function main() {
     let match = "—";
     let verdict = "fallback";
     if (card) {
-      const info = {
-        setCode: card.setCode ?? undefined,
-        number: card.number,
-        total: card.total ?? undefined,
-      };
-      for (const cand of candidateSets(info, index)) {
-        const found = await findInSet("de", cand.setId, card.number);
-        if (!found) continue;
-        const score = nameScore(card.name, found.name);
-        match = `${found.id} ${found.name} via ${cand.path} (${score.toFixed(2)})`;
-        verdict = verdictFor(cand.path, score);
-        break;
+      const [best, second] = rankCatalog(catalog, visionTexts(card), 2);
+      if (best) {
+        match = `${best.card.id} ${best.card.name} (${best.score.toFixed(1)})`;
+        verdict = best.score - (second?.score ?? 0) >= 1.5 ? "sure" : "unsure";
       }
     }
     results.push({ file, card, usage, stopReason, match, verdict, ms });

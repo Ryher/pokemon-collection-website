@@ -7,6 +7,7 @@ import { Notice } from "@/components/ui/Notice";
 import { api } from "@/lib/apiClient";
 import { variantOptions } from "@/lib/collection/schema";
 import type { Condition, Variant } from "@/lib/domain";
+import type { PrintPrices } from "@/lib/tcgdex/pricing";
 import { CopyFields, parsePrice, type CopyValues } from "./CopyFields";
 import styles from "./collection.module.css";
 
@@ -15,6 +16,7 @@ export function EditItemForm({
   id,
   initial,
   cardVariants,
+  prices,
 }: {
   id: string;
   initial: {
@@ -25,6 +27,7 @@ export function EditItemForm({
     notes: string | null;
   };
   cardVariants: { normal?: boolean; holo?: boolean; reverse?: boolean } | null | undefined;
+  prices: { standard: PrintPrices; reverse: PrintPrices };
 }) {
   const router = useRouter();
   const [values, setValues] = useState<CopyValues>({
@@ -81,7 +84,7 @@ export function EditItemForm({
 
   return (
     <div className={styles.edit}>
-      <CopyFields values={values} onChange={setValues} variants={variants} />
+      <CopyFields values={values} onChange={setValues} variants={variants} prices={prices} />
       {message && <Notice tone={message.tone}>{message.text}</Notice>}
       <div className={styles.buttons}>
         <PixelButton variant="primary" onClick={save} disabled={busy}>

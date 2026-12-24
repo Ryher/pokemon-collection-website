@@ -1,5 +1,6 @@
 import { LineChart } from "@/components/ui/LineChart";
 import { formatEur, formatPercent } from "@/lib/format";
+import { BadgeList } from "./BadgeList";
 import styles from "./trainer.module.css";
 
 export interface StatsData {
@@ -9,6 +10,8 @@ export interface StatsData {
   byRarity: { label: string; valueEur: number; copies: number }[];
   winners: { name: string; changePct: number }[];
   losers: { name: string; changePct: number }[];
+  /** badge key -> unlock date */
+  unlocked: Record<string, string>;
 }
 
 function Bars({ title, groups }: { title: string; groups: StatsData["byType"] }) {
@@ -71,6 +74,7 @@ export function StatsView({ data }: { data: StatsData }) {
       <Bars title="Nach Typ" groups={data.byType} />
       <Bars title="Nach Set" groups={data.bySet} />
       <Bars title="Nach Seltenheit" groups={data.byRarity} />
+      <BadgeList unlocked={data.unlocked} />
     </div>
   );
 }

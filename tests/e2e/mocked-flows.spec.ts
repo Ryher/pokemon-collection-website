@@ -17,21 +17,29 @@ const candidate = (id: string, name: string, variants: string[]) => ({
   releaseDate: null,
   imageUrl: null,
   variants,
-  score: 1,
-  path: "code",
+  score: 16,
 });
+
+const none = { avg30: null, avg7: null, avg1: null, trend: null, low: null };
 
 async function mockScanner(page: Page) {
   await page.route("**/api/status", (r) => r.fulfill({ status: 401, json: {} }));
   await page.route("**/api/kasse/expenses", (r) => r.fulfill({ json: { expenses: [] } }));
-  const answers = [
-    { verdict: "sure", candidates: [candidate("SV2a-201", "Holo-Karte", ["holo"])] },
-    { verdict: "none", candidates: [] },
-    {
-      verdict: "sure",
-      candidates: [candidate("SV2a-001", "Normale Karte", ["normal", "reverse"])],
-    },
-  ];
+  const holo = candidate("SV2a-201", "Holo-Karte", ["holo"]);
+  const normal = candidate("SV2a-001", "Normale Karte", ["normal", "reverse"]);
+  const answers = [{ hits: [holo] }, { hits: [] }, { hits: [normal] }];
+  await page.route("**/api/cards/ja/**", (r) =>
+    r.fulfill({
+      json: {
+        card: {
+          ...(r.request().url().includes(holo.id) ? holo : normal),
+          owned: 0,
+          wishlisted: false,
+          prices: { standard: none, reverse: none, updated: null },
+        },
+      },
+    }),
+  );
   let n = 0;
   await page.route("**/api/scan/vision", (r) =>
     r.fulfill({ json: { stage: "vision", ...answers[n++ % answers.length] } }),
@@ -129,4 +137,37 @@ test("showroom: 'Abspielen' at the end starts again, Space presses the focused b
   await page.keyboard.press("Space");
   await expect(page.locator("p", { hasText: /^Platz 6$/ })).toBeVisible();
   await expect(page.getByRole("button", { name: "Abspielen" })).toBeVisible();
+});
+
+test("profile editor: favorites, color and motto show on the pass and are saved", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  let sent: Record<string, unknown> = {};
+  await page.route("**/api/profile", (r) => {
+    sent = r.request().postDataJSON();
+    return r.fulfill({ status: 409, json: { error: "Karte ist weg" } });
+  });
+  await page.goto("/styleguide/trainer");
+  await page.waitForLoadState("networkidle");
+  const editor = page.locator("#editor");
+  await editor.getByRole("button", { name: "Platz 2: Karte wählen" }).click();
+  const dialog = page.getByRole("dialog", { name: "Lieblingskarte" });
+  await dialog.getByLabel("Suchen").fill("raichu");
+  await dialog
+    .getByRole("button", { name: /Raichu/ })
+    .first()
+    .click();
+  await expect(dialog).toBeHidden();
+  // the pass turned to its back and shows the new card
+  const back = editor.getByRole("region", { name: "Lieblingskarten von Misty" });
+  await expect(back.getByRole("img", { name: /Raichu/ })).toBeVisible();
+  await editor.getByLabel("Spruch").fill("Wasser marsch!");
+  await expect(back.getByText("„Wasser marsch!“")).toBeVisible();
+  await editor.getByRole("radio", { name: "Violett" }).check();
+  await editor.getByRole("button", { name: "Speichern" }).click();
+  await expect(editor.getByText("Karte ist weg")).toBeVisible();
+  expect(sent).toMatchObject({ name: "Misty", color: "violet", motto: "Wasser marsch!" });
+  expect((sent.favorites as unknown[]).map(Boolean)).toEqual([true, true, false]);
+  expect(errors.filter((e) => !e.includes("409"))).toEqual([]);
 });

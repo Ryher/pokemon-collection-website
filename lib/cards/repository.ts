@@ -3,10 +3,10 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { candidateSets } from "@/lib/scan/match";
 import {
   buildSetIndex,
-  cardmarketValue,
   findInSet,
   getCard,
   getPocketSetIds,
+  printPrices,
   searchByName,
   setIdOfCard,
   withEnglishImages,
@@ -15,6 +15,7 @@ import {
   type TcgdexLang,
 } from "@/lib/tcgdex";
 import { parseSearchQuery } from "./query";
+import type { CardDetails } from "./types";
 
 /** Row of the `cards` cache table. */
 export interface CardRow {
@@ -158,17 +159,11 @@ export async function getCardCached(
   return row;
 }
 
-/** Market values per variant for display (Spec 4.3). */
-export function pricesFor(row: CardRow) {
-  const card = { pricing: { cardmarket: row.pricing } } as CardFull;
+/** Cardmarket prices per print for display (Spec 4.3). */
+export function pricesFor(row: CardRow): CardDetails["prices"] {
   return {
-    normal: cardmarketValue(card, "normal"),
-    holo: cardmarketValue(card, "holo"),
-    reverse: cardmarketValue(card, "reverse"),
-    avg30: row.pricing?.avg30 || null,
-    low: row.pricing?.low || null,
-    reverseAvg30: row.pricing?.["avg30-holo"] || null,
-    reverseLow: row.pricing?.["low-holo"] || null,
+    standard: printPrices(row.pricing, "normal"),
+    reverse: printPrices(row.pricing, "reverse"),
     updated: row.pricing?.updated ?? null,
   };
 }

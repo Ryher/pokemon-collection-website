@@ -3,16 +3,9 @@ import { z } from "zod";
 import { jsonError, readJson, serverError } from "@/lib/api";
 import { requireMemberApi } from "@/lib/auth/member";
 import { CARD_LANGS, type CardLang } from "@/lib/domain";
-import { resolveScan } from "@/lib/scan/resolve";
-import {
-  finder,
-  logScan,
-  matchIndex,
-  toScanResponse,
-  VISION_DAILY_LIMIT,
-  visionScansToday,
-} from "@/lib/scan/server";
-import { readCardWithVision } from "@/lib/scan/vision";
+import { findHits, logScan, VISION_DAILY_LIMIT, visionScansToday } from "@/lib/scan/server";
+import type { ScanHits } from "@/lib/scan/types";
+import { readCardWithVision, visionTexts } from "@/lib/scan/vision";
 
 const MAX_IMAGE_BYTES = 1_500_000;
 
@@ -46,19 +39,8 @@ export async function POST(request: Request) {
     // The image is not stored anywhere (Spec 4.7).
     const lang: CardLang =
       card && card.language !== "other" ? (card.language as CardLang) : body.lang;
-    if (!card)
-      return NextResponse.json(
-        toScanResponse(lang, "vision", { verdict: "none", info: null, candidates: [] }),
-      );
-
-    const info = {
-      setCode: card.setCode ?? undefined,
-      number: card.number,
-      total: card.total ?? undefined,
-    };
-    const index = await matchIndex(ctx.supabase, lang);
-    const result = await resolveScan(info, card.name, index, finder(lang));
-    return NextResponse.json(toScanResponse(lang, "vision", result));
+    const hits = card ? await findHits(ctx.supabase, lang, visionTexts(card)) : [];
+    return NextResponse.json({ stage: "vision", hits } satisfies ScanHits);
   } catch (error) {
     return serverError(error);
   }

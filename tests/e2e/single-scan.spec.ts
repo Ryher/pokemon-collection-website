@@ -36,6 +36,14 @@ const card = {
   variants: ["normal"],
 };
 
+/** Answer of GET /api/cards/…, prices of a 10 € card */
+const none = { avg30: null, avg7: null, avg1: null, trend: null, low: null };
+const prices = {
+  standard: { ...none, avg30: 10, trend: 12, low: 4 },
+  reverse: none,
+  updated: null,
+};
+
 test.beforeEach(async ({ page }) => {
   await fakeCamera(page);
   await page.route("**/api/status", (r) => r.fulfill({ status: 401, json: {} }));
@@ -52,13 +60,13 @@ test("the photo stays while it is recognized, with status and own photo as card 
   await page.route("**/api/scan/vision", async (r) => {
     await wait;
     await r.fulfill({
-      json: { stage: "vision", verdict: "sure", candidates: [{ ...card, score: 1, path: "code" }] },
+      json: { stage: "vision", hits: [{ ...card, score: 16 }] },
     });
   });
   await page.route("**/api/cards/ja/**", (r) =>
     r.fulfill({
       json: {
-        card: { ...card, rarity: null, hp: null, owned: 0, wishlisted: false, prices: {} },
+        card: { ...card, rarity: null, hp: null, owned: 0, wishlisted: false, prices },
       },
     }),
   );
@@ -110,9 +118,7 @@ test("the photo stays while it is recognized, with status and own photo as card 
 test("'Neues Foto' goes back to the camera, the light button only changes its color", async ({
   page,
 }) => {
-  await page.route("**/api/scan/vision", (r) =>
-    r.fulfill({ json: { stage: "vision", verdict: "none", candidates: [] } }),
-  );
+  await page.route("**/api/scan/vision", (r) => r.fulfill({ json: { stage: "vision", hits: [] } }));
   await page.getByLabel("Sprache").selectOption("ja");
   await page.getByRole("button", { name: "Karte scannen" }).click();
   await expect(page.getByText("hat nichts erkannt")).toBeVisible();
@@ -143,14 +149,13 @@ test("a card with an official image never stores the photo", async ({ page }) =>
     r.fulfill({
       json: {
         stage: "vision",
-        verdict: "sure",
-        candidates: [{ ...card, imageUrl, score: 1, path: "code" }],
+        hits: [{ ...card, imageUrl, score: 16 }],
       },
     }),
   );
   await page.route("**/api/cards/ja/**", (r) =>
     r.fulfill({
-      json: { card: { ...card, imageUrl, owned: 0, wishlisted: false, prices: {} } },
+      json: { card: { ...card, imageUrl, owned: 0, wishlisted: false, prices } },
     }),
   );
   let stored = 0;
@@ -165,4 +170,31 @@ test("a card with an official image never stores the photo", async ({ page }) =>
   await dialog.getByRole("button", { name: "Hinzufügen", exact: true }).click();
   await expect(dialog.getByRole("link", { name: "Zum Pokédex" })).toBeVisible();
   expect(stored).toBe(0);
+});
+
+test("the value follows the condition, all market prices are listed", async ({ page }) => {
+  await page.route("**/api/scan/vision", (r) =>
+    r.fulfill({ json: { stage: "vision", hits: [{ ...card, score: 16 }] } }),
+  );
+  await page.route("**/api/cards/ja/**", (r) =>
+    r.fulfill({ json: { card: { ...card, owned: 0, wishlisted: false, prices } } }),
+  );
+  let sent: { condition?: string } = {};
+  await page.route("**/api/collection", (r) => {
+    sent = r.request().postDataJSON();
+    return r.fulfill({ status: 201, json: { status: "added", badges: [] } });
+  });
+  await page.getByLabel("Sprache").selectOption("ja");
+  await page.getByRole("button", { name: "Karte scannen" }).click();
+  const dialog = page.getByRole("dialog", { name: "Karte hinzufügen" });
+  // 30-day average, not the trend
+  await expect(dialog.getByText(/^€\s10,00$/).first()).toBeVisible();
+  await expect(dialog.getByText(/^€\s12,00$/)).toBeVisible();
+  await dialog.getByLabel("Zustand").selectOption("PL");
+  // in the price list and above the "Hinzufügen" button
+  await expect(dialog.getByText(/^€\s3,50$/)).toHaveCount(2);
+  await expectAccessible(page);
+  await dialog.getByRole("button", { name: "Hinzufügen", exact: true }).click();
+  await expect(dialog.getByRole("link", { name: "Zum Pokédex" })).toBeVisible();
+  expect(sent.condition).toBe("PL");
 });

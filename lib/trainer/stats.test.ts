@@ -4,7 +4,6 @@ import {
   computeTeamStats,
   distribution,
   historyChange,
-  memberStats,
   mood,
   newBadges,
   unlockedBadges,
@@ -72,23 +71,6 @@ describe("mood and change", () => {
   it("computes the change of a history", () => {
     expect(historyChange([{ value: 100 }, { value: 112.4 }])).toBe(12.4);
     expect(historyChange([{ value: 5 }])).toBeNull();
-  });
-});
-
-describe("memberStats", () => {
-  it("counts cards and finds the best pull per member", () => {
-    const m = memberStats(ENTRIES, [
-      { userId: "Ash", name: "Ash", avatar: "red" },
-      { userId: "Misty", name: "Misty", avatar: "blue" },
-      { userId: "Rocko", name: null, avatar: "green" },
-    ]);
-    expect(m[0]).toMatchObject({
-      name: "Ash",
-      cards: 5,
-      best: { name: "Glutexo", valueEur: 12.6 },
-    });
-    expect(m[1].best?.name).toBe("Mew-ex");
-    expect(m[2]).toMatchObject({ cards: 0, best: null });
   });
 });
 

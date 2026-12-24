@@ -5,6 +5,8 @@
 import { PGlite, type Transaction } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
+import { CONDITIONS } from "../domain";
+import { cardmarketValue } from "../tcgdex/pricing";
 
 const MEMBER_A = "11111111-1111-1111-1111-111111111111";
 const MEMBER_B = "22222222-2222-2222-2222-222222222222";
@@ -98,7 +100,7 @@ describe("migrations", () => {
       `select c.relname, c.relrowsecurity from pg_class c join pg_namespace n on n.oid = c.relnamespace
        where n.nspname = 'public' and c.relkind = 'r'`,
     );
-    expect(rows.length).toBe(13);
+    expect(rows.length).toBe(14);
     expect(rows.filter((r) => !r.relrowsecurity)).toEqual([]);
   });
 
@@ -325,6 +327,53 @@ describe("price functions", () => {
     expect(result.history).toEqual([14, 16, 18.5]);
   });
 
+  it("value a copy like the app: 30-day average first, times the condition", async () => {
+    const cases = CONDITIONS.flatMap((condition) =>
+      (["normal", "holo", "reverse"] as const).flatMap((variant) =>
+        [
+          { avg30: 1.99, trend: 9, avg30_holo: 0.03, trend_holo: 5 },
+          { avg30: null, trend: 12.6, avg30_holo: 0, trend_holo: 0.01 },
+          { avg30: null, trend: null, avg30_holo: null, trend_holo: null },
+        ].map((p) => ({ condition, variant, p })),
+      ),
+    );
+    for (const { condition, variant, p } of cases) {
+      const { rows } = await db.query<{ v: string | null }>(
+        `select copy_value($1, $2, $3, $4, $5, $6) as v`,
+        [variant, condition, p.trend, p.trend_holo, p.avg30, p.avg30_holo],
+      );
+      const pricing = {
+        cardmarket: {
+          avg30: p.avg30,
+          trend: p.trend,
+          "avg30-holo": p.avg30_holo,
+          "trend-holo": p.trend_holo,
+        },
+      };
+      const sql = rows[0].v === null ? null : Number(rows[0].v);
+      expect([variant, condition, sql]).toEqual([
+        variant,
+        condition,
+        cardmarketValue({ pricing }, variant, condition),
+      ]);
+    }
+  });
+
+  it("the value history follows the condition of the copies", async () => {
+    const values = await as("authenticated", MEMBER_A, async (tx) => {
+      const read = async () => {
+        const { rows } = await tx.query<{ value: string }>(
+          `select value from collection_value_history(30) order by day desc limit 1`,
+        );
+        return Number(rows[0].value);
+      };
+      const before = await read();
+      await tx.query(`update collection_items set condition = 'LP' where card_id = 'sv04.5-110'`);
+      return [before, await read()];
+    });
+    expect(values).toEqual([12.5, 6.25]);
+  });
+
   it("are not callable without login", async () => {
     expect(await attempt("anon", null, `select * from price_trends(30)`)).toMatch(
       /permission denied/,
@@ -468,5 +517,121 @@ describe("own card photos (0007)", () => {
     expect(await attempt("authenticated", MEMBER_A, `select prune_card_photos()`)).toMatch(
       /permission denied/,
     );
+  });
+});
+
+describe("trainer profiles (0009)", () => {
+  const items: string[] = [];
+  beforeAll(async () => {
+    for (const n of [1, 2, 3, 4]) {
+      await db.query(
+        `insert into cards (lang, id, name, set_id, set_name, local_id)
+         values ('de', $1, 'Fav', 'fav', 'Fav', $2)`,
+        [`fav-${n}`, String(n)],
+      );
+      const { rows } = await db.query<{ id: string }>(
+        `insert into collection_items (card_lang, card_id, added_by) values ('de', $1, $2) returning id`,
+        [`fav-${n}`, MEMBER_B],
+      );
+      items.push(rows[0].id);
+    }
+    await db.query(`insert into profile_favorites (user_id, slot, item_id) values ($1, 1, $2)`, [
+      MEMBER_B,
+      items[0],
+    ]);
+  });
+
+  it("everybody in the team sees all favorites, strangers see none", async () => {
+    const read = (user: string) =>
+      as(
+        "authenticated",
+        user,
+        async (tx) => (await tx.query(`select slot from profile_favorites`)).rows.length,
+      );
+    expect(await read(MEMBER_A)).toBe(1);
+    expect(await read(STRANGER)).toBe(0);
+    expect(await attempt("anon", null, `select * from profile_favorites`)).toMatch(
+      /permission denied/,
+    );
+  });
+
+  it("replaces only the own favorites, the position is the slot", async () => {
+    const rows = await as("authenticated", MEMBER_A, async (tx) => {
+      await tx.query(`select set_profile_favorites($1::uuid[])`, [[items[1], null, items[2]]]);
+      await tx.query(`select set_profile_favorites($1::uuid[])`, [[null, items[2], items[0]]]);
+      return (
+        await tx.query(
+          `select user_id, slot, item_id from profile_favorites order by user_id, slot`,
+        )
+      ).rows;
+    });
+    expect(rows).toEqual([
+      { user_id: MEMBER_A, slot: 2, item_id: items[2] },
+      { user_id: MEMBER_A, slot: 3, item_id: items[0] },
+      { user_id: MEMBER_B, slot: 1, item_id: items[0] },
+    ]);
+  });
+
+  it("nobody can change the favorites of another member", async () => {
+    expect(
+      await attempt(
+        "authenticated",
+        MEMBER_A,
+        `insert into profile_favorites (user_id, slot, item_id) values ($1, 2, $2)`,
+        [MEMBER_B, items[1]],
+      ),
+    ).toMatch(/row-level security/);
+    const deleted = await as(
+      "authenticated",
+      MEMBER_A,
+      async (tx) => (await tx.query(`delete from profile_favorites returning slot`)).rows.length,
+    );
+    expect(deleted).toBe(0);
+    const call = `select set_profile_favorites($1::uuid[])`;
+    expect(await attempt("authenticated", STRANGER, call, [[items[0]]])).toMatch(
+      /row-level security/,
+    );
+    expect(await attempt("anon", null, call, [[items[0]]])).toMatch(/permission denied/);
+  });
+
+  it("limits slots and motto, and forgets cards that leave the collection", async () => {
+    const call = `select set_profile_favorites($1::uuid[])`;
+    expect(await attempt("authenticated", MEMBER_A, call, [items])).toMatch(
+      /profile_favorites_slot/,
+    );
+    expect(await attempt("authenticated", MEMBER_A, call, [[items[0], items[0]]])).toMatch(
+      /profile_favorites_item_uq/,
+    );
+    expect(
+      await attempt("authenticated", MEMBER_A, `update members set motto = $1 where user_id = $2`, [
+        "x".repeat(61),
+        MEMBER_A,
+      ]),
+    ).toMatch(/members_motto_length/);
+    const left = await as("authenticated", MEMBER_A, async (tx) => {
+      await tx.query(call, [[items[3]]]);
+      await tx.query(`delete from collection_items where id = $1`, [items[3]]);
+      return (await tx.query(`select 1 from profile_favorites where user_id = $1`, [MEMBER_A])).rows
+        .length;
+    });
+    expect(left).toBe(0);
+  });
+
+  it("members change the look of their own pass only", async () => {
+    const change = (user: string) =>
+      as(
+        "authenticated",
+        MEMBER_A,
+        async (tx) =>
+          (
+            await tx.query(
+              `update members set motto = 'Hi', favorite_type = 'fire', pass_color = 'red',
+               pass_pattern = 'rays' where user_id = $1 returning user_id`,
+              [user],
+            )
+          ).rows.length,
+      );
+    expect(await change(MEMBER_A)).toBe(1);
+    expect(await change(MEMBER_B)).toBe(0);
   });
 });

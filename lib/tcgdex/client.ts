@@ -67,6 +67,11 @@ export function getSet(lang: TcgdexLang, setId: string): Promise<SetFull | null>
   return fetchJson<SetFull>(lang, `/sets/${encodeURIComponent(setId)}`);
 }
 
+/** Every card of a language (id, number, name, image), including TCG Pocket. About 2 MB. */
+export async function listCards(lang: TcgdexLang): Promise<CardBrief[]> {
+  return (await fetchJson<CardBrief[]>(lang, "/cards")) ?? [];
+}
+
 export async function listSets(lang: TcgdexLang): Promise<SetBrief[]> {
   return (await fetchJson<SetBrief[]>(lang, "/sets")) ?? [];
 }

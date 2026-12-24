@@ -4,7 +4,7 @@ import { loadPhotoUrls } from "@/lib/cards/photos";
 import { largeUrl, thumbUrl, type CardRow } from "@/lib/cards/repository";
 import { printedNumber } from "@/lib/cards/types";
 import type { Condition, Variant } from "@/lib/domain";
-import { cardmarketValue, type CardFull } from "@/lib/tcgdex";
+import { cardmarketValue, copyValue, printPrices, type PrintPrices } from "@/lib/tcgdex";
 import { fetchAll } from "@/lib/supabase/fetchAll";
 import type { CollectionItemRow } from "./service";
 
@@ -18,7 +18,7 @@ export interface CollectionEntry {
   notes: string | null;
   createdAt: string;
   addedBy: { id: string; name: string | null; avatar: string | null } | null;
-  /** Market value of ONE copy in EUR (null: no price) */
+  /** Value of ONE copy in its condition in EUR (null: no price) */
   valueEur: number | null;
   /** 30-day price change in percent (Phase 5; null until snapshots exist) */
   trendPct: number | null;
@@ -37,6 +37,11 @@ export interface CollectionEntry {
     imageUrl: string | null;
     variants: CardRow["variants"];
   };
+}
+
+/** Single entry with all Cardmarket prices of the card, so the page can show and recalculate them. */
+export interface CollectionEntryDetail extends CollectionEntry {
+  prices: { standard: PrintPrices; reverse: PrintPrices };
 }
 
 const SELECT = `*,
@@ -63,7 +68,11 @@ function toEntry(row: Joined, photo: PhotoLookup): CollectionEntry {
     addedBy: row.adder
       ? { id: row.added_by, name: row.adder.display_name, avatar: row.adder.avatar }
       : null,
-    valueEur: cardmarketValue({ pricing: { cardmarket: card.pricing } } as CardFull, row.variant),
+    valueEur: cardmarketValue(
+      { pricing: { cardmarket: card.pricing } },
+      row.variant,
+      row.condition,
+    ),
     trendPct: null,
     card: {
       lang: card.lang,
@@ -109,10 +118,10 @@ export async function listCollection(supabase: SupabaseClient): Promise<Collecti
     );
 }
 
-/** Daily value of one copy for the price chart (oldest first). */
+/** Daily value of one copy in its condition for the price chart (oldest first). */
 export async function priceHistory(
   supabase: SupabaseClient,
-  entry: Pick<CollectionEntry, "variant" | "card">,
+  entry: Pick<CollectionEntry, "variant" | "condition" | "card">,
   days = 180,
 ): Promise<{ date: string; value: number }[]> {
   const since = new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
@@ -126,15 +135,19 @@ export async function priceHistory(
   if (error) throw error;
   const reverse = entry.variant === "reverse";
   return (data ?? []).flatMap((r) => {
-    const v = reverse ? (r.trend_holo ?? r.avg30_holo) : (r.trend ?? r.avg30);
-    return v === null ? [] : [{ date: r.date as string, value: Number(v) }];
+    const num = (v: unknown) => (v === null ? null : Number(v));
+    const prices = reverse
+      ? { avg30: num(r.avg30_holo), trend: num(r.trend_holo) }
+      : { avg30: num(r.avg30), trend: num(r.trend) };
+    const value = copyValue(prices, entry.condition);
+    return value === null ? [] : [{ date: r.date as string, value }];
   });
 }
 
 export async function getCollectionEntry(
   supabase: SupabaseClient,
   id: string,
-): Promise<CollectionEntry | null> {
+): Promise<CollectionEntryDetail | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const { data, error } = await supabase
     .from("collection_items")
@@ -144,5 +157,11 @@ export async function getCollectionEntry(
   if (error) throw error;
   if (!data) return null;
   const photo = await loadPhotoUrls(supabase, { lang: data.card.lang, id: data.card.id });
-  return toEntry(data, photo);
+  return {
+    ...toEntry(data, photo),
+    prices: {
+      standard: printPrices(data.card.pricing, "normal"),
+      reverse: printPrices(data.card.pricing, "reverse"),
+    },
+  };
 }

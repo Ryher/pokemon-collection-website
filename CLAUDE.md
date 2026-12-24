@@ -36,7 +36,8 @@ npm test               # vitest (unit tests next to the code: *.test.ts)
 npm run format         # prettier
 npm run secrets:check  # secretlint over the repo
 npm run spike:tcgdex   # Phase 0 spike, writes scripts/out/sets-de.json
-npm run spike:ocr      # OCR on images in data/ (needs sets-de.json)
+npm run scan:photos    # recognition on simulated phone photos: -- <seed> <count>
+npm run scan:check     # recognition on a folder of photos: -- <folder> [--camera]
 npm run spike:vision   # Claude Vision on data/ (costs money, needs ANTHROPIC_API_KEY)
 npm run spike:tricount # read-only tricount check (--write-test only with user consent)
 npm run db:generate    # drizzle-kit generate (custom SQL: --custom), migrations in drizzle/
@@ -64,11 +65,11 @@ app/api/                server routes (scan, cards, collection, cron, expenses)
 components/ui/          design system: PixelText, MenuTile, StatusBar, TextBox, PartySlot, …
 components/<feature>/   feature components
 lib/tcgdex/             TCGdex client + mapping to our own types
-lib/scan/               OCR worker, info-line parser, match logic, vision fallback
+lib/scan/               card detection, OCR lines, catalog match, picture comparison, vision fallback
 lib/tricount/           unofficial Tricount client, balance calculation
 lib/db/                 drizzle schema, queries
 lib/collection/         collection queries, set progress, afterChange.ts (hall of fame + badges after every change)
-lib/trainer/            badge rules and statistics
+lib/trainer/            profiles (own pass per member), badge rules and statistics
 lib/apiClient.ts        api(): use it for every browser request to our own API (never throws, German messages)
 styles/tokens.css       color palette and spacing tokens
 public/icons/           self-made pixel icons (SVG)
@@ -95,8 +96,8 @@ data/                   private test images (gitignored)
 
 ## External APIs
 
-- **TCGdex:** no key needed. `/v2/de/...`, `/v2/en/...`, `/v2/ja/...`. A card is identified by `{setId}-{localId}` (e.g. `sv02-001`). Printed set codes (e.g. `PAL`) map to set ids via `abbreviation.official` on the full set object (the `/sets` list does not include it, so build and cache the mapping). Japanese set ids equal the printed code (e.g. `S9`). About a quarter of the German cards have no `image`: `getCard` and `withEnglishImages()` fill it from the English data; show cards with `components/ui/CardImage.tsx`. Name search also returns TCG Pocket cards (serie `tcgp`, sets like `A1`): always filter them out. Prices are in `card.pricing.cardmarket` and may be `null`. `trend`/`avg30` price the card's standard print (also holo-only rares); `trend-holo`/`avg30-holo` are the REVERSE holo print. Always use `cardmarketValue()` from `lib/tcgdex`; render `null` as "—" and leave it out of rankings.
-- **Recognition:** OCR (Tesseract.js, `deu+eng`) first, Claude Vision only as fallback (and directly for Japanese cards). Vision runs server-side only (`ANTHROPIC_API_KEY`), model from `VISION_MODEL` (default `claude-haiku-5-5`). Validate model output with Zod. The user confirms every match.
+- **TCGdex:** no key needed. `/v2/de/...`, `/v2/en/...`, `/v2/ja/...`. A card is identified by `{setId}-{localId}` (e.g. `sv02-001`). Printed set codes (e.g. `PAL`) map to set ids via `abbreviation.official` on the full set object (the `/sets` list does not include it, so build and cache the mapping). Japanese set ids equal the printed code (e.g. `S9`). About a quarter of the German cards have no `image`: `getCard` and `withEnglishImages()` fill it from the English data; show cards with `components/ui/CardImage.tsx`. Name search also returns TCG Pocket cards (serie `tcgp`, sets like `A1`): always filter them out. Prices are in `card.pricing.cardmarket` and may be `null`. `trend`/`avg30` price the card's standard print (also holo-only rares); `trend-holo`/`avg30-holo` are the REVERSE holo print. Always use `cardmarketValue()` from `lib/tcgdex`; render `null` as "—" and leave it out of rankings. A copy is worth `avg30` (fallback `trend`) times an estimated condition factor: `cardmarketValue(card, variant, condition)`. The SQL functions `condition_factor`/`copy_value` must compute the same (tested in `lib/db/migrations.test.ts`).
+- **Recognition** (`docs/decisions/002-recognition.md`): find and straighten the card, OCR (Tesseract.js, `deu+eng`), fuzzy match against all cards, compare pictures (`lib/scan/decide.ts`). After every change there run `npm run scan:photos` (goal: 0 wrong). OCR first, Claude Vision only as fallback (and directly for Japanese cards). Vision runs server-side only (`ANTHROPIC_API_KEY`), model from `VISION_MODEL` (default `claude-haiku-5-5`). Validate model output with Zod. The user confirms every match.
 - **Tricount:** there is **no official API**. We use the unofficial, reverse-engineered HTTP API (`https://api.tricount.bunq.com`, documented by the MIT project `elrandar/tricount-api`), implemented as our own TS client in `lib/tricount/`. The share token gives write access to the real shared tricount: keep it and all credentials server-side only. Never create test entries in the real tricount without deleting them again, and never edit or delete entries the app did not create. If the API breaks, show a clear error, queue expenses, and keep the rest of the app working. The User-Agent version is configurable via `TRICOUNT_USER_AGENT`.
 
 ## Security

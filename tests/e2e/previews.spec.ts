@@ -76,10 +76,16 @@ test("showroom steps with the keyboard to the champ", async ({ page }) => {
   await expect(page.getByText(/Ruhmeshallen-Eintrag Nr\. 3/)).toBeVisible();
 });
 
-test("team pass flips to the badges", async ({ page }) => {
+test("the pass of a friend shows the favorite cards on its back", async ({ page }) => {
   await page.goto("/styleguide/trainer");
-  await page.getByRole("button", { name: "Orden zeigen" }).click();
-  await expect(page.getByText("Erster Fang")).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator("#list").getByRole("link")).toHaveCount(3);
+  const friend = page.getByTestId("friend");
+  await friend.getByRole("button", { name: "Lieblingskarten zeigen" }).click();
+  const back = friend.getByRole("region", { name: "Lieblingskarten von Ash" });
+  await expect(back.getByRole("link")).toHaveCount(3);
+  await expect(back.getByText("„Ich will der Allerbeste sein“")).toBeVisible();
+  await expectAccessible(page);
 });
 
 test("option rows change with click and arrow keys", async ({ page }) => {

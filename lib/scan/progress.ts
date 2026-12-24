@@ -1,11 +1,13 @@
 import type { ScanStage } from "@/lib/domain";
-import type { ScanResponse } from "./types";
+import type { ScanOutcome } from "./types";
 
 /** Where a recognition run is right now; shown live in the scanner (Spec 2.2). */
 export interface ScanProgress {
   ocr:
     | "reading"
+    | "readingAgain"
     | "matching"
+    | "comparing"
     | "enough"
     | "several"
     | "notEnough"
@@ -19,7 +21,9 @@ export type StepTone = "idle" | "running" | "good" | "warn" | "bad";
 
 const OCR: Record<ScanProgress["ocr"], [string, StepTone]> = {
   reading: ["liest die Karte …", "running"],
+  readingAgain: ["schaut genauer hin …", "running"],
   matching: ["sucht in der Kartendatenbank …", "running"],
+  comparing: ["vergleicht mit den Kartenbildern …", "running"],
   enough: ["hat gereicht", "good"],
   several: ["mehrere Treffer", "warn"],
   notEnough: ["hat nicht gereicht", "warn"],
@@ -57,12 +61,12 @@ export function runningText(p: ScanProgress): string | null {
 }
 
 /** One line for the photo once the run is over. */
-export function resultText(res: Pick<ScanResponse, "verdict" | "stage">): string {
+export function resultText(res: Pick<ScanOutcome, "verdict" | "stage">): string {
   if (res.verdict === "sure") return `Erkannt mit ${STAGE_LABELS[res.stage]}`;
   return res.verdict === "unsure" ? "Mehrere Treffer: unten auswählen" : "Nicht erkannt";
 }
 
 /** Verdict of a stage in the words of its status line. */
-export function verdictStep(verdict: ScanResponse["verdict"]) {
+export function verdictStep(verdict: ScanOutcome["verdict"]) {
   return ({ sure: "enough", unsure: "several", none: "notEnough" } as const)[verdict];
 }

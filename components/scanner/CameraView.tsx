@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { PixelButton } from "@/components/ui/forms";
 import { Notice } from "@/components/ui/Notice";
-import { captureCardFromVideo, canvasFromFile } from "@/lib/scan/browser";
+import { captureCardFromVideo, cardFromFile } from "@/lib/scan/browser";
 import { cardFrame } from "@/lib/scan/regions";
 import styles from "./scanner.module.css";
 
@@ -45,8 +45,9 @@ export function CameraView({
         stream = await navigator.mediaDevices.getUserMedia({
           video: {
             facingMode: { ideal: "environment" },
-            width: { ideal: 1920 },
-            height: { ideal: 1080 },
+            // the collector number is tiny: take what the camera can deliver
+            width: { ideal: 2560 },
+            height: { ideal: 1440 },
           },
           audio: false,
         });
@@ -140,7 +141,7 @@ export function CameraView({
     e.target.value = "";
     if (!file) return;
     try {
-      const card = await canvasFromFile(file);
+      const card = await cardFromFile(file);
       setUploadError(false);
       onCapture(card);
     } catch {

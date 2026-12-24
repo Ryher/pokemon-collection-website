@@ -6,13 +6,6 @@ import { snapshotDate } from "@/lib/prices/snapshot";
 import { fetchAll } from "@/lib/supabase/fetchAll";
 import { BADGES, busiestScanDay, computeTeamStats, newBadges, type Badge } from "./stats";
 
-export interface TeamMember {
-  userId: string;
-  name: string | null;
-  avatar: string | null;
-  createdAt: string;
-}
-
 async function maxScansPerDay(supabase: SupabaseClient): Promise<number> {
   const since = new Date(Date.now() - 90 * 86_400_000).toISOString();
   const rows = await fetchAll<{ user_id: string; stage: string; created_at: string }>((from, to) =>
@@ -41,43 +34,20 @@ export async function valueHistory(supabase: SupabaseClient, days: number) {
   }));
 }
 
-/** Everything the team pass and the statistics page need. */
-export async function loadTeam(supabase: SupabaseClient) {
-  const [membersRes, teamRes, entries, sets, history, badgeRes, scans] = await Promise.all([
-    supabase
-      .from("members")
-      .select("user_id, display_name, avatar, created_at")
-      .order("created_at"),
-    supabase.from("team").select("name, created_at").eq("id", 1).maybeSingle(),
+/** Everything the statistics page needs. */
+export async function loadStats(supabase: SupabaseClient) {
+  const [entries, history, badgeRes] = await Promise.all([
     listCollection(supabase),
-    listSetProgress(supabase),
     valueHistory(supabase, 90),
     supabase.from("achievements").select("key, unlocked_at"),
-    maxScansPerDay(supabase),
   ]);
-  if (membersRes.error) throw membersRes.error;
-  const members: TeamMember[] = (membersRes.data ?? []).map((m) => ({
-    userId: m.user_id,
-    name: m.display_name,
-    avatar: m.avatar,
-    createdAt: m.created_at,
-  }));
   const unlocked = new Map(
     ((badgeRes.data ?? []) as { key: string; unlocked_at: string }[]).map((b) => [
       b.key,
       b.unlocked_at,
     ]),
   );
-  return {
-    teamName: (teamRes.data?.name as string | undefined) ?? "Team PokéScan",
-    since: (teamRes.data?.created_at as string | undefined) ?? members[0]?.createdAt ?? null,
-    members,
-    entries,
-    sets,
-    history,
-    unlocked,
-    stats: computeTeamStats(entries, sets, scans),
-  };
+  return { entries, history, unlocked };
 }
 
 /**

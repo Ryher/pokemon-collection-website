@@ -1,4 +1,4 @@
-/** Team pass numbers, mood and badges (Spec 2.6). Pure functions, unit tested. */
+/** Collection numbers, mood and badges (Spec 2.6). Pure functions, unit tested. */
 
 export interface StatsEntry {
   quantity: number;
@@ -54,7 +54,7 @@ export interface Badge {
   unlocked: (s: TeamStats) => boolean;
 }
 
-/** The badges of the team pass (Spec 2.6). Keys are stored in the achievements table. */
+/** The shared badges (Spec 2.6). Keys are stored in the achievements table. */
 export const BADGES: Badge[] = [
   {
     key: "first-card",
@@ -140,26 +140,6 @@ export function historyChange(history: { value: number }[]): number | null {
   const first = history[0].value;
   const last = history[history.length - 1].value;
   return Math.round(((last - first) / first) * 1000) / 10;
-}
-
-/** Per member: cards added and the "best pull" (most valuable card added). */
-export function memberStats(
-  entries: StatsEntry[],
-  members: { userId: string; name: string | null; avatar: string | null }[],
-) {
-  return members.map((m) => {
-    const mine = entries.filter((e) => e.addedBy?.id === m.userId);
-    const best = mine
-      .filter((e) => e.valueEur !== null)
-      .sort((a, b) => (b.valueEur ?? 0) - (a.valueEur ?? 0))[0];
-    return {
-      id: m.userId,
-      name: m.name ?? "Ohne Namen",
-      avatar: m.avatar,
-      cards: mine.reduce((n, e) => n + e.quantity, 0),
-      best: best ? { name: best.card.name, valueEur: best.valueEur! } : null,
-    };
-  });
 }
 
 /** Value per group (type, set or rarity), largest first, rest folded into "Andere". */
