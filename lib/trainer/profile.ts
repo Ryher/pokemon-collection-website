@@ -15,15 +15,64 @@ export const PASS_COLORS = {
 } as const;
 export type PassColor = keyof typeof PASS_COLORS;
 
-/** Self-drawn background patterns (CSS, components/trainer/trainer.module.css). */
+/** Self-drawn backgrounds (lib/trainer/passArt.ts, the first ones in trainer.module.css). */
 export const PASS_PATTERNS = {
   rings: "Ringe",
   stripes: "Streifen",
   dots: "Punkte",
   zigzag: "Zickzack",
   rays: "Strahlen",
+  checks: "Karo",
+  diamonds: "Rauten",
+  flowers: "Blumen",
+  hearts: "Herzen",
+  stars: "Sterne",
+  bolts: "Blitze",
+  paws: "Pfoten",
+  balls: "Bälle",
+  tech: "Technik",
+  forest: "Wald",
+  city: "Stadt",
+  desert: "Wüste",
+  mountains: "Gebirge",
+  volcano: "Vulkan",
+  snow: "Schnee",
+  cave: "Höhle",
+  beach: "Strand",
+  sea: "Meer",
+  sky: "Himmel",
+  space: "Weltraum",
+  plain: "Schlicht",
 } as const;
 export type PassPattern = keyof typeof PASS_PATTERNS;
+
+/** Self-drawn frames (lib/trainer/passArt.ts). */
+export const PASS_FRAMES = {
+  classic: "Klassisch",
+  box: "Lagerbox",
+  gold: "Goldperlen",
+  lace: "Spitze",
+  vines: "Ranken",
+  jags: "Zacken",
+  chess: "Schachbrett",
+  film: "Filmstreifen",
+  steel: "Stahlplatten",
+  tech: "Hightech",
+} as const;
+export type PassFrame = keyof typeof PASS_FRAMES;
+
+/** Text colors, see `--pass-text-*` in styles/tokens.css (a test checks the contrast). */
+export const PASS_TEXTS = {
+  white: "Weiß",
+  yellow: "Gelb",
+  orange: "Orange",
+  pink: "Rosa",
+  lavender: "Flieder",
+  sky: "Himmelblau",
+  aqua: "Türkis",
+  mint: "Mint",
+} as const;
+export type PassText = keyof typeof PASS_TEXTS;
 
 export const TYPE_LABELS: Record<HallKind, string> = {
   grass: "Pflanze",
@@ -53,6 +102,8 @@ export const ProfileSchema = z.object({
   favoriteType: z.enum(HALL_KINDS).nullable(),
   color: z.enum(keys(PASS_COLORS)),
   pattern: z.enum(keys(PASS_PATTERNS)),
+  frame: z.enum(keys(PASS_FRAMES)),
+  text: z.enum(keys(PASS_TEXTS)),
   /** Collection items by slot, null = empty slot */
   favorites: z
     .array(z.uuid().nullable())
@@ -85,6 +136,8 @@ export interface TrainerProfile {
   favoriteType: HallKind | null;
   color: PassColor;
   pattern: PassPattern;
+  frame: PassFrame;
+  text: PassText;
   /** Copies this member added to the shared collection, and what they are worth */
   cards: number;
   valueEur: number;
@@ -102,6 +155,8 @@ export interface ProfileRow {
   favorite_type: string | null;
   pass_color: string | null;
   pass_pattern: string | null;
+  pass_frame: string | null;
+  pass_text: string | null;
 }
 
 /** Fields of a collection entry that profiles need. */
@@ -153,6 +208,8 @@ export function buildProfiles(
       favoriteType: HALL_KINDS.find((k) => k === m.favorite_type) ?? null,
       color: known(PASS_COLORS, m.pass_color, "blue"),
       pattern: known(PASS_PATTERNS, m.pass_pattern, "rings"),
+      frame: known(PASS_FRAMES, m.pass_frame, "classic"),
+      text: known(PASS_TEXTS, m.pass_text, "white"),
       cards: mine.reduce((n, e) => n + e.quantity, 0),
       valueEur:
         Math.round(mine.reduce((s, e) => s + (e.valueEur ?? 0) * e.quantity, 0) * 100) / 100,

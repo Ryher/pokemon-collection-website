@@ -626,7 +626,7 @@ describe("trainer profiles (0009)", () => {
           (
             await tx.query(
               `update members set motto = 'Hi', favorite_type = 'fire', pass_color = 'red',
-               pass_pattern = 'rays' where user_id = $1 returning user_id`,
+               pass_pattern = 'rays', pass_frame = 'gold', pass_text = 'mint' where user_id = $1 returning user_id`,
               [user],
             )
           ).rows.length,

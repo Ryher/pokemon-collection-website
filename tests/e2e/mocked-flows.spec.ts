@@ -139,7 +139,7 @@ test("showroom: 'Abspielen' at the end starts again, Space presses the focused b
   await expect(page.getByRole("button", { name: "Abspielen" })).toBeVisible();
 });
 
-test("profile editor: favorites, color and motto show on the pass and are saved", async ({
+test("profile editor: favorites, design and motto show on the pass and are saved", async ({
   page,
 }) => {
   const errors = trackErrors(page);
@@ -164,10 +164,20 @@ test("profile editor: favorites, color and motto show on the pass and are saved"
   await expect(back.getByRole("img", { name: /Raichu/ })).toBeVisible();
   await editor.getByLabel("Spruch").fill("Wasser marsch!");
   await expect(back.getByText("„Wasser marsch!“")).toBeVisible();
-  await editor.getByRole("radio", { name: "Violett" }).check();
+  const choose = (group: RegExp, name: string) =>
+    editor.getByRole("group", { name: group }).getByRole("radio", { name, exact: true }).check();
+  await choose(/^Farbe/, "Violett");
+  await choose(/^Muster/, "Wald");
+  await choose(/^Rahmen/, "Goldperlen");
+  await choose(/^Schriftfarbe/, "Mint");
+  // the pass shows the choice at once: drawn layers and the text color of the token
+  await expect(back.locator("[aria-hidden] > span[style*=mask]").first()).toBeAttached();
+  const color = await back.evaluate((el) => getComputedStyle(el).color);
+  expect(color).toBe("rgb(168, 245, 176)");
   await editor.getByRole("button", { name: "Speichern" }).click();
   await expect(editor.getByText("Karte ist weg")).toBeVisible();
   expect(sent).toMatchObject({ name: "Misty", color: "violet", motto: "Wasser marsch!" });
+  expect(sent).toMatchObject({ pattern: "forest", frame: "gold", text: "mint" });
   expect((sent.favorites as unknown[]).map(Boolean)).toEqual([true, true, false]);
   expect(errors.filter((e) => !e.includes("409"))).toEqual([]);
 });

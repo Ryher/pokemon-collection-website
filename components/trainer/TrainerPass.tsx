@@ -7,6 +7,7 @@ import { HoloCard } from "@/components/ui/HoloCard";
 import { formatEur, formatPercent } from "@/lib/format";
 import { TYPE_LABELS, type FavoriteCard, type TrainerProfile } from "@/lib/trainer/profile";
 import { mood } from "@/lib/trainer/stats";
+import { PassArt, passStyle } from "./PassArt";
 import styles from "./trainer.module.css";
 
 const date = (iso: string) =>
@@ -44,7 +45,8 @@ export function TrainerPass({
   return (
     <div className={styles.passWrap}>
       <div
-        className={`${styles.pass} ${styles[p.color]} ${styles[p.pattern]} ${back ? styles.flipped : ""}`}
+        className={`${styles.pass} ${styles[p.color]} ${styles[p.pattern] ?? ""} ${p.frame === "classic" ? styles.glossy : ""} ${back ? styles.flipped : ""}`}
+        style={passStyle(p)}
       >
         <section
           className={styles.front}
@@ -52,6 +54,7 @@ export function TrainerPass({
           aria-hidden={back}
           inert={back || undefined}
         >
+          <PassArt pattern={p.pattern} frame={p.frame} />
           <header className={styles.passHeader}>
             <span className={styles.passTitle}>Trainerpass</span>
           </header>
@@ -60,11 +63,11 @@ export function TrainerPass({
               <dt>Name</dt>
               <dd>{p.name}</dd>
               <dt>Seit</dt>
-              <dd>{p.since ? date(p.since) : "—"}</dd>
+              <dd className={styles.nowrap}>{p.since ? date(p.since) : "—"}</dd>
               <dt>Karten</dt>
               <dd>{p.cards}</dd>
               <dt>Wert</dt>
-              <dd>{formatEur(p.valueEur)}</dd>
+              <dd className={styles.nowrap}>{formatEur(p.valueEur)}</dd>
               <dt>Typ</dt>
               <dd>{p.favoriteType ? TYPE_LABELS[p.favoriteType] : "—"}</dd>
             </dl>
@@ -77,17 +80,28 @@ export function TrainerPass({
             {!p.best ? (
               "noch keiner"
             ) : preview ? (
-              p.best.name
+              <span className={styles.whole}>{p.best.name}</span>
             ) : (
-              <Link href={`/pokedex/${p.best.itemId}`} transitionTypes={["nav-forward"]}>
+              <Link
+                href={`/pokedex/${p.best.itemId}`}
+                transitionTypes={["nav-forward"]}
+                className={styles.whole}
+              >
                 {p.best.name}
               </Link>
             )}
-            {p.best && ` (${formatEur(p.best.valueEur)})`}
+            {p.best && " "}
+            {p.best && <span className={styles.nowrap}>({formatEur(p.best.valueEur)})</span>}
           </p>
           <p className={`${styles.mood} ${m.level === "happy" ? styles.happy : ""}`}>
             Meine Stimmung ist <strong>{m.word}</strong>
-            {change7d !== null && <span> (Sammlung {formatPercent(change7d)} in 7 Tagen)</span>}
+            {change7d !== null && (
+              <>
+                {" "}
+                <span className={styles.whole}>(Sammlung {formatPercent(change7d)}</span>{" "}
+                <span className={styles.whole}>in 7 Tagen)</span>
+              </>
+            )}
           </p>
         </section>
 
@@ -97,6 +111,7 @@ export function TrainerPass({
           aria-hidden={!back}
           inert={!back || undefined}
         >
+          <PassArt pattern={p.pattern} frame={p.frame} />
           <header className={styles.passHeader}>
             <span className={styles.passTitle}>Lieblingskarten</span>
           </header>

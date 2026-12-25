@@ -10,6 +10,8 @@ const row = (id: string, extra: Partial<ProfileRow> = {}): ProfileRow => ({
   favorite_type: null,
   pass_color: null,
   pass_pattern: null,
+  pass_frame: null,
+  pass_text: null,
   ...extra,
 });
 const entry = (
@@ -59,14 +61,37 @@ describe("buildProfiles", () => {
   it("falls back to the blue pass for empty and unknown values", () => {
     const [ash, misty] = buildProfiles(
       [
-        row("Ash", { pass_color: "toString", pass_pattern: "x", favorite_type: "y" }),
-        row("Misty", { pass_color: "gold", pass_pattern: "rays", favorite_type: "water" }),
+        row("Ash", {
+          pass_color: "toString",
+          pass_pattern: "x",
+          pass_frame: "constructor",
+          favorite_type: "y",
+        }),
+        row("Misty", {
+          pass_color: "gold",
+          pass_pattern: "forest",
+          pass_frame: "lace",
+          pass_text: "aqua",
+          favorite_type: "water",
+        }),
       ],
       [],
       [],
     );
-    expect(ash).toMatchObject({ color: "blue", pattern: "rings", favoriteType: null });
-    expect(misty).toMatchObject({ color: "gold", pattern: "rays", favoriteType: "water" });
+    expect(ash).toMatchObject({
+      color: "blue",
+      pattern: "rings",
+      frame: "classic",
+      text: "white",
+      favoriteType: null,
+    });
+    expect(misty).toMatchObject({
+      color: "gold",
+      pattern: "forest",
+      frame: "lace",
+      text: "aqua",
+      favoriteType: "water",
+    });
   });
 });
 
@@ -79,6 +104,8 @@ describe("ProfileSchema", () => {
     favoriteType: null,
     color: "blue",
     pattern: "dots",
+    frame: "gold",
+    text: "mint",
     favorites: [id, null, null],
   };
   it("accepts a normal profile and trims the name", () => {
@@ -88,6 +115,8 @@ describe("ProfileSchema", () => {
     ["empty name", { name: "  " }],
     ["long motto", { motto: "x".repeat(61) }],
     ["unknown color", { color: "pink" }],
+    ["unknown frame", { frame: "url(x)" }],
+    ["unknown text color", { text: "#fff" }],
     ["the same card twice", { favorites: [id, id, null] }],
     ["four cards", { favorites: [id, null, null, null] }],
   ])("rejects %s", (_, change) => {

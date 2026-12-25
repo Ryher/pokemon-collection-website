@@ -13,7 +13,7 @@ Privates, nicht-kommerzielles Fanprojekt – keine Verbindung zu Nintendo, Creat
 3. **Pokédex** – eure gemeinsame Sammlung mit Filtern, Rasteransicht und Set-Fortschritt („Gefangen / Gesehen“).
    Gesehen = auf der Wunschliste.
 4. **Showroom** – die Ruhmeshalle eurer 10 wertvollsten Karten. Am Handy reagiert der Holo-Glanz aufs Neigen.
-5. **Trainer** – jede:r hat einen eigenen Pass: Farbe, Muster, Spruch und drei Lieblingskarten auf der Rückseite.
+5. **Trainer** – jede:r hat einen eigenen Pass: Farbe, Muster, Rahmen, Schriftfarbe, Spruch und drei Lieblingskarten auf der Rückseite.
    Tippe auf einen Freund, um seinen Pass zu sehen. Dazu Statistik und Orden der Sammlung.
 6. **Kasse** – euer Tricount: Salden ansehen und gemeinsame Käufe direkt eintragen.
 7. **Options** – dein Profil, Passwort, Textgeschwindigkeit, Animationen, Teamname, JSON-Backup, Abmelden.

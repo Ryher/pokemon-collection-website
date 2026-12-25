@@ -71,6 +71,13 @@
       "when": 1798122784299,
       "tag": "0009_trainer_profiles",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798143026715,
+      "tag": "0010_pass_design",
+      "breakpoints": true
     }
   ]
 }

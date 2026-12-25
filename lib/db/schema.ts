@@ -38,6 +38,8 @@ export const members = pgTable("members", {
   favoriteType: text("favorite_type"),
   passColor: text("pass_color"),
   passPattern: text("pass_pattern"),
+  passFrame: text("pass_frame"),
+  passText: text("pass_text"),
 });
 
 /** Single row with team settings. */

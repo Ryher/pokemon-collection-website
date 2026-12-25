@@ -188,6 +188,7 @@
 - [x] Orden-System: 9 Orden in `lib/trainer/stats.ts` (getestet), Prüfung nach dem Hinzufügen (Einzel und Serie) und im Cron, Hinweis „Neuer Orden“
 - [x] Statistikseite: Wertverlauf (90 Tage), Verteilung nach Typ/Set/Seltenheit, Gewinner/Verlierer der Woche
 - [x] Eigene Profile statt Team-Pass (24.12.2026, Spec 2.6, Migration `0009`): Übersicht, Pass je Mitglied, Rückseite mit 3 Lieblingskarten und Spruch, Editor (Farbe, Muster, Avatar, Lieblingstyp); Orden auf der Statistikseite; RLS-Tests
+- [x] Pass-Designs wie die PC-Boxen (24.12.2026, Migration `0010`): 26 Muster, 10 Rahmen, 8 Schriftfarben, alles selbst gezeichnet; Vorschau unter `/styleguide/trainer`
 - [ ] Mit echten Daten prüfen *(Vorschau unter `/styleguide/trainer` geprüft)*
 
 **Fertig, wenn:** Die Trainerpässe echte Daten zeigen, alle drei die Pässe der anderen sehen und mindestens 6 Orden freischaltbar sind.

@@ -108,6 +108,8 @@ const member = (
   favorite_type: null,
   pass_color: null,
   pass_pattern: null,
+  pass_frame: null,
+  pass_text: null,
   ...extra,
 });
 
@@ -118,9 +120,15 @@ export const FIXTURE_PROFILES = buildProfiles(
       motto: "Ich will der Allerbeste sein",
       favorite_type: "fire",
       pass_color: "red",
-      pass_pattern: "rays",
+      pass_pattern: "volcano",
+      pass_frame: "gold",
+      pass_text: "yellow",
     }),
-    member(1, "Misty", "blue", { pass_pattern: "zigzag", favorite_type: "water" }),
+    member(1, "Misty", "blue", {
+      pass_pattern: "sea",
+      pass_frame: "lace",
+      favorite_type: "water",
+    }),
     member(2, "Rocko", "green", {}),
   ],
   FIXTURE_ENTRIES,

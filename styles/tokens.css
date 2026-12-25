@@ -157,6 +157,30 @@
   --pass-black-dark: #26262c;
   --pass-black-deep: #101014;
   --pass-black-rim: #1c1c22;
+  /* Text on the pass: at least 4.5:1 on --pass-*-dark, 3:1 on --pass-* (lib/trainer/passArt.test.ts) */
+  --pass-text-white: #ffffff;
+  --pass-text-yellow: #ffe45c;
+  --pass-text-orange: #ffc98a;
+  --pass-text-pink: #ffc2dc;
+  --pass-text-lavender: #dccbff;
+  --pass-text-sky: #b8dcff;
+  --pass-text-aqua: #8ff0ea;
+  --pass-text-mint: #a8f5b0;
+  /* Frames of the pass */
+  --frame-gold: #ffd84a;
+  --frame-gold-dark: #c08a14;
+  --frame-gold-deep: #4a3200;
+  --frame-steel-light: #d8dce4;
+  --frame-steel: #9aa0ac;
+  --frame-steel-dark: #6a707c;
+  --frame-steel-deep: #30343c;
+  --frame-tech: #5ae4f2;
+  --frame-tech-dark: #1b8fa3;
+  --frame-tech-deep: #0c2630;
+  --frame-leaf: #62c45a;
+  --frame-leaf-dark: #2c7a34;
+  --frame-leaf-deep: #0e3a1c;
+  --frame-blossom: #ff9ec4;
 
   /* Accents & text */
   --accent-yellow: #ffce29;

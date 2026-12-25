@@ -4,7 +4,14 @@ import { StatsView } from "@/components/trainer/StatsView";
 import { TrainerPass } from "@/components/trainer/TrainerPass";
 import { Screen } from "@/components/ui/Screen";
 import { FIXTURE_ENTRIES, FIXTURE_PROFILES } from "@/lib/fixtures";
-import { toFavorite } from "@/lib/trainer/profile";
+import {
+  PASS_COLORS,
+  PASS_FRAMES,
+  PASS_PATTERNS,
+  PASS_TEXTS,
+  toFavorite,
+  type PassPattern,
+} from "@/lib/trainer/profile";
 import { distribution } from "@/lib/trainer/stats";
 import styles from "@/components/trainer/trainer.module.css";
 
@@ -27,6 +34,29 @@ export default function TrainerPreview() {
         </section>
         <section id="pass" data-testid="friend">
           <TrainerPass profile={FIXTURE_PROFILES[0]} change7d={12.4} />
+        </section>
+        <section id="designs" className={styles.section}>
+          <ProfileList
+            teamName="Alle Muster und Rahmen"
+            ownId=""
+            hrefFor={() => "/styleguide/trainer#pass"}
+            profiles={(Object.keys(PASS_PATTERNS) as PassPattern[]).map((pattern, i) => {
+              const at = <T extends string>(o: Record<T, string>) => {
+                const keys = Object.keys(o) as T[];
+                return keys[i % keys.length];
+              };
+              return {
+                ...FIXTURE_PROFILES[2],
+                id: pattern,
+                name: PASS_PATTERNS[pattern],
+                pattern,
+                color: at(PASS_COLORS),
+                frame: at(PASS_FRAMES),
+                text: at(PASS_TEXTS),
+                motto: PASS_FRAMES[at(PASS_FRAMES)],
+              };
+            })}
+          />
         </section>
         <section id="editor" className={styles.section}>
           <ProfileEditor

@@ -76,6 +76,23 @@ test("showroom steps with the keyboard to the champ", async ({ page }) => {
   await expect(page.getByText(/Ruhmeshallen-Eintrag Nr\. 3/)).toBeVisible();
 });
 
+test("every pattern and frame is drawn", async ({ page }) => {
+  await page.goto("/styleguide/trainer");
+  await page.waitForLoadState("networkidle");
+  const passes = page.locator("#designs").getByRole("link");
+  await expect(passes).toHaveCount(26);
+  // the browser accepts every mask (an invalid one would be dropped and leave a plain area)
+  const bad = await page
+    .locator("#designs")
+    .evaluate(
+      (el) =>
+        [...el.querySelectorAll<HTMLElement>("[aria-hidden] > span[style]")].filter(
+          (s) => !getComputedStyle(s).maskImage.startsWith("url("),
+        ).length,
+    );
+  expect(bad).toBe(0);
+});
+
 test("the pass of a friend shows the favorite cards on its back", async ({ page }) => {
   await page.goto("/styleguide/trainer");
   await page.waitForLoadState("networkidle");

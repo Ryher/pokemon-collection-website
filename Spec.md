@@ -112,7 +112,8 @@ Jede:r hat einen **eigenen Trainerpass** (wie Screenshot 3). Alle Mitglieder kö
 - **Übersicht:** Teamname und die drei Pässe klein (Avatar, Name, Spruch, Lieblingskarten). Tippen öffnet den Pass. Auch der Name unter „Hinzugefügt von“ im Pokédex führt dorthin.
 - **Vorderseite:** Name, dabei seit, hinzugefügte Karten und deren Wert, Lieblingstyp, „bester Zug“ (wertvollste selbst hinzugefügte Karte), „Meine Stimmung ist …“ (Wertentwicklung der Sammlung in 7 Tagen).
 - **Rückseite** (↔-Knopf): die **drei Lieblingskarten** (die erste groß) und der eigene Spruch.
-- **Anpassen:** 3 Lieblingskarten aus der gemeinsamen Sammlung, Spruch (bis 60 Zeichen), 6 Farben, 5 Muster, Avatar, Name, Lieblingstyp; der Pass zeigt jede Änderung sofort. Verlässt eine Karte die Sammlung, wird ihr Platz frei.
+- **Anpassen:** 3 Lieblingskarten aus der gemeinsamen Sammlung, Spruch (bis 60 Zeichen), 6 Farben, 26 Muster, 10 Rahmen, 8 Schriftfarben, Avatar, Name, Lieblingstyp; der Pass zeigt jede Änderung sofort. Verlässt eine Karte die Sammlung, wird ihr Platz frei.
+- **Muster und Rahmen** folgen den Hintergründen der PC-Boxen: Motive Ton in Ton zur Passfarbe (z. B. Blumen, Karo, Bälle, Wellen, Weltraum), Landschaften am unteren Rand (Wald, Stadt, Wüste, Gebirge, Vulkan, Schnee, Höhle, Strand) und Rahmen mit eigenem Charakter (Lagerbox, Goldperlen, Spitze, Ranken, Zacken, Schachbrett, Filmstreifen, Stahlplatten, Hightech). Alles selbst gezeichnet. Jede Schriftfarbe ist auf jeder Passfarbe lesbar (per Test geprüft).
 - **Statistikseite:** Sammlungswert über Zeit (Liniendiagramm), Verteilung nach Typ/Set/Seltenheit, Gewinner/Verlierer der Woche und die gemeinsamen **Orden** (Erfolge), z. B. erste Karte, 100 Karten, erstes komplettes Set, Karte über 100 €.
 
 ### 2.7 Optionen (im Menü „OPTIONS“ wie im Vorbild)
@@ -270,7 +271,7 @@ Es gibt **eine** Sammlung. `user_id`-Felder bedeuten nur „wer hat das gemacht�
 
 ```
 members           user_id PK (Supabase Auth), display_name, avatar, tricount_member_uuid?,
-                  motto?, favorite_type?, pass_color?, pass_pattern?,
+                  motto?, favorite_type?, pass_color?, pass_pattern?, pass_frame?, pass_text?,
                   created_at                     -- genau 3 Einträge = wer Zugriff hat
 team              id PK (eine Zeile), name, created_at
 cards             id (tcgdex_id) PK, lang, name, set_id, set_name, set_code?, number,

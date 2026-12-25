@@ -4,7 +4,7 @@ import { listCollection } from "@/lib/collection/queries";
 import { buildProfiles, type ProfileInput, type ProfileRow } from "./profile";
 
 const COLUMNS =
-  "user_id, display_name, avatar, created_at, motto, favorite_type, pass_color, pass_pattern";
+  "user_id, display_name, avatar, created_at, motto, favorite_type, pass_color, pass_pattern, pass_frame, pass_text";
 
 /** All members with their passes, plus the collection they pick their favorites from. */
 export async function loadProfiles(supabase: SupabaseClient) {
@@ -37,6 +37,8 @@ export async function saveProfile(supabase: SupabaseClient, userId: string, p: P
       favorite_type: p.favoriteType,
       pass_color: p.color,
       pass_pattern: p.pattern,
+      pass_frame: p.frame,
+      pass_text: p.text,
     })
     .eq("user_id", userId);
   if (error) throw error;

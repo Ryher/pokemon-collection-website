@@ -13,13 +13,18 @@ import {
   MOTTO_MAX,
   NAME_MAX,
   PASS_COLORS,
+  PASS_FRAMES,
   PASS_PATTERNS,
+  PASS_TEXTS,
   TYPE_LABELS,
   type FavoriteCard,
   type PassColor,
+  type PassFrame,
   type PassPattern,
+  type PassText,
   type TrainerProfile,
 } from "@/lib/trainer/profile";
+import { PassArt } from "./PassArt";
 import { FavoritePicker } from "./FavoritePicker";
 import { TrainerPass } from "./TrainerPass";
 import styles from "./trainer.module.css";
@@ -69,6 +74,8 @@ export function ProfileEditor({
         favoriteType: profile.favoriteType,
         color: profile.color,
         pattern: profile.pattern,
+        frame: profile.frame,
+        text: profile.text,
         favorites: profile.favorites.map((f) => f?.itemId ?? null),
       },
     });
@@ -139,7 +146,39 @@ export function ProfileEditor({
           value={profile.pattern}
           onChange={(v) => set("pattern", v)}
           render={(key) => (
-            <span className={`${styles.swatch} ${styles[profile.color]} ${styles[key]}`} />
+            <span className={`${styles.swatch} ${styles[profile.color]} ${styles[key] ?? ""}`}>
+              <PassArt pattern={key} size="sample" />
+            </span>
+          )}
+        />
+        <Swatches
+          legend="Rahmen"
+          name="frame"
+          options={Object.entries(PASS_FRAMES) as [PassFrame, string][]}
+          value={profile.frame}
+          onChange={(v) => set("frame", v)}
+          render={(key) => (
+            <span
+              className={`${styles.swatch} ${styles.frameSample} ${styles[profile.color]} ${key === "classic" ? styles.classicSample : ""}`}
+            >
+              <PassArt frame={key} size="sample" />
+            </span>
+          )}
+        />
+        <Swatches
+          legend="Schriftfarbe"
+          name="text"
+          options={Object.entries(PASS_TEXTS) as [PassText, string][]}
+          value={profile.text}
+          onChange={(v) => set("text", v)}
+          render={(key) => (
+            <span
+              className={`${styles.swatch} ${styles.textSample} ${styles[profile.color]}`}
+              style={{ color: `var(--pass-text-${key})` }}
+              aria-hidden="true"
+            >
+              Aa
+            </span>
           )}
         />
         <Swatches
@@ -209,7 +248,10 @@ function Swatches<T extends string>({
 }) {
   return (
     <fieldset className={styles.choices}>
-      <legend>{legend}</legend>
+      <legend>
+        {legend}
+        <span className={styles.chosen}>{options.find(([key]) => key === value)?.[1]}</span>
+      </legend>
       <div className={styles.swatches}>
         {options.map(([key, label]) => (
           <label key={key} className={styles.option} title={label}>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PixelAvatar } from "@/components/icons/PixelAvatar";
 import type { TrainerProfile } from "@/lib/trainer/profile";
+import { PassArt, passStyle } from "./PassArt";
 import styles from "./trainer.module.css";
 
 /** The passes of all members to open, the own one first (Spec 2.6). */
@@ -25,8 +26,10 @@ export function ProfileList({
             <Link
               href={hrefFor(p.id)}
               transitionTypes={["nav-forward"]}
-              className={`${styles.mini} ${styles[p.color]} ${styles[p.pattern]}`}
+              className={`${styles.mini} ${styles[p.color]} ${styles[p.pattern] ?? ""}`}
+              style={passStyle(p, "mini")}
             >
+              <PassArt pattern={p.pattern} frame={p.frame} size="mini" />
               <span className={styles.miniPortrait}>
                 <PixelAvatar color={p.avatar} size={64} />
               </span>

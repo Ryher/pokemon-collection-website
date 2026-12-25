@@ -89,6 +89,7 @@ data/                   private test images (gitignored)
 - Building blocks live in `components/ui/` (see `/styleguide`). Every page renders `<Screen>` in its `page.tsx` (not a layout) so the slide transition works; forward links use `transitionTypes={["nav-forward"]}`, back links `["nav-back"]`.
 - Menu icons are 36×36 maps with three tones (`x` line, `o` half tone, `k` body), bar and button symbols small maps in `components/icons/pixelIcons.ts` (test checks size and pixels); use `PixelGlyph` instead of symbol characters. `npx tsx scripts/app-icon.ts` redraws the browser and home screen icon from the camera.
 - Hall of fame backdrop: one motif per energy type (`lib/showroom/hallKind.ts`, `HallBackdrop.tsx`), always the same blues (`--hall-*`).
+- Trainer pass designs: patterns and frames are pixel maps drawn in code (`lib/trainer/passArt.ts`, `pixelCanvas.ts`) and inked with tokens through CSS masks (`components/trainer/PassArt.tsx`). Patterns use only the two darker tones of the pass color, so every text color stays readable (`passArt.test.ts`).
 - Check UI changes visually: `npm run build && npx next start -p 3100`, then `npx tsx scripts/screenshots.ts http://localhost:3100` (phone + desktop PNGs in `scripts/out/shots/`). Stop the server afterwards (find it by port 3100).
 - Every interactive screen must work with the keyboard (arrows / Enter / Escape) and touch.
 - Respect `prefers-reduced-motion` in every animation.
